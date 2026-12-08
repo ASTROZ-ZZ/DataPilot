@@ -1,0 +1,48 @@
+# Python and development caches
+.venv/
+.uv-cache/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+*.egg-info/
+/build/
+/dist/
+
+# Raw and generated datasets and benchmark output
+/data/
+/datasets/
+/benchmarks/results/
+
+# Logs and working files
+logs/
+tmp/
+*.log
+*.tmp
+*.swp
+.DS_Store
+
+# Local databases and their sidecars
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.duckdb
+*.duckdb.wal
+*.duckdb.tmp/
+
+# Local secrets and private configuration
+.env
+.env.*
+!.env.example
+secrets/
+secrets.*
+credentials.*
+*.pem
+*.key
+*.p12

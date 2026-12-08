@@ -1,0 +1,30 @@
+# DataPilot — 通用商业数据分析 Agent
+状态：Python 工程骨架，包版本 0.1.0。数据、查询引擎和 Agent 功能按路线图交付。
+
+面向数据分析、商业分析与 AI 应用开发，提供自然语言取数、可信指标计算、分析报告和大规模数据查询。参考 JetBrains Databao Agent 与 WrenAI，独立实现，不宣称已达到企业生产标准。
+
+## 本地开发
+
+在项目根目录执行以下命令。P0-02 使用 macOS ARM64、uv 0.12.18 和 uv 管理的 CPython 3.12.14。首次安装需要访问 Python 下载源和 PyPI。
+
+```bash
+uv python install 3.12.14 --no-bin
+uv sync --locked
+uv run python -V
+uv run python -c 'import datapilot; from importlib.metadata import version; print(version(datapilot.__name__))'
+uv run pytest
+uv run ruff check .
+uv run ruff format --check .
+git status
+```
+
+`uv sync --locked` 按锁文件创建并同步项目的 `.venv`，同时安装可编辑的 `datapilot` 包及开发工具。P0-02 的运行入口是包导入和基础测试，二者均无需 API 密钥。`.env.example` 仅提供后续环境变量占位。
+
+继续开发前阅读 [AGENTS.md](AGENTS.md) 和 [任务清单](docs/TASKS.md)，每次按已批准的单个任务执行并更新 [进度](PROGRESS.md)。
+
+## 文档导航
+- [产品需求](docs/PRD.md) · [技术架构](docs/ARCHITECTURE.md) · [技术选型](docs/TECH_STACK.md)
+- [路线图](docs/ROADMAP.md) · [任务清单](docs/TASKS.md) · [工作流](docs/WORKFLOW.md)
+- [数据规范](docs/DATA_SPEC.md) · [测试](docs/TESTING.md) · [评测](docs/BENCHMARK.md)
+- [开源参考](docs/REFERENCES.md) · [P0-01 调研报告](references/research.md) · [决策](docs/DECISIONS.md) · [进度](PROGRESS.md)
+- [操作提示词](prompts/PROMPTS.md)

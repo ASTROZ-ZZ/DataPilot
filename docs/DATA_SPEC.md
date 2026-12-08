@@ -1,0 +1,42 @@
+# 数据与指标规范
+
+## 数据集策略
+- MVP：固定种子生成小型商业数据（customers、orders、order_items、channels），可人为植入异动；金标由独立 SQL/手算生成。
+- 核心扩展：TPC-DS（https://www.tpc.org/tpcds/），从小 scale factor 开始；核实生成工具及条款。为模拟决策支持数据，不是真实企业交易；不把自定义测试称官方 TPC-DS 成绩。
+- 第二业务及真实性：NYC TLC https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page ，按年月下载 Parquet，字段随版本可能变化；核实数据字典。真实行程记录不是企业财务净收入。
+- X5 / 淘宝 UserBehavior 可选回归测试，不作为主体。未经授权不发送原始业务数据到模型 API。
+
+## MVP schema（设计契约）
+customers(customer_id PK, signup_date, region)；channels(channel_id PK, name)；orders(order_id PK, customer_id FK, channel_id FK, order_date, status, paid_amount_cents, refund_amount_cents)；order_items(order_id FK, line_id, product_id, quantity, unit_price_cents；复合主键 order_id,line_id)。一行 orders 对应一笔订单；不得连接明细后重复累加订单金额。金额使用整数分；日期按数据源明确时区，默认演示 UTC，区间左闭右开。
+
+## 首批商业指标与验收
+
+P2-01 验收以下六项。表中沿用已有零售演示口径。支付总额 `gross_paid` 保留为派生计算输入，取有效订单的 `SUM(paid_amount_cents) / 100`。
+
+| ID | 指标 | 计算定义与约束 |
+|---|---|---|
+| net_revenue | 净营收 | 有效订单的 `SUM(paid_amount_cents - refund_amount_cents) / 100`。退款按订单日期归属，该演示口径与会计确认收入有别 |
+| paid_orders | 有效订单量 | 按 `order_id` 去重，状态为 `paid` 或 `refunded`，包含全退订单 |
+| avg_order_value | 客单价 | `gross_paid / paid_orders`，分母为零返回 null，聚合后计算 |
+| refund_rate | 退款率 | 有效订单退款金额除以支付金额，分母为零返回 null，聚合后计算 |
+| paying_customers | 付费用户数 | 有效订单按 `customer_id` 去重，跨分组汇总须重新去重 |
+| avg_paid_per_customer | 人均付费金额 | 候选口径为 `gross_paid / paying_customers`，分母为零返回 null。P2-01 确认分子及指标 ID 后冻结金标 |
+
+可按 order_date、channel、customer region 分组，拒绝未声明的明细维度。退款金额非负且不超过支付。P1-01 为固定种子样本明确参考日和边界输入，P2-01/02 确认每个指标的粒度、空结果的 null/0 行为、退款归属、完整统计周期和基期，并建立独立金标以验收 JOIN 扇出、去重和零分母。同比/环比使用完整可比周期，基期为零时显示不可计算。
+
+## YAML 示例（拟定）
+```yaml
+id: net_revenue
+version: 1
+source_id: demo_retail
+grain: order
+unit: CNY
+time_column: order_date
+expression: SUM(paid_amount_cents - refund_amount_cents) / 100.0
+filters: ["status IN ('paid', 'refunded')"]
+allowed_dimensions: [order_date, channel, region]
+```
+表达式来自可信管理员配置，不来自用户输入；注册阶段校验 SQL 与关联基数。真正字段、关系及单位随源分别配置。
+
+## 大数据生成与权限
+从 10 万行开始，根据实测资源消耗决定是否继续 100 万和 1,000 万行，1 亿行可选。生成采用分批写 Parquet。记录 seed、行数、文件大小、schema、生成版本及校验摘要。大规模下载或生成前确认磁盘和内存预算，保留无法扩大规模的原因。默认只展示聚合数据，原始数据目录不提交 Git。

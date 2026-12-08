@@ -1,0 +1,39 @@
+# 任务清单
+状态：todo / doing / blocked / review / done。初始全部 todo；用户确认后才能 done。每次仅执行一个 ID。依赖任务至少已验收。
+
+| ID | 依赖 | 交付物 | 验收 | 状态 |
+|---|---|---|---|---|
+| P0-01 | 无 | references/research.md | 固定 commit 与许可、工具和语义源码、正常与异常调用链、DataPilot 映射、未确认事项 | done |
+| P0-02 | P0-01 | 本地 Git、pyproject.toml、uv.lock、.python-version、.gitignore、.env.example、src、tests | 独立环境锁定安装、包导入、pytest smoke、Ruff lint/format、Git 忽略规则和 README 复现命令 | done |
+| P1-01 | P0-02 | 数据生成脚本、fixture、catalog | 固定种子、分析参考日、独立预期值、可信本地源 schema、类型与样本统计；无网络 | todo |
+| P1-02 | P1-01 | Engine 接口、可信导入、DuckDB 受限执行、SQL policy | 真实 DuckDB 物化表和只读聚合；执行与 EXPLAIN 共用授权；拒绝外部访问、写入、多语句；验证真实取消及资源和结果限制 | todo |
+| P1-03 | P1-02 | LLM adapter、LangGraph 最小流程 | mock 路由测试；真实 API 经授权 smoke；错误有限重试 | todo |
+| P1-04 | P1-03 | CLI/临时交互入口、最小查询证据 | 问题→SQL→应用生成 Query ID→实际证据→答案，至少 5 个独立 SQL 金标 | todo |
+| P2-01 | P1-04 | YAML 指标注册、语义检索 | 验收 DATA_SPEC 中的六个初始指标、粒度与维度校验、JOIN 防重复、独立指标金标 | todo |
+| P2-02 | P2-01 | 趋势、同比环比、贡献分析 | 参考日、完整周期、空值、零基数、新增/消失维度、总额一致测试 | todo |
+| P2-03 | P2-02 | Evidence 与 verification | 指标版本、真实工具结果的证据引用、数字复核和无证据降级；报告可追溯 | todo |
+| P2-04 | P2-03 | Streamlit、Plotly、Markdown 导出 | 完成零售端到端演示，验证查询、图表、证据、报告、追问、错误提示和脱敏 | todo |
+| P2-05 | P2-04 | 第二业务数据源、MVP Agent 基础评测和验收记录 | 通过注册新来源和指标完成趋势任务，验证 Agent 核心复用，留存两场景基础评测 | todo |
+| P3-01 | P2-05 | Parquet 分区及性能脚本 | 从 10 万行开始，实测资源允许时扩至 100 万、1,000 万行，1 亿行可选；记录原始测量与跳过原因 | todo |
+| P3-02 | P3-01 | ClickHouse adapter、compose | 只读账户、预算配置、跨引擎金标测试 | todo |
+| P3-03 | P3-02 | 性能对比报告 | 重复查询、相同结果、硬件/缓存/内存记录；亿级可选 | todo |
+| P4-01 | P2-05 | RAG 业务文档检索 | 固定语料、引用命中、未命中和注入测试 | todo |
+| P4-02 | P4-01 | FastAPI、日志、Docker | health、请求校验、超时与脱敏测试 | todo |
+| P4-03 | P4-02 | 定时报告 job、P4 回归记录 | 可手动触发、幂等、失败记录及本地输出；记录工程化和自动化回归结果 | todo |
+| P5-01 | P2-05 | 完整 Agent benchmark 与消融 | 固定数据与模型配置，保存逐题结果与失败类型；汇总现有阶段记录，可独立于 P3、P4 开展 | todo |
+| P5-02 | P5-01 | README、报告、演示、作品集 | 从干净环境复现；注明未实现内容与实际结果 | todo |
+
+## 已验收任务 P0-01
+目标：只研究两个开源项目并记录证据，不创建 DataPilot 业务代码。先读取 REFERENCES.md；检查 README、LICENSE、依赖清单、入口、工具注册、测试、指标定义与 SQL 执行路径。记录仓库 URL、commit、文件路径与代码设计；区分实际查证与推测。未经许可不运行第三方安装脚本。若无法访问网络，标 blocked，记录已知内容。产出 references/research.md，更新 PROGRESS；用户审阅。
+
+## 已验收任务 P0-02
+
+初始化本地 Git 和由 uv 管理的 Python 3.12 项目，按 src layout 安装最小包，锁定 pytest 与 Ruff。验收 `uv run python -V`、`uv sync --locked`、`uv run pytest`、`uv run ruff check .`、`uv run ruff format --check .`、`git status` 及敏感文件忽略规则。实际运行记录见 [PROGRESS](../PROGRESS.md)。
+
+## 后续任务卡模板
+- ID / 目标 / 依赖 / 当前状态
+- 范围与非范围
+- 相关文档 / 输入 / 预期修改文件
+- 验收用例及命令（含失败路径）
+- 实际结果 / 风险 / 用户审核
+每次执行前由 Agent 将表内任务扩展为简短任务卡，不扩展需求。

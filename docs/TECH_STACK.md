@@ -1,0 +1,14 @@
+# 技术选型
+| 层 | MVP | 后续 | 理由 |
+|---|---|---|---|
+| 环境 | uv 管理的 Python 3.12、pyproject.toml、uv.lock | Docker/CI | 项目使用独立 .venv，解释器补丁版本由 .python-version 固定 |
+| Agent | LangGraph、LangChain 必要组件 | MCP | 显式状态与工具循环，避免多 Agent 过早复杂化 |
+| LLM | OpenAI-compatible API，结构化输出 | 多模型 | 配置化供应商，不绑定单模型 |
+| 数据 | DuckDB、Parquet | ClickHouse、可选 Spark | 先本地分析，后扩展仓库 |
+| 语义 | YAML、Pydantic | 检索/RAG | 口径先结构化，不依赖向量库完成确定性计算 |
+| 安全 | SQLGlot、引擎限制、隔离 | 更细权限 | AST 解析不能替代运行隔离 |
+| 分析 | SQL、NumPy/Pandas/SciPy 按需 | 预测 | 仅受限聚合结果进入 Python |
+| UI | Streamlit、Plotly | FastAPI | 优先完成产品闭环 |
+| 测试 | pytest、Ruff | CI、追踪 | 可重复验收 |
+
+P0-02 的运行时依赖为空。uv_build 用于从 `src/` 打包并可编辑安装项目，pytest 和 Ruff 仅放在开发依赖组。用 `uv sync --locked` 同步锁定环境，用 `uv run pytest`、`uv run ruff check .` 和 `uv run ruff format --check .` 验收。数据库、Agent 和 UI 依赖在对应任务按实际契约和测试结果引入。[实际运行记录](../PROGRESS.md)
