@@ -14,3 +14,5 @@
 P0-02 的运行时依赖为空。uv_build 用于从 `src/` 打包并可编辑安装项目，pytest 和 Ruff 仅放在开发依赖组。用 `uv sync --locked` 同步锁定环境，用 `uv run pytest`、`uv run ruff check .` 和 `uv run ruff format --check .` 验收。数据库、Agent 和 UI 依赖在对应任务按实际契约和测试结果引入。[实际运行记录](../PROGRESS.md)
 
 P1-01 增加 PyArrow 24.0.0（Apache-2.0，安装制品元数据已检查），用同一套日期、整数和字符串类型分批写 CSV、Parquet，并验证两种格式回读等价。在 macOS ARM64、CPython 3.12.14 的锁定环境实际验证。SQLite 独立金标仅用 Python 标准库。
+
+P1-02 锁定 DuckDB 1.5.6（MIT，安装包核心许可）和 SQLGlot 29.0.1（MIT），均在 Python 3.12.14、macOS ARM64 实际验证。DuckDB 用于 Arrow 批次物化、只读执行与原生语句分类，SQLGlot 用于 DuckDB 方言 AST、作用域绑定和受限表投影。SQLGlot 备用语法日志抑制点属于版本相关接口，升级时需要复验。[查询引擎使用说明](QUERY_ENGINE.md)

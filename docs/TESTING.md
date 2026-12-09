@@ -17,3 +17,13 @@
 使用锁定环境运行 `uv sync --locked`、`uv run pytest`、`uv run ruff check .` 和 `uv run ruff format --check .`。每项任务附退出码、测试数量及失败或跳过原因。离线 mock 只验证受控行为，真实集成缺密钥时标为未验证。用户确认前状态为 review。[分阶段标准](BENCHMARK.md)
 
 P1-01 使用两套独立数据。手写 CSV fixture 和手算 `expected.json` 由标准库 SQLite 查询复核，覆盖完整月、零分母、渠道增减和事实 JOIN 扇出。生成器集成测试在临时目录生成真实 CSV 与 Parquet，验证可复现性、行数、字段类型、键关系、日期和金额，逐表回读两种格式对比业务记录。[零售数据使用说明](RETAIL_DATA.md)
+
+P1-02 使用 `uv run pytest tests/test_duckdb_engine.py` 运行真实 DuckDB 集成测试。覆盖原子发布、CSV/Parquet 查询一致、列授权、普通 EXPLAIN、截断、非法输入、内存压力及证据。超时测试在小型生成表上执行受限 JOIN，断言工作进程进入执行后收到终止、PID 已回收且下一条查询成功。独立金标对照订单粒度 380 元与扇出示例 560 元。[查询引擎使用说明](QUERY_ENGINE.md)
+
+最终安全复验增加真实 IPC 的 SQL 指纹不匹配用例，分别覆盖 SELECT 和 EXPLAIN。SQLGlot 拒绝表函数、外部读取、元数据、通配符、CTE 遮蔽、未授权嵌套引用、多语句、配置变更和管理语句。合法 CTE、关联子查询及列引用继续通过。测试读取真实 worker 的连接配置，并验证同配置的原生连接无法重新启用锁定选项。
+
+```bash
+uv run pytest tests/test_duckdb_engine.py -vv -s -k 'twenty_consecutive or explicit_cancel or worker_observes'
+```
+
+此命令在同一引擎连续发出 20 次超时查询，逐个核对执行标记、退出码、PID 与 waitpid，再检查合法查询恢复及文件集合。命令同时运行显式取消后的恢复与 worker 配置探针。测试作用范围为本地合成数据与当前平台。

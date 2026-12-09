@@ -1,5 +1,5 @@
 # DataPilot — 通用商业数据分析 Agent
-状态：已建立 Python 工程骨架和零售测试数据，包版本 0.1.0。查询引擎和 Agent 功能按路线图交付。
+状态：已建立 Python 工程骨架、零售测试数据和 DuckDB 受限查询引擎，包版本 0.1.0。Agent 功能按路线图交付。
 
 面向数据分析、商业分析与 AI 应用开发，提供自然语言取数、可信指标计算、分析报告和大规模数据查询。参考 JetBrains Databao Agent 与 WrenAI，独立实现，不宣称已达到企业生产标准。
 
@@ -18,7 +18,7 @@ uv run ruff format --check .
 git status
 ```
 
-`uv sync --locked` 按锁文件创建并同步项目的 `.venv`，同时安装可编辑的 `datapilot` 包、PyArrow 及开发工具。包导入、数据生成和测试均无需 API 密钥。`.env.example` 提供后续环境变量占位。
+`uv sync --locked` 按锁文件创建并同步项目的 `.venv`，同时安装可编辑的 `datapilot` 包、数据和查询依赖以及开发工具。包导入、生成、查询演示和测试均无需 API 密钥。`.env.example` 提供后续环境变量占位。
 
 继续开发前阅读 [AGENTS.md](AGENTS.md) 和 [任务清单](docs/TASKS.md)，每次按已批准的单个任务执行并更新 [进度](PROGRESS.md)。
 
@@ -31,6 +31,16 @@ uv run python -m datapilot.data.retail --seed 42 --orders 128 --customers 24 \
 ```
 
 输出目录须是新目录。生成数据位于 Git 忽略的 `data/` 下。命令输出 `manifest.json` 路径，可查看字段、键、行数、文件大小和 SHA-256。独立金标、完整月规则和 1 万/10 万行配置见 [零售数据使用说明](docs/RETAIL_DATA.md)。
+
+## 运行 DuckDB 查询演示
+
+```bash
+uv sync --locked
+uv run python -m datapilot.engine --dataset tests/fixtures/retail_gold \
+  --database data/p1-02/retail-gold.duckdb
+```
+
+输出授权 schema、金标聚合、拒绝原因和合法 EXPLAIN。数据库目标必须是新文件。[查询引擎使用说明](docs/QUERY_ENGINE.md)
 
 ## 文档导航
 - [产品需求](docs/PRD.md) · [技术架构](docs/ARCHITECTURE.md) · [技术选型](docs/TECH_STACK.md)

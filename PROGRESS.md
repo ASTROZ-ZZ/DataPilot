@@ -1,6 +1,6 @@
 # 项目进度 / 会话交接
 
-更新日期：2026-12-09。P0-01、P0-02 和 P1-01 均为 `done`。
+更新日期：2026-12-09。P0-01 至 P1-02 均已验收。
 
 ## P0-01 最终验收 · done
 
@@ -36,6 +36,8 @@
 ## P1-01 零售测试数据 · done
 
 项目负责人已验收。最终复跑确认锁定环境、15 项测试、Ruff 检查和格式、Git diff 检查全部通过。五表类型和键、固定种子、CSV/Parquet 回读及 SQLite 独立金标由真实测试验证，380 元的订单粒度净营收与 560 元的扇出结果均可复现。
+
+已检查 Git diff 和 21 个暂存文件的路径、大小与常见敏感内容匹配，并创建授权的本地提交 `377d1eb4d217d32170578724f7dde79cc923b33d`，提交信息为 `feat: add reproducible retail datasets and independent golden fixtures`。生成数据、数据库和缓存均被排除。
 
 - **范围。** 交付手工金标 `retail_gold` 和可配置生成器 `demo_retail`，维持四张核心表的列和粒度。零售合成源通过原有 `product_id` 关联补充维表 `products`，提供商品类别。`manifest.json` 记录来源、合成标记、配置、版本、字段、键、粒度、行数、订单日期范围、文件大小和 SHA-256。
 - **新建。** `docs/RETAIL_DATA.md`、`src/datapilot/data/{__init__,schema,retail,export}.py`、`tests/fixtures/retail_gold/` 中的五张 CSV 和 `expected.json`、`tests/test_retail_gold.py` 及 `tests/test_retail_generator.py`。
@@ -76,4 +78,38 @@
 - 用相同参数重新执行生成命令，将复验数据写入临时目录。五张表的 CSV 与 Parquet 回读等价，10 个数据文件及 manifest 与既有产物一致，合计 27,304 字节。
 - 复核初始提交的 23 个文件、常见敏感内容匹配、Git 忽略规则和任务状态。仓库只有初始提交，暂存区无变更，未配置远程。P1-01 仍为 `review`。
 
-**下一建议。** 待 P1-01 验收后再授权 P1-02。用可信导入脚本将 manifest 中登记的表物化到项目 DuckDB，以同一策略验证查询和 EXPLAIN 的授权、结果限制与真实取消。先用独立金标验证空结果和订单明细扇出。
+## P1-02 DuckDB 受限查询 · done
+
+项目负责人已最终验收。复核了授权和执行指纹、SELECT 与 EXPLAIN 篡改测试、81 项全量及 66 项引擎测试记录、连续 20 次超时回收日志，并确认只读配置、权限错误不可重试、同 UID worker 和指纹的安全边界均符合批准范围。
+
+- **交付。** 新增 `src/datapilot/engine/{__init__,__main__,_worker,catalog,duckdb_engine,ingest,models,sql_policy}.py`、`tests/test_duckdb_engine.py` 和 `docs/QUERY_ENGINE.md`。修改 `README.md`、`pyproject.toml`、`uv.lock`、`PROGRESS.md` 及 `docs/{ARCHITECTURE,DECISIONS,TASKS,TECH_STACK,TESTING}.md`。新增实现决策 ADR-018 和 ADR-019。
+- **版本。** DuckDB 1.5.6 与 SQLGlot 29.0.1 已锁定。在 Python 3.12.14、macOS ARM64 环境读取了 DuckDB 安装包的 connect、extract_statements、fetchmany 文档和许可，以及 SQLGlot 安装包的作用域、限定列和备用语法日志实现。Arrow 批次导入及两种格式回读使用既有 PyArrow 24.0.0。
+- **链路。** 可信导入校验五表文件和 schema，创建 PK/FK 后原子发布新库。执行和 EXPLAIN 共用 AST 授权及逐表列投影。工作进程只读、禁外部访问和扩展自动加载，配置锁定。成功、拒绝、超时、取消和执行故障可通过应用生成的 Query ID 与结构化证据关联。证据保存 SQL 指纹及固定错误说明。
+- **实测。** 128 笔订单的小型源用于资源测试。截止时间设为 1.6 秒的一次探针在 1,603.536 ms 返回超时，工作进程已进入执行，退出码 -9，后续查询返回 128。集成测试另验证该 PID 不存在、显式取消后可继续执行，以及 4 MiB 下真正触发 DuckDB 内存超限。返回上限、字节和 AST/SQL 长度预算均验证。
+- **限制。** 进程隔离提供生命周期控制，尚未测进程级内存额度或操作系统沙箱。结果限制不能代表扫描量。Query ID 证明输入与结果关联，JOIN 产生的 560 元仍需业务语义层识别。未运行大规模压力、跨平台、模型、LangGraph 或 ClickHouse 测试。[查询引擎说明](docs/QUERY_ENGINE.md)
+
+### 实际运行
+
+| 命令或检查 | 结果 |
+|---|---|
+| P1-01 `uv sync --locked`、pytest、Ruff 检查、格式与提交扫描 | 15 项测试通过，21 个候选及暂存文件通过检查 |
+| `uv add 'duckdb>=1.5,<1.6' 'sqlglot>=29,<30'` 与 `uv add --offline 'sqlglot==29.0.1' 'duckdb==1.5.6'` | 实际安装后固定为已验证版本 |
+| `uv sync --locked` | 0，核对 10 个已安装包 |
+| `uv run pytest` | 59 passed，0 failed，0 skipped，其中 44 项为 P1-02 |
+| `uv run ruff check .` 与 `uv run ruff format --check .` | 均通过 |
+| `uv run python -m datapilot.engine --dataset tests/fixtures/retail_gold --database data/p1-02/check.0XQvqy/gold.duckdb` | 五表物化，有效订单 6、付费用户 3，支付、退款和净营收分别为 44,000、6,000、38,000 分。普通 EXPLAIN 返回 physical_plan，通配查询按策略拒绝 |
+| 同一入口调用 `--dataset data/generated/p1-01-retail-128 --source-id demo_retail --format parquet --database data/p1-02/check.0XQvqy/demo.duckdb` | 五表物化、合法聚合、拒绝示例和普通 EXPLAIN 全部成功 |
+| `git status`、`git diff --check`、Git 忽略和提交历史核对 | 通过。两个授权的本地提交，P1-02 未暂存或提交，生成和数据库目录被忽略 |
+
+早期运行探针发现 CSV 的 Arrow 读取结果带可空标记，改由 DuckDB 的 NOT NULL 约束验证，保留实际字段类型。DuckDB 只读连接在关闭外部访问时拒绝修改 temp_directory，改用 0 字节 spill 配额，并复验实际只读查询与资源超限。沙盒限制 PyArrow 探测部分 CPU 特征的提示未影响导入和测试。
+
+### 2026-12-09 最终安全补充验收
+
+- **SQL 与证据。** 父进程对原始文本计算严格 UTF-8 的 SHA-256，再对授权改写后的精确语句计算授权指纹。worker 在原生类型检查和执行前对收到的同一文本复算。SELECT 和 EXPLAIN 的真实 IPC 测试都将 SQL A 换成 B 并保留 A 的指纹，均在执行前拒绝。清晰区分原始、授权和执行指纹，拒绝错误可序列化为 `retryable=false`。SHA-256 仅用于内容完整性比对。
+- **策略覆盖。** 新增 21 项安全测试，包括 16 个 SQL 拒绝用例、两个 SELECT/EXPLAIN 精确指纹用例、两个实际进程的替换拒绝用例和一个 worker 配置/UID 探针。另新增一项重复超时测试。现有作用域与原生配置测试也扩展了未授权嵌套引用和配置重新启用的断言。
+- **真实配置。** worker UID/EUID 与父进程均为 501。实际 DuckDB 连接为 `read_only`，external access、扩展自动安装和加载均为 false，lock_configuration 为 true，内存 `256.0 MiB`，线程数 2，spill `0 bytes`，disabled_filesystems 为空。配置锁定经过原生连接实测。进程使用 Popen，保持宿主身份与文件权限，无独立 OS 沙箱或 cgroup 硬额度。
+- **重复执行。** 额外使用 `uv run pytest tests/test_duckdb_engine.py -vv -s -k 'twenty_consecutive or explicit_cancel or worker_observes'`，3 项全过。1.6 秒预算下连续 20 次超时均进入执行路径，退出码均为 -9，实测 1,602.122–1,604.129 ms。逐个使用 waitpid 与 PID 探测确认进程已回收、无僵尸，文件集合无新增。恢复查询返回 128。显式取消退出码为 -9，回收后恢复查询返回 1。
+- **命令输出。** `uv sync --locked`、`uv run pytest --collect-only -q`（81 项）、引擎详细测试（66 项通过）、全量 `uv run pytest`（81 项通过）、额外重复测试、Ruff 检查和格式、`git diff --check` 与 `git status --short` 均记录在 [本地验收日志](logs/p1-02-final-2026-12-09.7dfWeh/)。失败 0、跳过 0。未运行跨平台、生产环境资源压力测试及 OS 沙箱/进程硬额度验证。
+- **文件。** 本次修改 `src/datapilot/engine/{_worker,duckdb_engine,models,sql_policy}.py`、`tests/test_duckdb_engine.py`、`docs/{QUERY_ENGINE,TESTING,DECISIONS,TASKS}.md` 与 `PROGRESS.md`。日志由 Git 忽略。P1-02 保持 `review`，未暂存或提交，P1-03 仍为 `todo`。
+
+**下一建议。** P1-02 验收后再进入 P1-03。让 LangGraph 的工具层只调用 Engine 接口，传递 Query ID 和有界结果。权限拒绝进入确定性终止分支，修复预算只针对明确分类且可恢复的错误。
