@@ -1,5 +1,5 @@
 # DataPilot — 通用商业数据分析 Agent
-状态：Python 工程骨架，包版本 0.1.0。数据、查询引擎和 Agent 功能按路线图交付。
+状态：已建立 Python 工程骨架和零售测试数据，包版本 0.1.0。查询引擎和 Agent 功能按路线图交付。
 
 面向数据分析、商业分析与 AI 应用开发，提供自然语言取数、可信指标计算、分析报告和大规模数据查询。参考 JetBrains Databao Agent 与 WrenAI，独立实现，不宣称已达到企业生产标准。
 
@@ -18,9 +18,19 @@ uv run ruff format --check .
 git status
 ```
 
-`uv sync --locked` 按锁文件创建并同步项目的 `.venv`，同时安装可编辑的 `datapilot` 包及开发工具。P0-02 的运行入口是包导入和基础测试，二者均无需 API 密钥。`.env.example` 仅提供后续环境变量占位。
+`uv sync --locked` 按锁文件创建并同步项目的 `.venv`，同时安装可编辑的 `datapilot` 包、PyArrow 及开发工具。包导入、数据生成和测试均无需 API 密钥。`.env.example` 提供后续环境变量占位。
 
 继续开发前阅读 [AGENTS.md](AGENTS.md) 和 [任务清单](docs/TASKS.md)，每次按已批准的单个任务执行并更新 [进度](PROGRESS.md)。
+
+## 生成零售合成数据
+
+```bash
+uv run python -m datapilot.data.retail --seed 42 --orders 128 --customers 24 \
+  --start-date 2025-01-01 --end-date 2025-05-15 --as-of 2025-05-15 \
+  --format both --output data/generated/retail-demo
+```
+
+输出目录须是新目录。生成数据位于 Git 忽略的 `data/` 下。命令输出 `manifest.json` 路径，可查看字段、键、行数、文件大小和 SHA-256。独立金标、完整月规则和 1 万/10 万行配置见 [零售数据使用说明](docs/RETAIL_DATA.md)。
 
 ## 文档导航
 - [产品需求](docs/PRD.md) · [技术架构](docs/ARCHITECTURE.md) · [技术选型](docs/TECH_STACK.md)

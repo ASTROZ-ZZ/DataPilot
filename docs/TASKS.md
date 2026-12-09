@@ -5,7 +5,7 @@
 |---|---|---|---|---|
 | P0-01 | 无 | references/research.md | 固定 commit 与许可、工具和语义源码、正常与异常调用链、DataPilot 映射、未确认事项 | done |
 | P0-02 | P0-01 | 本地 Git、pyproject.toml、uv.lock、.python-version、.gitignore、.env.example、src、tests | 独立环境锁定安装、包导入、pytest smoke、Ruff lint/format、Git 忽略规则和 README 复现命令 | done |
-| P1-01 | P0-02 | 数据生成脚本、fixture、catalog | 固定种子、分析参考日、独立预期值、可信本地源 schema、类型与样本统计；无网络 | todo |
+| P1-01 | P0-02 | 零售生成器、CSV/Parquet、独立金标 fixture、运行 manifest 和 schema catalog | 固定种子和参考日、键和粒度、日期与金额验证、独立 SQL 金标、两种格式回读等价，离线生成 | done |
 | P1-02 | P1-01 | Engine 接口、可信导入、DuckDB 受限执行、SQL policy | 真实 DuckDB 物化表和只读聚合；执行与 EXPLAIN 共用授权；拒绝外部访问、写入、多语句；验证真实取消及资源和结果限制 | todo |
 | P1-03 | P1-02 | LLM adapter、LangGraph 最小流程 | mock 路由测试；真实 API 经授权 smoke；错误有限重试 | todo |
 | P1-04 | P1-03 | CLI/临时交互入口、最小查询证据 | 问题→SQL→应用生成 Query ID→实际证据→答案，至少 5 个独立 SQL 金标 | todo |
@@ -29,6 +29,10 @@
 ## 已验收任务 P0-02
 
 初始化本地 Git 和由 uv 管理的 Python 3.12 项目，按 src layout 安装最小包，锁定 pytest 与 Ruff。验收 `uv run python -V`、`uv sync --locked`、`uv run pytest`、`uv run ruff check .`、`uv run ruff format --check .`、`git status` 及敏感文件忽略规则。实际运行记录见 [PROGRESS](../PROGRESS.md)。
+
+## 当前任务 P1-01
+
+交付手工零售金标和可配置模拟数据。真实回读 CSV、Parquet，核对每张表的条件、类型、约束和 manifest。P2-01 待确认人均付费金额分子和指标 ID、退款归属时间的正式口径及空结果展示规则。生成和复现命令见 [零售数据使用说明](RETAIL_DATA.md)。
 
 ## 后续任务卡模板
 - ID / 目标 / 依赖 / 当前状态

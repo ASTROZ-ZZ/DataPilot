@@ -1,0 +1,72 @@
+{
+  "source_id": "retail_gold",
+  "synthetic": true,
+  "timezone": "UTC",
+  "analysis_reference_date": "2025-05-15",
+  "complete_period": ["2025-02-01", "2025-05-01"],
+  "cases": {
+    "complete_three_months": {
+      "range": ["2025-02-01", "2025-05-01"],
+      "source_orders": 9,
+      "paid_orders": 6,
+      "paying_customers": 3,
+      "gross_paid_cents": 44000,
+      "refund_cents": 6000,
+      "net_revenue_cents": 38000,
+      "avg_order_value_cents": "22000/3",
+      "refund_rate": "3/22",
+      "avg_paid_per_customer_gross_candidate_cents": "44000/3"
+    },
+    "march": {
+      "range": ["2025-03-01", "2025-04-01"],
+      "source_orders": 3,
+      "paid_orders": 3,
+      "paying_customers": 3,
+      "gross_paid_cents": 20000,
+      "refund_cents": 6000,
+      "net_revenue_cents": 14000,
+      "avg_order_value_cents": "20000/3",
+      "refund_rate": "3/10",
+      "avg_paid_per_customer_gross_candidate_cents": "20000/3"
+    },
+    "april": {
+      "range": ["2025-04-01", "2025-05-01"],
+      "source_orders": 4,
+      "paid_orders": 2,
+      "paying_customers": 2,
+      "gross_paid_cents": 14000,
+      "refund_cents": 0,
+      "net_revenue_cents": 14000,
+      "avg_order_value_cents": "7000",
+      "refund_rate": "0",
+      "avg_paid_per_customer_gross_candidate_cents": "7000"
+    },
+    "cancelled_only": {
+      "range": ["2025-02-20", "2025-02-21"],
+      "source_orders": 1,
+      "paid_orders": 0,
+      "paying_customers": 0,
+      "gross_paid_cents": null,
+      "refund_cents": null,
+      "net_revenue_cents": null,
+      "avg_order_value_cents": null,
+      "refund_rate": null,
+      "avg_paid_per_customer_gross_candidate_cents": null
+    },
+    "missing_date": {
+      "range": ["2025-03-03", "2025-03-04"],
+      "source_orders": 0,
+      "paid_orders": 0,
+      "paying_customers": 0,
+      "gross_paid_cents": null,
+      "refund_cents": null,
+      "net_revenue_cents": null,
+      "avg_order_value_cents": null,
+      "refund_rate": null,
+      "avg_paid_per_customer_gross_candidate_cents": null
+    }
+  },
+  "monthly_net_revenue_cents": {"2025-02": 10000, "2025-03": 14000, "2025-04": 14000},
+  "april_vs_march_channel_contribution_cents": {"online": -3000, "store": -6000, "partner": 9000},
+  "complete_period_naive_join_net_revenue_cents": 56000
+}

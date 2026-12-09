@@ -15,3 +15,5 @@
 
 ## 验收规则
 使用锁定环境运行 `uv sync --locked`、`uv run pytest`、`uv run ruff check .` 和 `uv run ruff format --check .`。每项任务附退出码、测试数量及失败或跳过原因。离线 mock 只验证受控行为，真实集成缺密钥时标为未验证。用户确认前状态为 review。[分阶段标准](BENCHMARK.md)
+
+P1-01 使用两套独立数据。手写 CSV fixture 和手算 `expected.json` 由标准库 SQLite 查询复核，覆盖完整月、零分母、渠道增减和事实 JOIN 扇出。生成器集成测试在临时目录生成真实 CSV 与 Parquet，验证可复现性、行数、字段类型、键关系、日期和金额，逐表回读两种格式对比业务记录。[零售数据使用说明](RETAIL_DATA.md)

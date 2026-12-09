@@ -9,13 +9,15 @@
 ## MVP schema（设计契约）
 customers(customer_id PK, signup_date, region)；channels(channel_id PK, name)；orders(order_id PK, customer_id FK, channel_id FK, order_date, status, paid_amount_cents, refund_amount_cents)；order_items(order_id FK, line_id, product_id, quantity, unit_price_cents；复合主键 order_id,line_id)。一行 orders 对应一笔订单；不得连接明细后重复累加订单金额。金额使用整数分；日期按数据源明确时区，默认演示 UTC，区间左闭右开。
 
+P1-01 的零售源补充商品查找维表 `products(product_id PK, name, category)`，由核心表现有的 `order_items.product_id` 关联。核心四表的列和粒度保持原定义。商品类别可用于行级事实，订单指标能否按商品维度分组由 P2-01 的指标关联契约决定。实际字段类型与关系见 [零售数据使用说明](RETAIL_DATA.md)。
+
 ## 首批商业指标与验收
 
 P2-01 验收以下六项。表中沿用已有零售演示口径。支付总额 `gross_paid` 保留为派生计算输入，取有效订单的 `SUM(paid_amount_cents) / 100`。
 
 | ID | 指标 | 计算定义与约束 |
 |---|---|---|
-| net_revenue | 净营收 | 有效订单的 `SUM(paid_amount_cents - refund_amount_cents) / 100`。退款按订单日期归属，该演示口径与会计确认收入有别 |
+| net_revenue | 净营收 | 有效订单的 `SUM(paid_amount_cents - refund_amount_cents) / 100`。本轮金标按订单日期归属退款。正式业务口径及退款发生期方案待 P2-01 确认 |
 | paid_orders | 有效订单量 | 按 `order_id` 去重，状态为 `paid` 或 `refunded`，包含全退订单 |
 | avg_order_value | 客单价 | `gross_paid / paid_orders`，分母为零返回 null，聚合后计算 |
 | refund_rate | 退款率 | 有效订单退款金额除以支付金额，分母为零返回 null，聚合后计算 |
@@ -23,6 +25,8 @@ P2-01 验收以下六项。表中沿用已有零售演示口径。支付总额 `
 | avg_paid_per_customer | 人均付费金额 | 候选口径为 `gross_paid / paying_customers`，分母为零返回 null。P2-01 确认分子及指标 ID 后冻结金标 |
 
 可按 order_date、channel、customer region 分组，拒绝未声明的明细维度。退款金额非负且不超过支付。P1-01 为固定种子样本明确参考日和边界输入，P2-01/02 确认每个指标的粒度、空结果的 null/0 行为、退款归属、完整统计周期和基期，并建立独立金标以验收 JOIN 扇出、去重和零分母。同比/环比使用完整可比周期，基期为零时显示不可计算。
+
+P1-01 演示的分析参考日是 2025-05-15（UTC）。完整月的结束边界不得晚于参考日所在月的第一天，且整个月应被所配置的来源区间覆盖。演示最近三个完整月为 `[2025-02-01, 2025-05-01)`，保留五月订单以复核排除未结束月份的行为。演示用例对空组保留计数 0、SUM 和比率 null，P2-01/02 在发布指标契约时确认默认展示规则。
 
 ## YAML 示例（拟定）
 ```yaml

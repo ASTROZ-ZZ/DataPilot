@@ -1,0 +1,11 @@
+order_id,customer_id,channel_id,order_date,status,paid_amount_cents,refund_amount_cents
+1,1,1,2025-02-03,paid,10000,0
+2,2,2,2025-02-20,cancelled,0,0
+3,1,1,2025-03-02,refunded,10000,2000
+4,2,2,2025-03-10,paid,6000,0
+5,3,1,2025-03-20,refunded,4000,4000
+6,3,3,2025-04-05,paid,9000,0
+7,1,1,2025-04-08,paid,5000,0
+8,4,3,2025-04-15,pending,0,0
+9,2,2,2025-04-21,cancelled,0,0
+10,2,2,2025-05-06,paid,20000,0
