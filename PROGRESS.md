@@ -1,6 +1,6 @@
 # 项目进度 / 会话交接
 
-更新日期：2026-12-09。P0-01 至 P1-02 均已验收。
+更新日期：2026-12-09。P0-01 至 P1-03 均已验收。
 
 ## P0-01 最终验收 · done
 
@@ -80,7 +80,7 @@
 
 ## P1-02 DuckDB 受限查询 · done
 
-项目负责人已最终验收。复核了授权和执行指纹、SELECT 与 EXPLAIN 篡改测试、81 项全量及 66 项引擎测试记录、连续 20 次超时回收日志，并确认只读配置、权限错误不可重试、同 UID worker 和指纹的安全边界均符合批准范围。
+项目负责人已最终验收。复核了授权和执行指纹、SELECT 与 EXPLAIN 篡改测试、81 项全量及 66 项引擎测试记录、连续 20 次超时回收日志，并确认只读配置、权限错误不可重试、同 UID worker 和指纹的安全边界均符合批准范围。本地提交为 `c8bfad706624ec1df35449988d14934df460753a`。提交前后核对了差异和 19 个预期文件，排除了本地日志、数据库、生成数据、密钥、缓存及无关源码。
 
 - **交付。** 新增 `src/datapilot/engine/{__init__,__main__,_worker,catalog,duckdb_engine,ingest,models,sql_policy}.py`、`tests/test_duckdb_engine.py` 和 `docs/QUERY_ENGINE.md`。修改 `README.md`、`pyproject.toml`、`uv.lock`、`PROGRESS.md` 及 `docs/{ARCHITECTURE,DECISIONS,TASKS,TECH_STACK,TESTING}.md`。新增实现决策 ADR-018 和 ADR-019。
 - **版本。** DuckDB 1.5.6 与 SQLGlot 29.0.1 已锁定。在 Python 3.12.14、macOS ARM64 环境读取了 DuckDB 安装包的 connect、extract_statements、fetchmany 文档和许可，以及 SQLGlot 安装包的作用域、限定列和备用语法日志实现。Arrow 批次导入及两种格式回读使用既有 PyArrow 24.0.0。
@@ -112,4 +112,22 @@
 - **命令输出。** `uv sync --locked`、`uv run pytest --collect-only -q`（81 项）、引擎详细测试（66 项通过）、全量 `uv run pytest`（81 项通过）、额外重复测试、Ruff 检查和格式、`git diff --check` 与 `git status --short` 均记录在 [本地验收日志](logs/p1-02-final-2026-12-09.7dfWeh/)。失败 0、跳过 0。未运行跨平台、生产环境资源压力测试及 OS 沙箱/进程硬额度验证。
 - **文件。** 本次修改 `src/datapilot/engine/{_worker,duckdb_engine,models,sql_policy}.py`、`tests/test_duckdb_engine.py`、`docs/{QUERY_ENGINE,TESTING,DECISIONS,TASKS}.md` 与 `PROGRESS.md`。日志由 Git 忽略。P1-02 保持 `review`，未暂存或提交，P1-03 仍为 `todo`。
 
-**下一建议。** P1-02 验收后再进入 P1-03。让 LangGraph 的工具层只调用 Engine 接口，传递 Query ID 和有界结果。权限拒绝进入确定性终止分支，修复预算只针对明确分类且可恢复的错误。
+## P1-03 模型适配与 LangGraph 单 Agent · done
+
+- **交付。** 新增 `src/datapilot/llm/{__init__,models,adapter}.py`、`src/datapilot/agent/{__init__,__main__,graph,nodes,state,tools}.py`、`tests/{test_agent_offline,test_model_adapter}.py` 和 `docs/AGENT.md`。更新 `.env.example`、`pyproject.toml`、`uv.lock`、`README.md`、`PROGRESS.md` 及 `docs/{ARCHITECTURE,DECISIONS,TASKS,TECH_STACK,TESTING}.md`。
+- **版本。** macOS ARM64、Python 3.12.14。锁定 LangGraph 1.3.0、OpenAI 2.54.0、Pydantic 2.14.4、LangSmith 0.16.10、开发测试依赖 HTTPX 0.29.0。LangChain Core 1.9.2 由 LangGraph 传递引入。核对了已安装库的状态图、工具请求和 tracing 实现。
+- **运行边界。** 受控工具只访问 P1-02 Engine。应用绑定授权源和预算、保留本地查询行和计划、验证同一请求的成功 SELECT 引用。模型只得到有限的授权 schema、结果元数据和固定错误码。临时模型错误可重试一次，SQL 解析错误最多修复两次。权限、指纹、来源、超时及资源超限终止当前执行。远程 tracing 显式关闭。
+
+| 命令或检查 | 实际结果 |
+|---|---|
+| `uv sync --locked` | 成功，锁文件解析 52 个包，核对当前环境 50 个包 |
+| `uv run pytest --collect-only -q` | 收集 124 项 |
+| `uv run pytest tests/test_agent_offline.py tests/test_model_adapter.py` | 43 项通过，其中 28 项覆盖 Agent，15 项覆盖模型及 SDK |
+| `uv run pytest` | 124 项通过，0 失败，0 跳过，45.60 秒 |
+| `uv run ruff check .`、`uv run ruff format --check .` | 全部通过，47 个文件格式合规 |
+| `git diff --check`、`git status --short` | 差异检查通过，P1-03 保留为未暂存改动 |
+| `uv run python -m datapilot.agent` | 正常路径返回净营收 38,000 分，真实 Query ID 为 `281a32bb54164cb084bc9d2f2a0f3932`。拒绝路径为 `permission_denied`，模型调用与引擎工具调用各 1 次 |
+
+实测输出保存在 [本地验收日志](logs/p1-03/final.LxkfX5/)，由 Git 忽略。供应商真实 API smoke 单独列为 1 项未运行，须另获 endpoint、模型、密钥和费用范围授权。真实供应商工具调用、usage 和自然语言能力尚未验证。模型可见摘要当前仅含元数据，通用执行错误保守终止，图状态仅保留在单次运行中。
+
+**最终复验。** 已核对任务卡、真实 StateGraph、授权来源、结构化工具、不可修复的安全错误、SDK 零内部重试、循环预算及本次运行 Query ID 引用。重新执行锁定同步、收集、全量 pytest、Ruff 检查和格式、Git 差异检查、工作区检查及离线演示。124 项收集并通过，0 失败、0 跳过，45.80 秒。演示实际返回 38,000 分，拒绝路径只调用模型一次。真实外部 API smoke 为未验证，待另行授权。[最终验收日志](logs/p1-03-accept.mmQbp1/)

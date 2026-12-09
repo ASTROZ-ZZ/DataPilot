@@ -16,3 +16,5 @@ P0-02 的运行时依赖为空。uv_build 用于从 `src/` 打包并可编辑安
 P1-01 增加 PyArrow 24.0.0（Apache-2.0，安装制品元数据已检查），用同一套日期、整数和字符串类型分批写 CSV、Parquet，并验证两种格式回读等价。在 macOS ARM64、CPython 3.12.14 的锁定环境实际验证。SQLite 独立金标仅用 Python 标准库。
 
 P1-02 锁定 DuckDB 1.5.6（MIT，安装包核心许可）和 SQLGlot 29.0.1（MIT），均在 Python 3.12.14、macOS ARM64 实际验证。DuckDB 用于 Arrow 批次物化、只读执行与原生语句分类，SQLGlot 用于 DuckDB 方言 AST、作用域绑定和受限表投影。SQLGlot 备用语法日志抑制点属于版本相关接口，升级时需要复验。[查询引擎使用说明](QUERY_ENGINE.md)
+
+P1-03 在 Python 3.12.14、macOS ARM64 验证 LangGraph 1.3.0、OpenAI SDK 2.54.0、Pydantic 2.14.4。LangChain Core 1.9.2 是 LangGraph 的传递依赖。现有传递依赖 LangSmith 0.16.10 用于显式关闭 tracing，HTTPX 0.29.0 作为测试依赖提供内存 transport。SDK 配置和错误映射有离线证据，真实模型 API 待授权。[状态图与模型配置](AGENT.md)

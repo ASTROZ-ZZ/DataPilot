@@ -27,3 +27,5 @@ uv run pytest tests/test_duckdb_engine.py -vv -s -k 'twenty_consecutive or expli
 ```
 
 此命令在同一引擎连续发出 20 次超时查询，逐个核对执行标记、退出码、PID 与 waitpid，再检查合法查询恢复及文件集合。命令同时运行显式取消后的恢复与 worker 配置探针。测试作用范围为本地合成数据与当前平台。
+
+P1-03 的模型适配测试使用真实 OpenAI SDK 与内存 transport，覆盖配置和请求、响应解析、token usage、失败分类、无 SDK 重试和日志检查。Agent 测试使用真实 LangGraph 与确定性模型。真实 SQLGlot/DuckDB 金标测试验证授权 schema、净营收 380 元、真实证据引用和拒绝后的终止。个别 Engine 错误 route 用受信任的替身测分支，其余查询集成与 P1-02 保持真实。外部模型 API smoke 独立记录为未运行。[离线演示和测试命令](AGENT.md)

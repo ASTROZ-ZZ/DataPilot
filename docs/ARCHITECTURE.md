@@ -20,8 +20,8 @@ flowchart TD
 ## 模块边界
 ```text
 src/datapilot/
-  agent/         state.py graph.py planner.py nodes.py
-  llm/           provider.py
+  agent/         state.py graph.py nodes.py tools.py
+  llm/           models.py adapter.py
   semantic/      models.py registry.py retrieval.py
   engine/        models.py catalog.py ingest.py sql_policy.py duckdb_engine.py
   tools/         registry.py sql.py metrics.py analytics.py charts.py
@@ -38,7 +38,7 @@ tests/           unit/ integration/ fixtures/
 ```
 
 ## 接口契约
-- Engine: inspect_schema(source_id) -> SchemaCatalog；execute_readonly(QueryRequest) -> QueryResult；explain(QueryRequest) -> PlanSummary。执行与 EXPLAIN 共用单语句 AST、表列授权及资源策略。引擎只接受经过策略验证的查询和注册数据源。
+- Engine: inspect_schema(source_id) -> SourceSchema；execute_readonly(QueryRequest) -> QueryResult；explain(QueryRequest) -> QueryResult。执行与 EXPLAIN 共用单语句 AST、表列授权及资源策略。引擎只接受经过策略验证的查询和注册数据源。
 - P1-02 QueryRequest 只接受 source_id 和 sql。DuckDBEngine 从可信配置取得预算，验证后为执行生成 Query ID。失败样本有独立记录 ID。QueryResult 包含列、受限行和 QueryEvidence，后续阶段再增加参数绑定及 request_id 等应用字段。
 - MetricDefinition: id, version, label, description, source_id, grain, expression or approved template, time_column, allowed_dimensions, filters, join_contract, unit。
 - AnalysisRequest: question, source_id, session_id, optional period；AnalysisResponse: status(ok/partial/clarification/error), answer, evidence_ids, chart_spec, warnings, trace_id。
@@ -46,6 +46,9 @@ tests/           unit/ integration/ fixtures/
 - P2 Evidence 在 P1 记录上增加 evidence_id、指标版本、可审计的脱敏参数、时间范围、结果摘要及数字复核状态。发布数字时校验证据引用与受限结果是否匹配，无法核实则明确降级。
 
 ## Agent 状态机
+
+P1-03 实际执行 initialize → model → validate → tool，再按确定性规则进入下一轮、收尾或终止。工具以应用绑定的来源调用 Engine。真实 QueryResult 进入本地状态，模型只接收受限 schema、元数据和固定反馈。输出引用需匹配同一次请求成功的 SELECT。完整分析规划及证据综合留给后续任务。[已实现状态图和节点职责](AGENT.md)
+
 START → interpret → retrieve_context → plan → tool_call → validate/execute → verify → synthesize → END。歧义转 clarification。只有可恢复的查询错误进入 repair（≤2 次），权限或安全错误终止当前查询路径，预算耗尽输出 partial/error。每轮工具调用计数，验证失败的结果标为不可确认。追问沿用 source_id、时间和指标上下文，用户可覆盖。MVP 用本地会话保存状态。对 LLM 使用结构化输出并验证 schema。
 
 ## 数据执行

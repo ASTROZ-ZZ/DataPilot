@@ -7,7 +7,7 @@
 | P0-02 | P0-01 | 本地 Git、pyproject.toml、uv.lock、.python-version、.gitignore、.env.example、src、tests | 独立环境锁定安装、包导入、pytest smoke、Ruff lint/format、Git 忽略规则和 README 复现命令 | done |
 | P1-01 | P0-02 | 零售生成器、CSV/Parquet、独立金标 fixture、运行 manifest 和 schema catalog | 固定种子和参考日、键和粒度、日期与金额验证、独立 SQL 金标、两种格式回读等价，离线生成 | done |
 | P1-02 | P1-01 | Engine 接口、可信物化、DuckDB 受限执行、SQL policy、QueryEvidence、演示 | 真实 DuckDB 物化与独立金标，执行与 EXPLAIN 共用授权，IPC 指纹复算、配置锁定、20 次连续超时与进程回收 | done |
-| P1-03 | P1-02 | LLM adapter、LangGraph 最小流程 | mock 路由测试；真实 API 经授权 smoke；错误有限重试 | todo |
+| P1-03 | P1-02 | 模型适配、真实 LangGraph 最小流程、受控工具、离线演示 | SDK 离线适配验证，真实引擎金标、证据、预算和安全终止。真实 API smoke 待单独授权 | done |
 | P1-04 | P1-03 | CLI/临时交互入口、最小查询证据 | 问题→SQL→应用生成 Query ID→实际证据→答案，至少 5 个独立 SQL 金标 | todo |
 | P2-01 | P1-04 | YAML 指标注册、语义检索 | 验收 DATA_SPEC 中的六个初始指标、粒度与维度校验、JOIN 防重复、独立指标金标 | todo |
 | P2-02 | P2-01 | 趋势、同比环比、贡献分析 | 参考日、完整周期、空值、零基数、新增/消失维度、总额一致测试 | todo |
@@ -37,6 +37,10 @@
 ## 已验收任务 P1-02
 
 实现可信 CSV/Parquet 导入与受限 SELECT、EXPLAIN。补充安全验收覆盖执行指纹、权限边界、配置锁定和连续超时恢复。执行与复验入口见 [查询引擎使用说明](QUERY_ENGINE.md)。
+
+## 已验收任务 P1-03
+
+SDK 适配、确定性模型、真实 LangGraph 到 DuckDB 的离线集成及演示均已验证。最终复验 124 项通过，43 项为本阶段新增。真实外部 API smoke 未运行，待指定并授权供应商 endpoint、模型、密钥和费用范围。复现步骤见 [Agent 使用说明](AGENT.md)，实际运行记录见 [PROGRESS](../PROGRESS.md#p1-03-模型适配与-langgraph-单-agent--done)。
 
 ## 后续任务卡模板
 - ID / 目标 / 依赖 / 当前状态
