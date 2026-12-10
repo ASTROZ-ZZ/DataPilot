@@ -189,6 +189,16 @@ Streamlit 1.68.0 和 Plotly 6.9.0 独立放入 ui extra。官方制品下载出�
 
 [阶段原始输出](logs/p2-final.D1wGxU/) · [产品使用](docs/PRODUCT_MVP.md) · [评测口径](docs/BENCHMARK.md)
 
+## DeepSeek 独立模型集成 · 离线已验证 / 真实 API 未验证
+
+2026-12-10。DeepSeek profile 复用 OpenAI SDK，固定官方 endpoint，默认 Flash，显式 Non-thinking，使用 `max_tokens`。后继轮按真实工具 ID 回传最新工具调用及已投影结果。新增显式付费入口和全局请求上限。默认 CLI、Streamlit、查询引擎、P3 状态和依赖保持原样。
+
+定向验收共 31 项通过，其中 16 项为 DeepSeek 新增测试。真实 LangGraph 与 DuckDB 使用内存 HTTP transport 复核三完整月 380 元、一完整月 140 元及渠道聚合 230/90/60 元，并验证权限拒绝、错误响应和请求预算。全量收集及通过 194 项，0 失败、0 跳过，187.15 秒。Ruff 检查、格式及 Git 差异检查通过。加窄真实验证入口的 Schema 授权后，DeepSeek 定向 16 项亦通过。
+
+用户仅批准一次 Flash Smoke，输出上限 32 Token，费用预算 US$0.001。当前本机 `.env` 未加载可用 `DEEPSEEK_API_KEY`。真实调用和费用均为 0，未验证认证和真实用量。真实 Agent 仍待单独授权。P4 收尾新增可实测两业务场景的模型选计划入口和 8 KiB DeepSeek 请求体预算。定向复验 32 项通过，含 17 项 DeepSeek；仍未检测到可用本机凭据，真实请求为 0。
+
+[配置与验收命令](docs/DEEPSEEK.md) · [离线运行日志](logs/deepseek-offline.So3o8T/)
+
 ## P3-01 Parquet 与规模化处理 · done
 
 当前 HEAD 基线为 P2-05 的 21678e0，工作区另含 16 项未提交的 DeepSeek 测试。开工前基线 194 项通过，P2 独立用例 36/36。阶段测试与评估均使用离线模型。

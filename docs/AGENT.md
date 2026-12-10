@@ -66,3 +66,7 @@ SQL 解析错误可以在明确的修复预算内使用固定错误码重试。P
 后续启用时，由可信调用方设置 `DATAPILOT_MODEL`、`DATAPILOT_MODEL_BASE_URL` 和通过安全方式注入的 `OPENAI_API_KEY`。可用 `DATAPILOT_MODEL_TIMEOUT_S`、`DATAPILOT_MODEL_MAX_OUTPUT_TOKENS` 调整 HTTP 超时和输出。使用 `OpenAICompatibleModel(ModelSettings.from_env())` 显式注入，完成后关闭客户端。远程 endpoint 要求 HTTPS，本地回环可用 HTTP。未设置模型或 endpoint 时不会选择默认收费服务。
 
 本阶段用 OpenAI SDK 和内存 HTTP transport 验证请求形态、结构化响应、错误分类、timeout 配置及 SDK 重试关闭。经批准的真实 endpoint、模型、密钥和费用范围尚未提供，外部 API smoke 与供应商对 tool calling、输出限制、usage 的兼容性为未验证。离线演示验证编排、SQL 授权和证据传递，真实模型理解与自然语言准确率留待后续。
+
+## DeepSeek 官方适配
+
+选择 DeepSeek 提供方时沿用同一 OpenAI SDK 适配器，使用官方 `max_tokens` 与显式 Non-thinking。后继轮按工具 ID 回传一对助手调用和已投影的工具结果，仍受原 Agent 和输入预算约束。[配置与分阶段验证](DEEPSEEK.md)

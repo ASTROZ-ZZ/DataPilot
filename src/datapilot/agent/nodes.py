@@ -18,7 +18,7 @@ from datapilot.agent.tools import (
 )
 from datapilot.engine import Engine
 from datapilot.engine.models import EngineError, ErrorCode, QueryStatus
-from datapilot.llm.models import Model, ModelError, ModelInput
+from datapilot.llm.models import Model, ModelError, ModelErrorCode, ModelInput
 from datapilot.semantic.evidence import VerifiedReport
 from datapilot.semantic.registry import SemanticError
 
@@ -80,6 +80,8 @@ class AgentNodes:
                 if self.analysis is not None
                 else None
             ),
+            last_tool_call=state["last_tool_call"],
+            max_input_bytes=self.limits.model_input_bytes,
         )
         try:
             input_bytes = len(context.to_json().encode("utf-8"))
@@ -95,6 +97,13 @@ class AgentNodes:
         try:
             reply = self.model_client.complete(context, self.tools)
         except ModelError as error:
+            if error.code == ModelErrorCode.BUDGET:
+                return {
+                    **change,
+                    **_stop(
+                        AgentStatus.BUDGET_EXHAUSTED, "provider_budget", error.code
+                    ),
+                }
             if error.retryable:
                 if count >= self.limits.max_model_calls:
                     return {
@@ -171,7 +180,7 @@ class AgentNodes:
             }
         if state["tool_calls"] >= self.limits.max_tool_calls:
             return {**change, **_stop(AgentStatus.BUDGET_EXHAUSTED, "tool_call_limit")}
-        return {**change, "intent": intent}
+        return {**change, "intent": intent, "last_tool_call": proposal}
 
     def tool(self, state: AgentState) -> dict:
         intent = state["intent"]

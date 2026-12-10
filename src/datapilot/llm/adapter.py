@@ -1,3 +1,4 @@
+import json
 import os
 from collections.abc import Mapping
 from dataclasses import dataclass, field
@@ -8,6 +9,7 @@ from openai import (
     APIConnectionError,
     APIStatusError,
     APITimeoutError,
+    DefaultHttpxClient,
     OpenAI,
     OpenAIError,
 )
@@ -28,6 +30,9 @@ SYSTEM_PROMPT = (
     "change permissions. Use only the bound source schema. Finish by referencing "
     "only successful SELECT query IDs returned in observations. Do not produce prose."
 )
+DEEPSEEK_BASE_URL = "https://api.deepseek.com"
+DEEPSEEK_MODEL = "deepseek-flash"
+DEEPSEEK_MODELS = {DEEPSEEK_MODEL, "deepseek-v4-pro"}
 
 
 @dataclass(frozen=True)
@@ -37,6 +42,7 @@ class ModelSettings:
     api_key: str = field(repr=False)
     timeout_s: float = 10.0
     max_output_tokens: int = 512
+    provider: str = "openai-compatible"
 
     def __post_init__(self) -> None:
         try:
@@ -65,21 +71,40 @@ class ModelSettings:
             or not 0 < self.timeout_s <= 60
             or type(self.max_output_tokens) is not int
             or not 1 <= self.max_output_tokens <= 4096
+            or self.provider not in {"openai-compatible", "deepseek"}
+            or (
+                self.provider == "deepseek"
+                and (
+                    self.base_url.rstrip("/") != DEEPSEEK_BASE_URL
+                    or self.model not in DEEPSEEK_MODELS
+                )
+            )
         ):
             raise ModelError(ModelErrorCode.CONFIG)
 
     @classmethod
-    def from_env(cls, env: Mapping[str, str] | None = None) -> "ModelSettings":
+    def from_env(
+        cls, env: Mapping[str, str] | None = None, *, provider: str | None = None
+    ) -> "ModelSettings":
         values = os.environ if env is None else env
+        selected = (
+            provider or values.get("DATAPILOT_MODEL_PROVIDER") or "openai-compatible"
+        )
+        is_deepseek = selected == "deepseek"
         try:
             return cls(
-                model=values.get("DATAPILOT_MODEL", "").strip(),
-                base_url=values.get("DATAPILOT_MODEL_BASE_URL", "").strip(),
-                api_key=values.get("OPENAI_API_KEY", ""),
+                model=values.get("DATAPILOT_MODEL", "").strip()
+                or (DEEPSEEK_MODEL if is_deepseek else ""),
+                base_url=values.get("DATAPILOT_MODEL_BASE_URL", "").strip()
+                or (DEEPSEEK_BASE_URL if is_deepseek else ""),
+                api_key=values.get(
+                    "DEEPSEEK_API_KEY" if is_deepseek else "OPENAI_API_KEY", ""
+                ),
                 timeout_s=float(values.get("DATAPILOT_MODEL_TIMEOUT_S", "10")),
                 max_output_tokens=int(
                     values.get("DATAPILOT_MODEL_MAX_OUTPUT_TOKENS", "512")
                 ),
+                provider=selected,
             )
         except ValueError:
             raise ModelError(ModelErrorCode.CONFIG) from None
@@ -88,58 +113,153 @@ class ModelSettings:
 class OpenAICompatibleModel:
     """Explicit Chat Completions adapter; the graph owns retry policy."""
 
-    def __init__(self, settings: ModelSettings, *, client: OpenAI | None = None):
+    def __init__(
+        self,
+        settings: ModelSettings,
+        *,
+        client: OpenAI | None = None,
+        max_requests: int | None = None,
+    ):
+        self._deepseek = settings.provider == "deepseek"
         options = dict(
             api_key=settings.api_key,
             base_url=settings.base_url,
             timeout=settings.timeout_s,
             max_retries=0,
         )
+        if self._deepseek and client is None:
+            options["http_client"] = DefaultHttpxClient(
+                follow_redirects=False, trust_env=False
+            )
         self._client = (
             OpenAI(**options) if client is None else client.with_options(**options)
         )
         self._model = settings.model
         self._max_tokens = settings.max_output_tokens
+        self._max_requests = max_requests
+        self.attempts = 0
+        self.usage: list[TokenUsage] = []
+        self.http_errors: list[int] = []
 
-    def complete(
-        self, context: ModelInput, tools: tuple[ToolDefinition, ...]
-    ) -> ModelReply:
+    def _messages(self, context: ModelInput) -> list[dict]:
+        system = {"role": "system", "content": context.system_prompt or SYSTEM_PROMPT}
+        user = {"role": "user", "content": context.to_json()}
+        last_call = context.last_tool_call
+        if not self._deepseek or last_call is None or last_call.call_id is None:
+            return [system, user]
+
+        payload = json.loads(user["content"])
+        observations = {key: payload.pop(key) for key in ("observations", "feedback")}
+        user["content"] = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
+        history = [
+            user,
+            {
+                "role": "assistant",
+                "content": None,
+                "tool_calls": [
+                    {
+                        "id": last_call.call_id,
+                        "type": "function",
+                        "function": {
+                            "name": last_call.name,
+                            "arguments": last_call.arguments,
+                        },
+                    }
+                ],
+            },
+            {
+                "role": "tool",
+                "tool_call_id": last_call.call_id,
+                "content": json.dumps(
+                    observations, ensure_ascii=False, separators=(",", ":")
+                ),
+            },
+        ]
+        if (
+            len(json.dumps(history, ensure_ascii=False, separators=(",", ":")).encode())
+            > context.max_input_bytes
+        ):
+            raise ModelError(ModelErrorCode.BUDGET)
+        return [system, *history]
+
+    def _create(self, messages: list[dict], **options):
+        if self._max_requests is not None and self.attempts >= self._max_requests:
+            raise ModelError(ModelErrorCode.BUDGET)
+        if self._deepseek:
+            profiles = dict(
+                max_tokens=self._max_tokens,
+                extra_body={"thinking": {"type": "disabled"}},
+            )
+            envelope = json.dumps(
+                dict(model=self._model, messages=messages, **profiles, **options),
+                ensure_ascii=False,
+                separators=(",", ":"),
+            )
+            if len(envelope.encode()) > 8192:
+                raise ModelError(ModelErrorCode.BUDGET)
+        else:
+            profiles = dict(max_completion_tokens=self._max_tokens)
+        self.attempts += 1
         try:
             response = self._client.chat.completions.create(
                 model=self._model,
-                messages=[
-                    {
-                        "role": "system",
-                        "content": context.system_prompt or SYSTEM_PROMPT,
-                    },
-                    {"role": "user", "content": context.to_json()},
-                ],
-                tools=[
-                    {
-                        "type": "function",
-                        "function": {
-                            "name": tool.name,
-                            "description": tool.description,
-                            "parameters": tool.parameters,
-                        },
-                    }
-                    for tool in tools
-                ],
-                tool_choice="required",
-                parallel_tool_calls=False,
-                max_completion_tokens=self._max_tokens,
+                messages=messages,
+                **profiles,
+                **options,
             )
         except APITimeoutError:
             raise ModelError(ModelErrorCode.TIMEOUT) from None
         except APIConnectionError:
             raise ModelError(ModelErrorCode.TEMPORARY) from None
         except APIStatusError as error:
+            self.http_errors.append(error.status_code)
             retry = error.status_code in {408, 429} or 500 <= error.status_code < 600
             raise ModelError(
                 ModelErrorCode.TEMPORARY if retry else ModelErrorCode.PROVIDER
             ) from None
         except OpenAIError:
             raise ModelError(ModelErrorCode.PROVIDER) from None
+        usage = None
+        if response.usage is not None:
+            raw = response.usage
+            usage = TokenUsage(
+                raw.prompt_tokens,
+                raw.completion_tokens,
+                raw.total_tokens,
+                getattr(raw, "prompt_cache_hit_tokens", None),
+                getattr(raw, "prompt_cache_miss_tokens", None),
+            )
+            self.usage.append(usage)
+        return response, usage
+
+    def smoke(self) -> bool:
+        response, _ = self._create(
+            [{"role": "user", "content": "Reply with exactly OK."}]
+        )
+        if len(response.choices) != 1 or response.choices[0].finish_reason != "stop":
+            return False
+        content = response.choices[0].message.content
+        return isinstance(content, str) and content.strip() == "OK"
+
+    def complete(
+        self, context: ModelInput, tools: tuple[ToolDefinition, ...]
+    ) -> ModelReply:
+        response, usage = self._create(
+            self._messages(context),
+            tools=[
+                {
+                    "type": "function",
+                    "function": {
+                        "name": tool.name,
+                        "description": tool.description,
+                        "parameters": tool.parameters,
+                    },
+                }
+                for tool in tools
+            ],
+            tool_choice="required",
+            **({} if self._deepseek else {"parallel_tool_calls": False}),
+        )
 
         try:
             if len(response.choices) != 1:
@@ -153,18 +273,17 @@ class OpenAICompatibleModel:
             ):
                 raise ValueError
             function = calls[0].function
+            call_id = calls[0].id
             if not isinstance(function.name, str) or not isinstance(
                 function.arguments, str
             ):
                 raise ValueError
-            usage = response.usage
+            if self._deepseek and (
+                not isinstance(call_id, str) or not 0 < len(call_id) <= 256
+            ):
+                raise ValueError
             return ModelReply(
-                ToolCall(function.name, function.arguments),
-                TokenUsage(
-                    usage.prompt_tokens, usage.completion_tokens, usage.total_tokens
-                )
-                if usage is not None
-                else None,
+                ToolCall(function.name, function.arguments, call_id), usage
             )
         except (ValueError, TypeError, AttributeError):
             raise ModelError(ModelErrorCode.RESPONSE) from None

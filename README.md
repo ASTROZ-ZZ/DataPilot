@@ -68,6 +68,10 @@ uv run datapilot analyze --source rides_gold '最近三个完整月行程收入�
 
 工作台提供离线指标与维度分析、图表、查询证据和 Markdown 报告。[使用与配置](docs/PRODUCT_MVP.md)
 
+## DeepSeek 模型验证
+
+[DeepSeek 配置与验证](docs/DEEPSEEK.md) 说明如何在本机配置 `DEEPSEEK_API_KEY`、运行离线协议测试及在批准后分阶段验证真实 API。工作台与普通 CLI 默认继续离线运行。
+
 ## 运行零售规模化实验
 
 ```bash

@@ -94,6 +94,7 @@ class AgentState(TypedDict):
     usage: tuple[TokenUsage, ...]
     # Model proposals become validated intents and never write trusted records.
     proposal: ToolCall | None
+    last_tool_call: ToolCall | None
     intent: ToolIntent | None
     records: tuple[ToolRecord, ...]
     references: tuple[str, ...]

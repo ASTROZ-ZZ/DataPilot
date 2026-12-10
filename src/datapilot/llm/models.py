@@ -11,6 +11,7 @@ class ModelErrorCode(StrEnum):
     TEMPORARY = "model_temporary_failure"
     PROVIDER = "model_provider_failure"
     RESPONSE = "model_invalid_response"
+    BUDGET = "model_budget_exhausted"
 
 
 class ModelError(Exception):
@@ -28,6 +29,8 @@ class TokenUsage:
     input_tokens: int | None = None
     output_tokens: int | None = None
     total_tokens: int | None = None
+    cache_hit_tokens: int | None = None
+    cache_miss_tokens: int | None = None
 
 
 @dataclass(frozen=True)
@@ -41,6 +44,7 @@ class ToolDefinition:
 class ToolCall:
     name: str
     arguments: str = field(repr=False)
+    call_id: str | None = None
 
 
 @dataclass(frozen=True)
@@ -57,6 +61,8 @@ class ModelInput:
     feedback: str | None = None
     business_scope: dict[str, str] | None = None
     system_prompt: str | None = field(default=None, repr=False)
+    last_tool_call: ToolCall | None = field(default=None, repr=False)
+    max_input_bytes: int = 4096
 
     def to_json(self) -> str:
         return json.dumps(

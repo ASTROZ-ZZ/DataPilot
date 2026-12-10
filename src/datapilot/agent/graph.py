@@ -76,6 +76,7 @@ class QueryAgent:
             "model_retries": 0,
             "usage": (),
             "proposal": None,
+            "last_tool_call": None,
             "intent": None,
             "records": (),
             "references": (),
