@@ -9,15 +9,14 @@ from datapilot.agent.state import (
     SqlRepair,
 )
 from datapilot.agent.tools import (
-    ANALYSIS_TOOLS,
-    STUDY_TOOLS,
-    TOOLS,
     execute_tool,
     model_observations,
     parse_tool,
+    tool_definitions,
 )
 from datapilot.engine import Engine
 from datapilot.engine.models import EngineError, ErrorCode, QueryStatus
+from datapilot.knowledge import Retriever
 from datapilot.llm.models import Model, ModelError, ModelErrorCode, ModelInput
 from datapilot.semantic.evidence import VerifiedReport
 from datapilot.semantic.registry import SemanticError
@@ -31,19 +30,22 @@ class AgentNodes:
         limits: AgentLimits,
         analysis: RetailQuestion | None,
         study_tool: Callable[[], VerifiedReport] | None,
+        retriever: Retriever | None = None,
     ):
         self.engine = engine
         self.model_client = model
         self.limits = limits
         self.analysis = analysis
         self.study_tool = study_tool
-        self.tools = (
-            STUDY_TOOLS
+        self.retriever = retriever
+        action = (
+            Action.STUDY
             if study_tool is not None
-            else ANALYSIS_TOOLS
+            else Action.ANSWER
             if analysis is not None
-            else TOOLS
+            else Action.FINISH
         )
+        self.tools = tool_definitions(action, knowledge=retriever is not None)
 
     def initialize(self, state: AgentState) -> dict:
         change = {"trace": (*state["trace"], "initialize")}
@@ -180,6 +182,14 @@ class AgentNodes:
             }
         if state["tool_calls"] >= self.limits.max_tool_calls:
             return {**change, **_stop(AgentStatus.BUDGET_EXHAUSTED, "tool_call_limit")}
+        if (
+            intent.action == Action.KNOWLEDGE
+            and "tool:retrieve_business_knowledge" in state["trace"]
+        ):
+            return {
+                **change,
+                **_stop(AgentStatus.BUDGET_EXHAUSTED, "knowledge_call_limit"),
+            }
         return {**change, "intent": intent, "last_tool_call": proposal}
 
     def tool(self, state: AgentState) -> dict:
@@ -192,6 +202,20 @@ class AgentNodes:
             "tool_calls": state["tool_calls"] + 1,
             "feedback": None,
         }
+        if intent.action == Action.KNOWLEDGE:
+            assert self.retriever is not None
+            try:
+                hits = self.retriever.search(state["question"], state["source_id"])
+            except ValueError:
+                return {
+                    **change,
+                    **_stop(AgentStatus.FAILED, "invalid_knowledge_query"),
+                }
+            return {
+                **change,
+                "knowledge": hits,
+                "feedback": "knowledge_hit" if hits else "knowledge_no_answer",
+            }
         if intent.action == Action.STUDY:
             assert self.study_tool is not None
             try:

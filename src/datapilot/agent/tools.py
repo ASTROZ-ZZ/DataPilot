@@ -36,6 +36,10 @@ class _AnswerArgs(_SchemaArgs):
 
 
 _DEFINITIONS = {
+    Action.KNOWLEDGE: (
+        _SchemaArgs,
+        "Look up local business vocabulary for the bound question.",
+    ),
     Action.STUDY: (
         _SchemaArgs,
         "Run the host-approved metric, date and dimension analysis.",
@@ -54,12 +58,16 @@ _DEFINITIONS = {
 }
 
 
-def tool_definitions(final_action: Action) -> tuple[ToolDefinition, ...]:
+def tool_definitions(
+    final_action: Action, *, knowledge: bool = False
+) -> tuple[ToolDefinition, ...]:
     actions = (
         {Action.STUDY}
         if final_action == Action.STUDY
         else {Action.SCHEMA, Action.SQL, Action.EXPLAIN, final_action}
     )
+    if knowledge:
+        actions.add(Action.KNOWLEDGE)
     return tuple(
         ToolDefinition(action.value, description, arguments.model_json_schema())
         for action, (arguments, description) in _DEFINITIONS.items()

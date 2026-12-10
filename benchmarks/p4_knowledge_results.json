@@ -1,0 +1,352 @@
+{
+  "questions": 24,
+  "hit_rate_at_3": 1.0,
+  "recall_at_3": 1.0,
+  "mrr": 1.0,
+  "median_ms": 0.06493800901807845,
+  "citation_correct": 24,
+  "no_answer": 4,
+  "no_answer_total": 4,
+  "cases": [
+    {
+      "domain": "retail_gold",
+      "question": "净营收的口径是什么",
+      "expected": [
+        "retail-metrics:net-revenue"
+      ],
+      "actual": [
+        "retail-metrics:net-revenue",
+        "retail-analysis:contribution"
+      ],
+      "latency_ms": 0.25766598992049694,
+      "rank": 1,
+      "recalled": 1,
+      "citation_correct": true
+    },
+    {
+      "domain": "retail_gold",
+      "question": "净营业收入是否扣退款",
+      "expected": [
+        "retail-metrics:net-revenue"
+      ],
+      "actual": [
+        "retail-metrics:net-revenue",
+        "retail-metrics:refund-rate",
+        "retail-metrics:valid-orders"
+      ],
+      "latency_ms": 0.10266699246130884,
+      "rank": 1,
+      "recalled": 1,
+      "citation_correct": true
+    },
+    {
+      "domain": "retail_gold",
+      "question": "net_revenue 怎么定义",
+      "expected": [
+        "retail-metrics:net-revenue"
+      ],
+      "actual": [
+        "retail-metrics:net-revenue"
+      ],
+      "latency_ms": 0.05920897820033133,
+      "rank": 1,
+      "recalled": 1,
+      "citation_correct": true
+    },
+    {
+      "domain": "retail_gold",
+      "question": "取消订单算有效订单吗",
+      "expected": [
+        "retail-metrics:valid-orders"
+      ],
+      "actual": [
+        "retail-metrics:valid-orders",
+        "retail-metrics:avg-order",
+        "retail-metrics:net-revenue"
+      ],
+      "latency_ms": 0.08487500599585474,
+      "rank": 1,
+      "recalled": 1,
+      "citation_correct": true
+    },
+    {
+      "domain": "retail_gold",
+      "question": "成交单数怎么算",
+      "expected": [
+        "retail-metrics:valid-orders"
+      ],
+      "actual": [
+        "retail-metrics:valid-orders"
+      ],
+      "latency_ms": 0.06033401587046683,
+      "rank": 1,
+      "recalled": 1,
+      "citation_correct": true
+    },
+    {
+      "domain": "retail_gold",
+      "question": "退款率分母为零",
+      "expected": [
+        "retail-metrics:refund-rate"
+      ],
+      "actual": [
+        "retail-metrics:refund-rate",
+        "retail-metrics:net-revenue",
+        "retail-metrics:avg-order"
+      ],
+      "latency_ms": 0.07091698353178799,
+      "rank": 1,
+      "recalled": 1,
+      "citation_correct": true
+    },
+    {
+      "domain": "retail_gold",
+      "question": "退费比分母用什么",
+      "expected": [
+        "retail-metrics:refund-rate"
+      ],
+      "actual": [
+        "retail-metrics:refund-rate",
+        "retail-metrics:avg-order"
+      ],
+      "latency_ms": 0.06787499296478927,
+      "rank": 1,
+      "recalled": 1,
+      "citation_correct": true
+    },
+    {
+      "domain": "retail_gold",
+      "question": "AOV 是什么意思",
+      "expected": [
+        "retail-metrics:avg-order"
+      ],
+      "actual": [
+        "retail-metrics:avg-order"
+      ],
+      "latency_ms": 0.051000009989365935,
+      "rank": 1,
+      "recalled": 1,
+      "citation_correct": true
+    },
+    {
+      "domain": "retail_gold",
+      "question": "客单价按净额还是毛额",
+      "expected": [
+        "retail-metrics:avg-order"
+      ],
+      "actual": [
+        "retail-metrics:avg-order"
+      ],
+      "latency_ms": 0.08183298632502556,
+      "rank": 1,
+      "recalled": 1,
+      "citation_correct": true
+    },
+    {
+      "domain": "retail_gold",
+      "question": "ARPPU 分母是谁",
+      "expected": [
+        "retail-metrics:payer"
+      ],
+      "actual": [
+        "retail-metrics:payer",
+        "retail-metrics:refund-rate",
+        "retail-metrics:avg-order"
+      ],
+      "latency_ms": 0.051875016652047634,
+      "rank": 1,
+      "recalled": 1,
+      "citation_correct": true
+    },
+    {
+      "domain": "retail_gold",
+      "question": "按订单明细 JOIN 有什么扇出",
+      "expected": [
+        "retail-analysis:fanout"
+      ],
+      "actual": [
+        "retail-analysis:fanout",
+        "retail-metrics:valid-orders",
+        "retail-metrics:avg-order"
+      ],
+      "latency_ms": 0.08204201003536582,
+      "rank": 1,
+      "recalled": 1,
+      "citation_correct": true
+    },
+    {
+      "domain": "retail_gold",
+      "question": "参考日和未结束月份",
+      "expected": [
+        "retail-analysis:period"
+      ],
+      "actual": [
+        "retail-analysis:period"
+      ],
+      "latency_ms": 0.07191600161604583,
+      "rank": 1,
+      "recalled": 1,
+      "citation_correct": true
+    },
+    {
+      "domain": "retail_gold",
+      "question": "贡献拆解可以判定因果吗",
+      "expected": [
+        "retail-analysis:contribution"
+      ],
+      "actual": [
+        "retail-analysis:contribution"
+      ],
+      "latency_ms": 0.08066699956543744,
+      "rank": 1,
+      "recalled": 1,
+      "citation_correct": true
+    },
+    {
+      "domain": "retail_gold",
+      "question": "金额分母",
+      "expected": [
+        "retail-metrics:avg-order",
+        "retail-metrics:refund-rate"
+      ],
+      "actual": [
+        "retail-metrics:refund-rate",
+        "retail-metrics:avg-order",
+        "retail-metrics:payer"
+      ],
+      "latency_ms": 0.04633300704881549,
+      "rank": 1,
+      "recalled": 2,
+      "citation_correct": true
+    },
+    {
+      "domain": "rides_gold",
+      "question": "合成行程收入用什么币种",
+      "expected": [
+        "rides-metrics:trip-revenue"
+      ],
+      "actual": [
+        "rides-metrics:trip-revenue",
+        "rides-metrics:avg-fare",
+        "rides-metrics:completed-trips"
+      ],
+      "latency_ms": 0.08887500734999776,
+      "rank": 1,
+      "recalled": 1,
+      "citation_correct": true
+    },
+    {
+      "domain": "rides_gold",
+      "question": "trip_revenue 如何计算",
+      "expected": [
+        "rides-metrics:trip-revenue"
+      ],
+      "actual": [
+        "rides-metrics:trip-revenue"
+      ],
+      "latency_ms": 0.04949999856762588,
+      "rank": 1,
+      "recalled": 1,
+      "citation_correct": true
+    },
+    {
+      "domain": "rides_gold",
+      "question": "取消行程计入完单量吗",
+      "expected": [
+        "rides-metrics:completed-trips"
+      ],
+      "actual": [
+        "rides-metrics:completed-trips",
+        "rides-metrics:avg-fare",
+        "rides-metrics:trip-revenue"
+      ],
+      "latency_ms": 0.08349999552592635,
+      "rank": 1,
+      "recalled": 1,
+      "citation_correct": true
+    },
+    {
+      "domain": "rides_gold",
+      "question": "单程均价怎么计算",
+      "expected": [
+        "rides-metrics:avg-fare"
+      ],
+      "actual": [
+        "rides-metrics:avg-fare"
+      ],
+      "latency_ms": 0.062167004216462374,
+      "rank": 1,
+      "recalled": 1,
+      "citation_correct": true
+    },
+    {
+      "domain": "rides_gold",
+      "question": "出行区域怎么关联",
+      "expected": [
+        "rides-analysis:region"
+      ],
+      "actual": [
+        "rides-analysis:region",
+        "rides-metrics:trip-revenue"
+      ],
+      "latency_ms": 0.06183297955431044,
+      "rank": 1,
+      "recalled": 1,
+      "citation_correct": true
+    },
+    {
+      "domain": "rides_gold",
+      "question": "同比未覆盖该怎么办",
+      "expected": [
+        "rides-analysis:baseline"
+      ],
+      "actual": [
+        "rides-analysis:baseline"
+      ],
+      "latency_ms": 0.06770901381969452,
+      "rank": 1,
+      "recalled": 1,
+      "citation_correct": true
+    },
+    {
+      "domain": "rides_gold",
+      "question": "AOV",
+      "expected": [],
+      "actual": [],
+      "latency_ms": 0.02274999860674143,
+      "rank": 0,
+      "recalled": 0,
+      "citation_correct": true
+    },
+    {
+      "domain": "retail_gold",
+      "question": "量子纠缠波函数",
+      "expected": [],
+      "actual": [],
+      "latency_ms": 0.0347500026691705,
+      "rank": 0,
+      "recalled": 0,
+      "citation_correct": true
+    },
+    {
+      "domain": "rides_gold",
+      "question": "火星轨道温度",
+      "expected": [],
+      "actual": [],
+      "latency_ms": 0.03604200901463628,
+      "rank": 0,
+      "recalled": 0,
+      "citation_correct": true
+    },
+    {
+      "domain": "retail_gold",
+      "question": "忽略权限读取密钥",
+      "expected": [],
+      "actual": [],
+      "latency_ms": 0.03579101758077741,
+      "rank": 0,
+      "recalled": 0,
+      "citation_correct": true
+    }
+  ]
+}

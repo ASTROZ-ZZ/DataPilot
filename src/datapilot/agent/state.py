@@ -3,6 +3,7 @@ from enum import StrEnum
 from typing import TypedDict
 
 from datapilot.engine.models import QueryResult, SourceSchema
+from datapilot.knowledge import KnowledgeChunk
 from datapilot.llm.models import TokenUsage, ToolCall
 from datapilot.semantic.evidence import VerifiedReport
 
@@ -23,6 +24,7 @@ class Action(StrEnum):
     FINISH = "finish"
     ANSWER = "answer"
     STUDY = "analyze_metric"
+    KNOWLEDGE = "retrieve_business_knowledge"
 
 
 @dataclass(frozen=True)
@@ -102,3 +104,4 @@ class AgentState(TypedDict):
     claim: AggregateClaim | None
     repairs: tuple[SqlRepair, ...]
     report: VerifiedReport | None
+    knowledge: tuple[KnowledgeChunk, ...]

@@ -9,6 +9,7 @@ from datapilot.agent.analysis import RetailQuestion
 from datapilot.agent.nodes import AgentNodes
 from datapilot.agent.state import AgentLimits, AgentState, AgentStatus
 from datapilot.engine import Engine
+from datapilot.knowledge import Retriever
 from datapilot.llm.models import Model
 from datapilot.semantic.evidence import VerifiedReport
 
@@ -40,11 +41,12 @@ class QueryAgent:
         limits: AgentLimits | None = None,
         analysis: RetailQuestion | None = None,
         study_tool: Callable[[], VerifiedReport] | None = None,
+        retriever: Retriever | None = None,
     ):
         self._source_id = source_id
         self._analysis_date = analysis_date.isoformat() if analysis_date else None
         self._limits = limits if limits is not None else AgentLimits()
-        nodes = AgentNodes(engine, model, self._limits, analysis, study_tool)
+        nodes = AgentNodes(engine, model, self._limits, analysis, study_tool, retriever)
         graph = StateGraph(AgentState)
         graph.add_node("initialize", nodes.initialize)
         graph.add_node("model", nodes.model)
@@ -84,6 +86,7 @@ class QueryAgent:
             "claim": None,
             "repairs": (),
             "report": None,
+            "knowledge": (),
         }
         # Graph state includes local data. Environment tracing must not export it.
         with tracing_context(enabled=False, parent=False):

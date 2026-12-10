@@ -1,0 +1,116 @@
+[[chunks]]
+document_id = "retail-metrics"
+section = "net-revenue"
+source = "src/datapilot/semantic/retail_gold.toml"
+version = "v1"
+domain = "retail_gold"
+keywords = "净营收 净营业收入 net_revenue 实收减退款 毛支付扣退款"
+text = "零售净营收采用订单粒度。有效订单的支付金额减退款金额，退款按原订单日期归属。通过指标注册表计算金额。"
+
+[[chunks]]
+document_id = "retail-metrics"
+section = "valid-orders"
+source = "src/datapilot/semantic/retail_gold.toml"
+version = "v1"
+domain = "retail_gold"
+keywords = "有效订单 成交单数 取消订单 未支付 paid_orders"
+text = "有效订单覆盖已支付和已退款状态，未支付及取消不计入。按订单 ID 去重。"
+
+[[chunks]]
+document_id = "retail-metrics"
+section = "refund-rate"
+source = "src/datapilot/semantic/retail_gold.toml"
+version = "v1"
+domain = "retail_gold"
+keywords = "退款率 退费比 退款金额 分母 refund_rate"
+text = "退款率分子为退款金额，分母为毛支付金额。分母为零时结果为空，不能解释为零退款率。"
+
+[[chunks]]
+document_id = "retail-metrics"
+section = "avg-order"
+source = "src/datapilot/semantic/retail_gold.toml"
+version = "v1"
+domain = "retail_gold"
+keywords = "客单价 每笔订单 AOV 平均订单金额"
+text = "客单价按毛支付金额除以有效订单量计算。订单是分母的粒度。"
+
+[[chunks]]
+document_id = "retail-metrics"
+section = "payer"
+source = "src/datapilot/semantic/retail_gold.toml"
+version = "v1"
+domain = "retail_gold"
+keywords = "付费用户 去重用户 ARPPU 人均付费 average paying"
+text = "付费用户以客户 ID 去重。人均付费金额采用毛支付金额除以去重付费用户，跨渠道去重人数不可直接相加。"
+
+[[chunks]]
+document_id = "retail-analysis"
+section = "fanout"
+source = "docs/DATA_SPEC.md"
+version = "v1"
+domain = "retail_gold"
+keywords = "扇出 JOIN 一对多 重复累计 订单明细 粒度"
+text = "订单粒度指标连接多条订单明细会重复累加。按品类分析可选用明细粒度的独立指标。实际指标连接关系由语义注册表授权。"
+
+[[chunks]]
+document_id = "retail-analysis"
+section = "period"
+source = "docs/DATA_SPEC.md"
+version = "v1"
+domain = "retail_gold"
+keywords = "完整月 时间窗 参考日 半开区间 未结束月份"
+text = "完整月以参考日所在月的月初为上限。时间窗右端不包含，尚未结束的月份不计入完整月结果。"
+
+[[chunks]]
+document_id = "retail-analysis"
+section = "contribution"
+source = "docs/ARCHITECTURE.md"
+version = "v1"
+domain = "retail_gold"
+keywords = "贡献拆解 渠道降幅 环比 总差额 因果"
+text = "加性指标的变化贡献比较同口径分组本期与基期差值。贡献是描述性拆解，不能据此判定因果。"
+
+[[chunks]]
+document_id = "rides-metrics"
+section = "trip-revenue"
+source = "src/datapilot/semantic/rides_gold.toml"
+version = "v1"
+domain = "rides_gold"
+keywords = "行程收入 出行收入 完成行程 trip_revenue 美元"
+text = "合成出行场景对完成行程的已登记收费求和，币种 USD。出行记录的收费字段应按所属数据源解释。"
+
+[[chunks]]
+document_id = "rides-metrics"
+section = "completed-trips"
+source = "src/datapilot/semantic/rides_gold.toml"
+version = "v1"
+domain = "rides_gold"
+keywords = "完单量 完成单数 取消行程 completed_trips"
+text = "完单量对已完成行程按行程 ID 去重。取消行程不纳入完单量。"
+
+[[chunks]]
+document_id = "rides-metrics"
+section = "avg-fare"
+source = "src/datapilot/semantic/rides_gold.toml"
+version = "v1"
+domain = "rides_gold"
+keywords = "平均车费 平均每程 单程均价 avg_fare"
+text = "平均车费以合成行程收入除以完单量。分母为零时结果为空。"
+
+[[chunks]]
+document_id = "rides-analysis"
+section = "region"
+source = "docs/DATA_SPEC.md"
+version = "v1"
+domain = "rides_gold"
+keywords = "出行区域 市场 market 区域拆分 多对一"
+text = "出行区域是从市场维表关联的业务维度。行程到市场为多对一，查询使用数据源授权维度。"
+
+[[chunks]]
+document_id = "rides-analysis"
+section = "baseline"
+source = "docs/PRODUCT_MVP.md"
+version = "v1"
+domain = "rides_gold"
+keywords = "同比 历史基期 比较 缺覆盖 无数据"
+text = "同比采用上年同一完整窗口。基期未覆盖时标记缺失，避免用零补齐未观测数据。"

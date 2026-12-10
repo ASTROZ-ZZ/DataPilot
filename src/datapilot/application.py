@@ -9,9 +9,10 @@ from tempfile import TemporaryDirectory
 from datapilot.agent import QueryAgent
 from datapilot.agent.state import AgentState
 from datapilot.data.rides import RIDES_TABLES
-from datapilot.engine import DuckDBEngine, import_retail
+from datapilot.engine import DuckDBEngine, Engine, import_retail
 from datapilot.engine.catalog import RegisteredSource
 from datapilot.engine.ingest import import_fixture
+from datapilot.knowledge import Retriever
 from datapilot.llm.models import Model, ScriptedModel, ToolCall
 from datapilot.semantic.analytics import Study, shift_month
 from datapilot.semantic.evidence import run_verified
@@ -106,21 +107,26 @@ def plan_question(
 
 
 def run_study(
-    engine: DuckDBEngine,
+    engine: Engine,
     registry: MetricRegistry,
     study: Study,
     question: str,
     *,
     model: Model | None = None,
+    retriever: Retriever | None = None,
 ) -> AgentState:
     if model is None:
-        model = ScriptedModel([ToolCall("analyze_metric", "{}")])
+        steps = [ToolCall("analyze_metric", "{}")]
+        if retriever is not None:
+            steps.insert(0, ToolCall("retrieve_business_knowledge", "{}"))
+        model = ScriptedModel(steps)
     return QueryAgent(
         engine,
         model,
         source_id=registry.source_id,
         analysis_date=study.plan.as_of,
         study_tool=lambda: run_verified(engine, registry, study),
+        retriever=retriever,
     ).run(question)
 
 

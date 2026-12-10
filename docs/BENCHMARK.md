@@ -52,3 +52,5 @@ uv run python -m datapilot.evaluation --output logs/p2-evaluation.json
 另有 1 项验证 JOIN 扇出查询执行成功后无法作为正式指标发布。模型和工具计数为每个真实 LangGraph 运行累加。延迟按逐用例最近秩统计，测量受控规划和执行，排除数据导入。SQL 修复计数为 0 属本批场景的实测，P1 另有执行修复的集成测试。[逐题证据和运行输出](../logs/p2-final.D1wGxU/evaluation.json)
 
 P3-01 记录 10 万与 100 万订单的布局实测，区分可信宿主探针、导入时间及受控查询。每种布局每个规模单次测量，缓存未控制。P3-03 已在同快照完成两个规模的多引擎重复基准。[性能结果、方法与复现](P3_MULTI_ENGINE.md)[规模化初测](P3_STORAGE.md)
+
+P4 知识检索使用 [24 个独立预期](../benchmarks/p4_knowledge_cases.json)。20 个可回答问题的 Recall@3、Hit Rate@3 和 MRR 均为 1.0，4/4 无答案样本空返回。评估的是受控小语料中的检索表现。[结果与方法](KNOWLEDGE.md)

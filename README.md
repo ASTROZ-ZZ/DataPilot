@@ -92,3 +92,5 @@ uv run python -m datapilot.data.scaling --orders 100000 --seed 42 --output data/
 - [数据规范](docs/DATA_SPEC.md) · [测试](docs/TESTING.md) · [评测](docs/BENCHMARK.md)
 - [开源参考](docs/REFERENCES.md) · [P0-01 调研报告](references/research.md) · [决策](docs/DECISIONS.md) · [进度](PROGRESS.md)
 - [操作提示词](prompts/PROMPTS.md)
+
+[本地业务知识与检索复验](docs/KNOWLEDGE.md)
