@@ -174,3 +174,9 @@ TOML 与 Pydantic 注册六个零售指标、日期、地区、渠道和订单�
 应用维护单次运行结果台账。指标、版本、时窗和角色都与编译请求核对，拒绝历史、缺失、冲突或错误单位的引用。事实及确定性计算分别标注，贡献同时绑定分组、总量和基期记录。金额与百分比在发布时使用精确有理数半入舍入，Markdown 保留证据 ID、Query ID、快照和执行指纹。模型解释与未验证假设不作为事实发布。
 
 `uv run pytest tests/test_evidence.py tests/test_business_analysis.py -q` 通过 9 项，其中 4 项新增。无新增依赖，真实供应商未运行。[测试日志](logs/p2-03-final.log)
+
+## P2-04 商业分析工作台 · done
+
+Streamlit 提供数据源与参考日、离线业务问题、KPI、趋势、维度及贡献图、证据和 Markdown 下载。用户可接着输入「按地区」沿用指标与日期。工作台和 CLI 都通过原 LangGraph 的受控语义工具调用，应用编译 SQL、发布证据并保持模型无数据库连接。实际零售演示返回 380 元和 7 个查询证据。
+
+Streamlit 1.68.0 和 Plotly 6.9.0 独立放入 ui extra。官方制品下载出现 TLS EOF，使用设备已配置的 PyPI 镜像并按锁定哈希安装后，`uv sync --locked --extra ui` 验证通过。真实本地 Streamlit 服务器健康检查与首页均返回 200，验证后停止服务。AppTest 验证金额、三张图、报告、按地区追问及错误提示。带界面回归共 36 项通过，29.26 秒。真实 API 尚未运行。[界面测试日志](logs/p2-04-final.log) · [启动指南](docs/PRODUCT_MVP.md)

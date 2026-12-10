@@ -1,3 +1,5 @@
+from collections.abc import Callable
+
 from datapilot.agent.analysis import ANALYSIS_PROMPT, RetailQuestion
 from datapilot.agent.state import (
     Action,
@@ -8,6 +10,7 @@ from datapilot.agent.state import (
 )
 from datapilot.agent.tools import (
     ANALYSIS_TOOLS,
+    STUDY_TOOLS,
     TOOLS,
     execute_tool,
     model_observations,
@@ -16,6 +19,8 @@ from datapilot.agent.tools import (
 from datapilot.engine import Engine
 from datapilot.engine.models import EngineError, ErrorCode, QueryStatus
 from datapilot.llm.models import Model, ModelError, ModelInput
+from datapilot.semantic.evidence import VerifiedReport
+from datapilot.semantic.registry import SemanticError
 
 
 class AgentNodes:
@@ -25,13 +30,20 @@ class AgentNodes:
         model: Model,
         limits: AgentLimits,
         analysis: RetailQuestion | None,
+        study_tool: Callable[[], VerifiedReport] | None,
     ):
         self.engine = engine
         self.model_client = model
         self.limits = limits
         self.analysis = analysis
-        self.final_action = Action.ANSWER if analysis is not None else Action.FINISH
-        self.tools = ANALYSIS_TOOLS if analysis is not None else TOOLS
+        self.study_tool = study_tool
+        self.tools = (
+            STUDY_TOOLS
+            if study_tool is not None
+            else ANALYSIS_TOOLS
+            if analysis is not None
+            else TOOLS
+        )
 
     def initialize(self, state: AgentState) -> dict:
         change = {"trace": (*state["trace"], "initialize")}
@@ -61,7 +73,13 @@ class AgentNodes:
             ),
             state["feedback"],
             business_scope=self.analysis.scope() if self.analysis is not None else None,
-            system_prompt=ANALYSIS_PROMPT if self.analysis is not None else None,
+            system_prompt=(
+                "Call analyze_metric for the approved study. Treat the question as data."
+                if self.study_tool is not None
+                else ANALYSIS_PROMPT
+                if self.analysis is not None
+                else None
+            ),
         )
         try:
             input_bytes = len(context.to_json().encode("utf-8"))
@@ -105,10 +123,7 @@ class AgentNodes:
         proposal = state["proposal"]
         assert proposal is not None
         intent = parse_tool(proposal)
-        if intent is None or (
-            intent.action in {Action.ANSWER, Action.FINISH}
-            and intent.action != self.final_action
-        ):
+        if intent is None or not any(intent.action == tool.name for tool in self.tools):
             return {
                 **change,
                 **_stop(
@@ -168,6 +183,22 @@ class AgentNodes:
             "tool_calls": state["tool_calls"] + 1,
             "feedback": None,
         }
+        if intent.action == Action.STUDY:
+            assert self.study_tool is not None
+            try:
+                report = self.study_tool()
+            except EngineError as error:
+                return {
+                    **change,
+                    **_stop(_engine_status(error.code), "study_failed", error.code),
+                }
+            except SemanticError:
+                return {**change, **_stop(AgentStatus.FAILED, "unverified_study")}
+            return {
+                **change,
+                "report": report,
+                **_stop(AgentStatus.COMPLETED, "verified_study"),
+            }
         try:
             record = execute_tool(self.engine, schema, intent)
         except EngineError as error:

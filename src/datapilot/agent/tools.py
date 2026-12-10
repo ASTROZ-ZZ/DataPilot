@@ -36,6 +36,10 @@ class _AnswerArgs(_SchemaArgs):
 
 
 _DEFINITIONS = {
+    Action.STUDY: (
+        _SchemaArgs,
+        "Run the host-approved metric, date and dimension analysis.",
+    ),
     Action.SCHEMA: (_SchemaArgs, "Return the bound authorized schema."),
     Action.SQL: (_SqlArgs, "Run one authorized read-only SQL query."),
     Action.EXPLAIN: (
@@ -51,15 +55,21 @@ _DEFINITIONS = {
 
 
 def tool_definitions(final_action: Action) -> tuple[ToolDefinition, ...]:
+    actions = (
+        {Action.STUDY}
+        if final_action == Action.STUDY
+        else {Action.SCHEMA, Action.SQL, Action.EXPLAIN, final_action}
+    )
     return tuple(
         ToolDefinition(action.value, description, arguments.model_json_schema())
         for action, (arguments, description) in _DEFINITIONS.items()
-        if action not in {Action.FINISH, Action.ANSWER} or action == final_action
+        if action in actions
     )
 
 
 TOOLS = tool_definitions(Action.FINISH)
 ANALYSIS_TOOLS = tool_definitions(Action.ANSWER)
+STUDY_TOOLS = tool_definitions(Action.STUDY)
 
 
 def parse_tool(call: ToolCall) -> ToolIntent | None:

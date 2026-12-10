@@ -4,6 +4,7 @@ from typing import TypedDict
 
 from datapilot.engine.models import QueryResult, SourceSchema
 from datapilot.llm.models import TokenUsage, ToolCall
+from datapilot.semantic.evidence import VerifiedReport
 
 
 class AgentStatus(StrEnum):
@@ -21,6 +22,7 @@ class Action(StrEnum):
     EXPLAIN = "explain_sql"
     FINISH = "finish"
     ANSWER = "answer"
+    STUDY = "analyze_metric"
 
 
 @dataclass(frozen=True)
@@ -98,3 +100,4 @@ class AgentState(TypedDict):
     feedback: str | None
     claim: AggregateClaim | None
     repairs: tuple[SqlRepair, ...]
+    report: VerifiedReport | None

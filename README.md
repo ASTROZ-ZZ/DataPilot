@@ -58,6 +58,15 @@ uv run datapilot ask --source retail_gold --as-of 2025-05-15 '最近三个完整
 
 CLI 离线执行授权 SQL，通过字段级证据绑定显示 380 元、真实 Query ID 和执行 SQL 指纹。它也支持完整月、线上渠道和指定单日的问题，并可演示无数据及权限拒绝。[P1-04 CLI 与数据边界](docs/NL_ANALYSIS.md)
 
+## 启动商业分析工作台
+
+```bash
+uv run --extra ui streamlit run app/streamlit_app.py
+uv run datapilot analyze --source retail_gold '最近三个完整月净营收如何变化，按渠道'
+```
+
+工作台提供离线指标与维度分析、图表、查询证据和 Markdown 报告。[使用与配置](docs/PRODUCT_MVP.md)
+
 ## 文档导航
 - [产品需求](docs/PRD.md) · [技术架构](docs/ARCHITECTURE.md) · [技术选型](docs/TECH_STACK.md)
 - [路线图](docs/ROADMAP.md) · [任务清单](docs/TASKS.md) · [工作流](docs/WORKFLOW.md)

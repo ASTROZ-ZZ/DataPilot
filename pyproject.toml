@@ -21,6 +21,12 @@ dependencies = [
 [project.scripts]
 datapilot = "datapilot.cli:main"
 
+[project.optional-dependencies]
+ui = [
+    "plotly==6.9.0",
+    "streamlit==1.68.0",
+]
+
 [dependency-groups]
 dev = [
     "httpx==0.29.0",

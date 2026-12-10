@@ -3,7 +3,7 @@ from fractions import Fraction
 from typing import Literal
 from uuid import uuid4
 
-from datapilot.engine.models import Engine, QueryResult
+from datapilot.engine.models import Engine, EngineError, QueryResult
 from datapilot.semantic.analytics import Analysis, Study, build_study_plans, summarize
 from datapilot.semantic.query import compile_query, metric_result
 from datapilot.semantic.registry import MetricRegistry, SemanticError
@@ -67,6 +67,9 @@ class EvidenceRun:
         ids = set()
         for role, query in self._queries.items():
             result = engine.execute_readonly(query.request)
+            if result.evidence.error is not None:
+                error = result.evidence.error
+                raise EngineError(error.code, error.message)
             metric_result(query, result)
             query_id = result.evidence.query_id
             if (

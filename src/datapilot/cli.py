@@ -12,8 +12,11 @@ from datapilot.agent.analysis import (
     is_denial_demo,
     retail_question,
 )
+from datapilot.application import DEMO_SOURCES, explore
 from datapilot.engine import DuckDBEngine, import_retail
 from datapilot.engine.models import EngineError
+from datapilot.semantic.evidence import markdown_report
+from datapilot.semantic.registry import SemanticError
 
 
 def ask(args: argparse.Namespace) -> int:
@@ -98,6 +101,27 @@ def ask(args: argparse.Namespace) -> int:
     return 0 if verdict == AgentStatus.COMPLETED else 1
 
 
+def analyze(args: argparse.Namespace) -> int:
+    try:
+        state = explore(
+            args.source,
+            args.question,
+            args.as_of or DEMO_SOURCES[args.source].as_of,
+            args.fixtures,
+        )
+    except PermissionError:
+        print("权限拒绝。请使用已注册的聚合指标。")
+        return 1
+    except (EngineError, SemanticError):
+        print("无法分析该问题，请检查指标、日期和维度。")
+        return 2
+    if state["report"] is None:
+        print(f"分析未发布，状态 {state['status']}。")
+        return 1
+    print(markdown_report(state["report"]))
+    return 0
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="datapilot")
     commands = parser.add_subparsers(required=True)
@@ -109,5 +133,13 @@ def main() -> None:
     )
     command.add_argument("question")
     command.set_defaults(run=ask)
+    study = commands.add_parser(
+        "analyze", help="Run a verified business analysis offline"
+    )
+    study.add_argument("--source", choices=tuple(DEMO_SOURCES), default="retail_gold")
+    study.add_argument("--as-of", type=date.fromisoformat)
+    study.add_argument("--fixtures", type=Path, default=Path("tests/fixtures"))
+    study.add_argument("question")
+    study.set_defaults(run=analyze)
     args = parser.parse_args()
     raise SystemExit(args.run(args))

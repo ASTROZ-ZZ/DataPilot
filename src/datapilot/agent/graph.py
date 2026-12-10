@@ -1,3 +1,4 @@
+from collections.abc import Callable
 from datetime import date
 from uuid import uuid4
 
@@ -9,6 +10,7 @@ from datapilot.agent.nodes import AgentNodes
 from datapilot.agent.state import AgentLimits, AgentState, AgentStatus
 from datapilot.engine import Engine
 from datapilot.llm.models import Model
+from datapilot.semantic.evidence import VerifiedReport
 
 
 def _after_initialize_or_tool(state: AgentState) -> str:
@@ -37,11 +39,12 @@ class QueryAgent:
         analysis_date: date | None = None,
         limits: AgentLimits | None = None,
         analysis: RetailQuestion | None = None,
+        study_tool: Callable[[], VerifiedReport] | None = None,
     ):
         self._source_id = source_id
         self._analysis_date = analysis_date.isoformat() if analysis_date else None
         self._limits = limits if limits is not None else AgentLimits()
-        nodes = AgentNodes(engine, model, self._limits, analysis)
+        nodes = AgentNodes(engine, model, self._limits, analysis, study_tool)
         graph = StateGraph(AgentState)
         graph.add_node("initialize", nodes.initialize)
         graph.add_node("model", nodes.model)
@@ -79,6 +82,7 @@ class QueryAgent:
             "feedback": None,
             "claim": None,
             "repairs": (),
+            "report": None,
         }
         # Graph state includes local data. Environment tracing must not export it.
         with tracing_context(enabled=False, parent=False):
