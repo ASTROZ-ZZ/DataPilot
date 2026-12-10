@@ -1,9 +1,11 @@
 import json
 import os
+import resource
 import sys
 from datetime import date, datetime, time
 from decimal import Decimal
 from pathlib import Path
+from time import perf_counter
 
 import duckdb
 
@@ -92,15 +94,24 @@ def _run(payload: dict) -> dict:
         settings.update(uid=os.getuid(), effective_uid=os.geteuid())
         sys.stdout.buffer.write(STARTED)
         sys.stdout.buffer.flush()
+        started = perf_counter()
         result = connection.execute(sql)
         columns = [(item[0], str(item[1])) for item in result.description]
         rows = result.fetchmany(budget["max_rows"] + 1)
+        elapsed = perf_counter() - started
+        rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
         truncated = len(rows) > budget["max_rows"]
         return {
             "columns": columns,
             "rows": rows[: budget["max_rows"]],
             "truncated": truncated,
             "worker_settings": settings,
+            "engine_statistics": {
+                "elapsed": elapsed,
+                "peak_worker_rss_bytes": rss
+                if sys.platform == "darwin"
+                else rss * 1024,
+            },
         }
 
 

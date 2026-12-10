@@ -175,6 +175,7 @@ class DuckDBEngine:
             if "worker_settings" in output
             else None,
             error=error,
+            engine_statistics=output.get("engine_statistics"),
         )
         return QueryResult(columns, rows, evidence)
 

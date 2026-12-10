@@ -1,13 +1,17 @@
 """Integration tests for an isolated, host-provisioned ClickHouse instance."""
 
+import json
 import os
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from time import monotonic, sleep
+from uuid import uuid4
 
 import pytest
 
 from datapilot.application import DEMO_SOURCES
+from datapilot.benchmark import verify_reused_snapshot
+from datapilot.engine.catalog import quote_identifier
 from datapilot.engine.clickhouse import (
     ClickHouseEngine,
     ClickHouseSource,
@@ -65,20 +69,46 @@ def clickhouse(tmp_path_factory):
     dataset = Path(os.environ["DATAPILOT_CLICKHOUSE_TEST_DATA"])
     root = tmp_path_factory.mktemp("clickhouse")
     admin, reader = local_connections(Path(directory))
-    gold = publish_clickhouse(
-        DEMO_SOURCES["retail_gold"].load(Path("tests/fixtures"), root / "gold.duckdb"),
-        admin,
+    golden = DEMO_SOURCES["retail_gold"].load(
+        Path("tests/fixtures"), root / "gold.duckdb"
     )
-    large = publish_clickhouse(
-        import_retail(dataset, root / "sample.duckdb"),
-        admin,
-        readers=("dp_reader", "dp_timed", "dp_small"),
-    )
+    existing = os.environ.get("DATAPILOT_CLICKHOUSE_TEST_BINDING")
+    test_grants = []
+    if existing:
+        baseline = json.loads(Path("benchmarks/p3_storage_baseline.json").read_text())
+        binding = json.loads(Path(existing).read_text())
+        source = verify_reused_snapshot(
+            dataset.parent, baseline["measurements"]["100k"]
+        )
+        assert binding["snapshot_id"] == source.schema.snapshot_id
+        large = ClickHouseSource(source.schema, binding["database"])
+        gold = ClickHouseSource(
+            golden.schema, os.environ["DATAPILOT_CLICKHOUSE_TEST_GOLD_DB"]
+        )
+    else:
+        gold = publish_clickhouse(golden, admin)
+        large = publish_clickhouse(
+            import_retail(dataset, root / "sample.duckdb"),
+            admin,
+            readers=("dp_reader", "dp_timed", "dp_small"),
+        )
     try:
+        if existing:
+            for table in large.schema.tables:
+                fields = ", ".join(
+                    quote_identifier(column.name) for column in table.columns
+                )
+                grant = f"SELECT ({fields}) ON {large.database}.{quote_identifier(table.name)}"
+                admin.send(f"GRANT {grant} TO dp_timed, dp_small")
+                test_grants.append(grant)
         yield Path(directory), admin, reader, gold, large
     finally:
-        for source in (gold, large):
-            admin.send(f"DROP DATABASE {source.database} SYNC")
+        if existing:
+            for grant in test_grants:
+                admin.send(f"REVOKE {grant} FROM dp_timed, dp_small")
+        else:
+            for source in (gold, large):
+                admin.send(f"DROP DATABASE {source.database} SYNC")
 
 
 def test_clickhouse_gold_explain_and_boundary(clickhouse):
@@ -116,20 +146,22 @@ def test_clickhouse_database_permissions(clickhouse):
         "SELECT currentUser(), getSetting('readonly'), getSetting('max_memory_usage'), getSetting('max_threads'), getSetting('max_execution_time') FORMAT TSV"
     )
     assert settings == b"dp_reader\t1\t268435456\t2\t30\n"
-    admin.send(
-        f"CREATE TABLE {gold.database}.private_test (visible Int64, hidden Int64) ENGINE=Memory"
-    )
-    admin.send(f"GRANT SELECT (visible) ON {gold.database}.private_test TO dp_reader")
-    for sql in (
-        f"SELECT hidden FROM {gold.database}.private_test",
-        f"CREATE TABLE {gold.database}.forbidden (n Int64) ENGINE=Memory",
-        "SET readonly=0",
-        "SELECT value FROM file('p3-nonexistent.csv', 'CSV', 'value Int64')",
-        "SELECT value FROM url('http://127.0.0.1:1/p3', 'CSV', 'value Int64')",
-    ):
-        with pytest.raises(ClickHouseResponseError) as caught:
-            reader.send(sql)
-        assert caught.value.code in {164, 497}
+    test_table = f"{gold.database}.private_test_{uuid4().hex[:8]}"
+    admin.send(f"CREATE TABLE {test_table} (visible Int64, hidden Int64) ENGINE=Memory")
+    try:
+        admin.send(f"GRANT SELECT (visible) ON {test_table} TO dp_reader")
+        for sql in (
+            f"SELECT hidden FROM {test_table}",
+            f"CREATE TABLE {gold.database}.forbidden (n Int64) ENGINE=Memory",
+            "SET readonly=0",
+            "SELECT value FROM file('p3-nonexistent.csv', 'CSV', 'value Int64')",
+            "SELECT value FROM url('http://127.0.0.1:1/p3', 'CSV', 'value Int64')",
+        ):
+            with pytest.raises(ClickHouseResponseError) as caught:
+                reader.send(sql)
+            assert caught.value.code in {164, 497}
+    finally:
+        admin.send(f"DROP TABLE {test_table} SYNC")
 
 
 @pytest.mark.parametrize(

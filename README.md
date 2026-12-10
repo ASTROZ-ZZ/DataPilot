@@ -80,6 +80,8 @@ uv run python -m datapilot.data.scaling --orders 100000 --seed 42 --output data/
 
 在受控回环实例上对零售、出行运行相同的业务金标，默认 CLI 继续使用 DuckDB。[ClickHouse 启动、查询与测试](docs/P3_CLICKHOUSE_PLAN.md)
 
+[P3 多引擎性能报告与复现实验](docs/P3_MULTI_ENGINE.md)覆盖 10 万与 100 万订单。
+
 ## 文档导航
 - [产品需求](docs/PRD.md) · [技术架构](docs/ARCHITECTURE.md) · [技术选型](docs/TECH_STACK.md)
 - [路线图](docs/ROADMAP.md) · [任务清单](docs/TASKS.md) · [工作流](docs/WORKFLOW.md)

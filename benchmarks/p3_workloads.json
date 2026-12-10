@@ -1,0 +1,19 @@
+{
+  "as_of": "2025-05-15",
+  "warmup": 1,
+  "primary_repeats": 20,
+  "secondary_repeats": 5,
+  "window": ["2025-02-01", "2025-05-01"],
+  "storage_window": ["2025-04-01", "2025-05-01"],
+  "workloads": [
+    {"name": "kpi", "metric": "net_revenue"},
+    {"name": "date_filter", "metric": "net_revenue", "april": true},
+    {"name": "monthly_trend", "metric": "net_revenue", "monthly": true},
+    {"name": "channel_group", "metric": "net_revenue", "dimension": "channel"},
+    {"name": "region_join", "metric": "net_revenue", "dimension": "region"},
+    {"name": "distinct_users", "metric": "paying_customers"},
+    {"name": "mom", "metric": "net_revenue", "compare": "mom", "april": true},
+    {"name": "yoy", "metric": "net_revenue", "compare": "yoy", "april": true},
+    {"name": "contribution", "metric": "net_revenue", "compare": "mom", "breakdown": "channel", "april": true}
+  ]
+}

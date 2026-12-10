@@ -190,17 +190,24 @@ def _bootstrap(root: Path, port: int) -> None:
         conn.close()
 
 
-def _guard(pid: int) -> tuple[int, int]:
-    rss_kib = int(
-        subprocess.check_output(
-            ["/bin/ps", "-o", "rss=", "-p", str(pid)], text=True
-        ).strip()
-    )
+def _guard(pid: int) -> tuple[dict[int, int], int]:
+    processes = subprocess.check_output(
+        ["/bin/ps", "-axo", "pid=,ppid=,rss="], text=True
+    ).splitlines()
+    records = [tuple(map(int, line.split())) for line in processes if line.strip()]
+    tracked = {pid}
+    while (
+        children := {child for child, owner, _ in records if owner in tracked} - tracked
+    ):
+        tracked.update(children)
+    rss = {child: kib * 1024 for child, _, kib in records if child in tracked}
+    if not rss:
+        raise RuntimeError("ClickHouse process exited before the resource sample.")
     pressure = subprocess.check_output(["memory_pressure"], text=True)
     match = re.search(r"System-wide memory free percentage: (\d+)%", pressure)
     if not match:
         raise RuntimeError("Cannot measure system memory pressure.")
-    return rss_kib * 1024, int(match[1])
+    return rss, int(match[1])
 
 
 def _check_resume(root: Path, port: int, tcp_port: int) -> None:
@@ -293,11 +300,13 @@ def main():
                 flush=True,
             )
             while not stop and server.poll() is None:
-                rss, availability = _guard(server.pid)
+                processes, availability = _guard(server.pid)
+                rss = max(processes.values())
                 print(
                     json.dumps(
                         {
                             "rss_bytes": rss,
+                            "process_rss_bytes": processes,
                             "system_free_memory_pct": availability,
                             "epoch_seconds": time.time(),
                         }
@@ -306,7 +315,7 @@ def main():
                     flush=True,
                 )
                 if (
-                    rss > 1536 * 1024**2
+                    sum(processes.values()) > 1536 * 1024**2
                     or availability < 20
                     or shutil.disk_usage(root).free < 5 * 1024**3
                 ):
