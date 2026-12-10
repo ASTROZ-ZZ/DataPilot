@@ -12,6 +12,9 @@ from time import perf_counter
 
 from datapilot.application import DEMO_SOURCES, run_study
 from datapilot.engine import DuckDBEngine, QueryRequest
+from datapilot.engine.clickhouse import ClickHouseEngine
+from datapilot.engine.clickhouse_http import local_connections
+from datapilot.engine.clickhouse_ingest import publish_clickhouse
 from datapilot.engine.models import ErrorCode
 from datapilot.semantic.analytics import Study
 from datapilot.semantic.query import compile_query, metric_result
@@ -143,23 +146,26 @@ def evaluate_case(engine, case):
     return result
 
 
-def evaluate(cases, fixtures: Path):
+def evaluate(cases, fixtures: Path, clickhouse_directory: Path | None = None):
     with (
         TemporaryDirectory(prefix="datapilot-eval-") as directory,
         ExitStack() as stack,
     ):
-        engines = {
-            name: stack.enter_context(
-                DuckDBEngine(
-                    [
-                        DEMO_SOURCES[name].load(
-                            fixtures, Path(directory) / f"{name}.duckdb"
-                        )
-                    ]
-                )
+        engines = {}
+        connections = (
+            local_connections(clickhouse_directory) if clickhouse_directory else None
+        )
+        for name in sorted({case["source"] for case in cases}):
+            source = DEMO_SOURCES[name].load(
+                fixtures, Path(directory) / f"{name}.duckdb"
             )
-            for name in sorted({case["source"] for case in cases})
-        }
+            if connections:
+                admin, reader = connections
+                published = publish_clickhouse(source, admin)
+                engine = ClickHouseEngine([published], reader, admin)
+            else:
+                engine = DuckDBEngine([source])
+            engines[name] = stack.enter_context(engine)
         rows = [evaluate_case(engines[case["source"]], case) for case in cases]
 
     numeric = [
@@ -169,6 +175,7 @@ def evaluate(cases, fixtures: Path):
     all_times = sorted(row["elapsed_ms"] for row in rows)
     summary = {
         "mode": "deterministic_local",
+        "backend": "clickhouse" if clickhouse_directory else "duckdb",
         "cases": len(rows),
         "matched": sum(row["matched"] for row in rows),
         "execution_success": [sum(row["executed"] for row in numeric), len(numeric)],
@@ -193,9 +200,14 @@ def main():
     parser.add_argument("--cases", type=Path, default=Path("benchmarks/p2_cases.json"))
     parser.add_argument("--fixtures", type=Path, default=Path("tests/fixtures"))
     parser.add_argument("--output", type=Path)
+    parser.add_argument(
+        "--clickhouse-instance",
+        type=Path,
+        help="Private settings directory of a host-provisioned loopback instance",
+    )
     args = parser.parse_args()
     cases = json.loads(args.cases.read_text(encoding="utf-8"))
-    report = evaluate(cases, args.fixtures)
+    report = evaluate(cases, args.fixtures, args.clickhouse_instance)
     if args.output:
         args.output.write_text(
             json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"

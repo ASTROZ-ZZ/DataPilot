@@ -24,3 +24,5 @@ P1-04 使用标准库 argparse 注册 `datapilot ask`，以整数执行金额单
 P2-04 的可选 `ui` 依赖锁定 Streamlit 1.68.0 和 Plotly 6.9.0。前者提供本地交互和 AppTest，后者渲染趋势、维度及贡献。核心 CLI 可以只安装基础依赖。
 
 P3-01 沿用 PyArrow 24.0.0、DuckDB 1.5.6。用 Snappy 和固定订单 row group，比对未分区与月分区布局。未引入新依赖。[执行记录](P3_STORAGE.md)
+
+P3-02 验证 ClickHouse 26.11.14.9 原生 macOS ARM64 制品，HTTP 客户端使用 Python 标准库，数据批次沿用 PyArrow，方言转换复用 SQLGlot。Python 依赖与锁文件保持原样。[部署与复现](P3_CLICKHOUSE_PLAN.md)

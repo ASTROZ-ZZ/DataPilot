@@ -73,3 +73,5 @@ P2-03 在单次执行的证据台账中保存真实 QueryResult。发布前按�
 工作台与 CLI 复用应用服务。可信宿主将结构化 Study 绑定到原 LangGraph 的分析工具，按注册目录选择本地源，经过同一个 SQL 编译与证据台账。合成出行仅增加数据契约、加载入口、指标定义和金标。
 
 P3-01 增加订单按月分区 Parquet 的可信导入和布局实验。受限 worker 继续仅查询物化库。宿主侧分区扫描与受控查询分别测量。[存储与规模验证](P3_STORAGE.md)
+
+P3-02 让可信宿主选择 DuckDB 或 ClickHouse，复用同一 Engine Protocol、语义注册表及证据台账。ClickHouse 先从已校验的快照分批物化，再授权独立只读账号。适配器在共享 AST 与表列授权之后转译。服务端取消通过可信控制连接核对 Query ID。应用默认继续使用 DuckDB。[本机部署与边界](P3_CLICKHOUSE_PLAN.md)

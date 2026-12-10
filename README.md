@@ -76,6 +76,10 @@ uv run python -m datapilot.data.scaling --orders 100000 --seed 42 --output data/
 
 实验记录未分区和月分区 Parquet、受限 DuckDB 物化查询、资源占用及独立对账。[规模与安全边界](docs/P3_STORAGE.md)
 
+## 本机 ClickHouse 验证
+
+在受控回环实例上对零售、出行运行相同的业务金标，默认 CLI 继续使用 DuckDB。[ClickHouse 启动、查询与测试](docs/P3_CLICKHOUSE_PLAN.md)
+
 ## 文档导航
 - [产品需求](docs/PRD.md) · [技术架构](docs/ARCHITECTURE.md) · [技术选型](docs/TECH_STACK.md)
 - [路线图](docs/ROADMAP.md) · [任务清单](docs/TASKS.md) · [工作流](docs/WORKFLOW.md)

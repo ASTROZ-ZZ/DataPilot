@@ -94,3 +94,7 @@ worker 由 `subprocess.Popen` 启动新的 Python 解释器，multiprocessing st
 返回行数和字节上限不约束数据库扫描量。序列化响应上限在 worker 读取有界行数后检查。DuckDB `memory_limit` 主要是 buffer-manager 预算，Python、Arrow 和 DuckDB 的其他分配均可能使用额外内存。目前没有 cgroup、容器或进程级 OS 内存硬上限。恶意本地进程并发篡改源文件的防护及跨平台部署仍待验证，Parquet 直查留到 P3。
 
 一对多 JOIN 能通过技术授权。金标查询净营收为 38,000 分，连接明细再累加订单金额会得到 56,000 分。业务粒度与关联基数校验归入 P2-01。
+
+## ClickHouse 适配器
+
+P3-02 经同一受控逻辑 SQL 入口支持 ClickHouse。快照和账号由宿主登记，语义层只使用 Engine Protocol。ClickHouse 的指纹覆盖实际发送的 UTF-8 SQL，证据标注后端、输出和可获得的原生查询扫描统计。DuckDB worker 字段在 ClickHouse 上为空，查询状态按 ClickHouse 原生 Query ID 核对。固定本机部署为试验环境。[权限、预算与复现](P3_CLICKHOUSE_PLAN.md)

@@ -35,3 +35,5 @@ P1-04 用 `uv run pytest tests/test_nl_analysis.py -q` 验证真实 LangGraph、
 P2 新增真实语义、商业分析、证据、出行和 Streamlit AppTest。基础环境可以跳过界面两类测试，完整验收须执行 `uv sync --locked --extra ui` 再运行 `uv run pytest`。确定性评估运行 `uv run python -m datapilot.evaluation --output logs/p2-evaluation.json`，覆盖两个独立金标、计划组合、时间、贡献、粒度错误和安全拒绝。
 
 P3-01 增加 7 个规模布局用例，覆盖文件摘要、分区日期、路径和符号链接拒绝、失败清理、双布局指标对账及外部访问限制。全量 201 项与离线独立金标 36/36 通过。[复现方法](P3_STORAGE.md)
+
+P3-02 在回环 ClickHouse 运行 11 个专项测试。覆盖金标、物化后查询、只读表列授权、文件与网络表函数拒绝、共享 SELECT/EXPLAIN 策略、有界结果、原生内存拒绝、原生及客户端超时、按 Query ID 取消和后续恢复。两引擎另外各运行 36 个独立金标。[运行配置](P3_CLICKHOUSE_PLAN.md)

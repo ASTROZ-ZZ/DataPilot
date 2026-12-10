@@ -4,6 +4,9 @@ from dataclasses import asdict
 from pathlib import Path
 
 from datapilot.engine import DuckDBEngine, QueryRequest, import_retail
+from datapilot.engine.clickhouse import ClickHouseEngine
+from datapilot.engine.clickhouse_http import local_connections
+from datapilot.engine.clickhouse_ingest import publish_clickhouse
 from datapilot.engine.models import EngineError
 
 _AGGREGATE = """
@@ -24,6 +27,7 @@ def main() -> None:
     )
     parser.add_argument("--dataset", required=True, type=Path)
     parser.add_argument("--database", required=True, type=Path)
+    parser.add_argument("--clickhouse-instance", type=Path)
     parser.add_argument(
         "--source-id", default="retail_gold", choices=("retail_gold", "demo_retail")
     )
@@ -38,7 +42,12 @@ def main() -> None:
     except EngineError as exc:
         parser.error(str(exc))
     request = QueryRequest(args.source_id, _AGGREGATE)
-    with DuckDBEngine([source]) as engine:
+    if args.clickhouse_instance:
+        admin, reader = local_connections(args.clickhouse_instance)
+        engine = ClickHouseEngine([publish_clickhouse(source, admin)], reader, admin)
+    else:
+        engine = DuckDBEngine([source])
+    with engine:
         schema = engine.inspect_schema(args.source_id)
         result = engine.execute_readonly(request)
         rejection = engine.execute_readonly(
@@ -55,6 +64,7 @@ def main() -> None:
                 },
                 ensure_ascii=False,
                 indent=2,
+                default=str,
             )
         )
     if result.evidence.error or plan.evidence.error or not rejection.evidence.error:
