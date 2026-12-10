@@ -67,3 +67,5 @@ P2-01 通过 Pydantic 校验声明式 TOML 指标。编译器检查注册源授�
 
 ## 失败与可观测性
 错误码 INVALID_SQL / FORBIDDEN / TIMEOUT / MISSING_METRIC / DATA_QUALITY / BUDGET / MODEL_UNAVAILABLE；只重试可恢复错误；禁止绕过安全策略。日志记录 trace、工具名称、耗时、状态、token（若供应商提供），脱敏，不记录密钥及原始敏感行。
+
+P2-03 在单次执行的证据台账中保存真实 QueryResult。发布前按预编译查询重算分析计划、周期与所有派生值，拒绝跨次引用、无证据结果、公示单位和舍入差异。Markdown 导出只包含验证后的数字、语义版本、Query ID 和指纹。
