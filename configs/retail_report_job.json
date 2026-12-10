@@ -1,0 +1,17 @@
+{
+  "job_id": "retail_daily",
+  "source_id": "retail_gold",
+  "metrics": ["net_revenue"],
+  "cadence": "daily",
+  "timezone": "Asia/Shanghai",
+  "hour": 9,
+  "minute": 0,
+  "months": 1,
+  "dimension": "channel",
+  "compare": "both",
+  "engine": "duckdb",
+  "model": "offline",
+  "timeout_s": 45,
+  "attempts": 2,
+  "anomaly_percent": 20
+}

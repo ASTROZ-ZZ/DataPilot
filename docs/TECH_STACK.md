@@ -30,3 +30,5 @@ P3-02 验证 ClickHouse 26.11.14.9 原生 macOS ARM64 制品，HTTP 客户端使
 P4-01 使用 Python 自带的 SQLite FTS5 建立本地知识索引，采用中文双字词组、英文词项与 BM25。使用现有 Python 环境，无新增依赖。[检索基线](KNOWLEDGE.md)
 
 P4-02 锁定 FastAPI 0.166.0 和 Uvicorn 0.56.0，使用已有 Pydantic 构建响应契约、标准 logging 发布结构化事件。Uvicorn 与 UI 使用同一锁定版本。Docker 配置等待真实运行时验证。[API 与部署](API.md)
+
+P4-03 使用 Python 标准库的 sqlite3、zoneinfo 和 Unix 文件锁，执行每日、每周或每月单次时钟检查。本地持久化避免引入常驻服务或新的调度依赖。[任务复现](JOBS.md)

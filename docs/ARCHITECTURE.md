@@ -79,3 +79,5 @@ P3-02 让可信宿主选择 DuckDB 或 ClickHouse，复用同一 Engine Protocol
 P4-01 在授权来源内提供 SQLite FTS5 检索。知识引用提供背景，指标登记项决定可执行计算，查询证据进入验证台账。LangGraph 将检索域绑定到应用来源，模型不接收原始检索文本。[知识检索](KNOWLEDGE.md)
 
 P4-02 的 ApplicationService 共用 CLI、Streamlit 与 FastAPI 的分析编排。FastAPI 的数据源与引擎选项来自应用白名单。请求、分析、Agent 与查询通过脱敏结构化事件关联，响应只发布通过验证的业务值及引用。[本机 API 与容器](API.md)
+
+P4-03 的本地任务以明确的时区、频率与分析窗口调用同一应用服务。SQLite 记录执行和重试事件，进程锁约束单写入，报告以目录为单位发布。告警阈值使用验证过的变化率。[本地报告任务](JOBS.md)

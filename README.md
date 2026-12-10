@@ -96,3 +96,5 @@ uv run python -m datapilot.data.scaling --orders 100000 --seed 42 --output data/
 [本地业务知识与检索复验](docs/KNOWLEDGE.md)
 
 [本地 FastAPI、请求示例与容器配置](docs/API.md)
+
+[定时与历史商业分析报告](docs/JOBS.md)
