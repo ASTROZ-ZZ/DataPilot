@@ -98,3 +98,5 @@ uv run python -m datapilot.data.scaling --orders 100000 --seed 42 --output data/
 [本地 FastAPI、请求示例与容器配置](docs/API.md)
 
 [定时与历史商业分析报告](docs/JOBS.md)
+
+[NYC TLC 公开数据接入设计与受控复验](docs/NYC_TAXI.md)

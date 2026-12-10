@@ -38,7 +38,7 @@ def _regular_file(path: Path):
 
 
 def _read_metadata(
-    directory: Path, source_id: str, require_manifest: bool
+    directory: Path, source_id: str, require_manifest: bool, *, synthetic: bool = True
 ) -> tuple[bytes, dict]:
     filename = "manifest.json" if require_manifest else "expected.json"
     with _regular_file(directory / filename) as file:
@@ -46,7 +46,7 @@ def _read_metadata(
     if len(raw) > 262_144:
         raise EngineError(ErrorCode.SOURCE, "Source metadata exceeds the size limit.")
     document = json.loads(raw)
-    if document["source_id"] != source_id or document["synthetic"] is not True:
+    if document["source_id"] != source_id or document["synthetic"] is not synthetic:
         raise EngineError(ErrorCode.SOURCE, "Unexpected source identity.")
     if require_manifest and (
         document["generator_version"] != 1
@@ -192,11 +192,25 @@ def import_retail(
 
 
 def import_fixture(
-    directory: Path, database: Path, source_id: str, specs: Mapping[str, TableSpec]
+    directory: Path,
+    database: Path,
+    source_id: str,
+    specs: Mapping[str, TableSpec],
+    *,
+    synthetic: bool = True,
 ) -> RegisteredSource:
-    """Materialize a trusted synthetic CSV fixture with a host-owned table contract."""
+    """Materialize a host-owned CSV contract with an explicit provenance flag."""
+    if type(synthetic) is not bool:
+        raise EngineError(ErrorCode.SOURCE, "Invalid source provenance flag.")
     return _materialize(
-        directory, database, source_id, "csv", None, specs, require_manifest=False
+        directory,
+        database,
+        source_id,
+        "csv",
+        None,
+        specs,
+        require_manifest=False,
+        synthetic=synthetic,
     )
 
 
@@ -209,6 +223,7 @@ def _materialize(
     specs: Mapping[str, TableSpec],
     *,
     require_manifest: bool,
+    synthetic: bool = True,
 ) -> RegisteredSource:
     if database.suffix != ".duckdb" or database.exists() or database.is_symlink():
         raise EngineError(
@@ -219,7 +234,9 @@ def _materialize(
     try:
         if directory.is_symlink() or not directory.is_dir():
             raise OSError("Invalid source directory.")
-        raw, document = _read_metadata(directory, source_id, require_manifest)
+        raw, document = _read_metadata(
+            directory, source_id, require_manifest, synthetic=synthetic
+        )
         if kind == "monthly_parquet" and document.get("file_format") != kind:
             raise EngineError(
                 ErrorCode.SOURCE, "Monthly layout does not match the manifest."
