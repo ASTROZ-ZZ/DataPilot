@@ -35,18 +35,18 @@ def _regular_file(path: Path):
         yield file
 
 
-def _read_metadata(directory: Path, source_id: str) -> tuple[bytes, dict]:
-    filename = "expected.json" if source_id == "retail_gold" else "manifest.json"
+def _read_metadata(
+    directory: Path, source_id: str, require_manifest: bool
+) -> tuple[bytes, dict]:
+    filename = "manifest.json" if require_manifest else "expected.json"
     with _regular_file(directory / filename) as file:
         raw = file.read(262_145)
     if len(raw) > 262_144:
-        raise EngineError(
-            ErrorCode.SOURCE, "Retail source metadata exceeds the size limit."
-        )
+        raise EngineError(ErrorCode.SOURCE, "Source metadata exceeds the size limit.")
     document = json.loads(raw)
     if document["source_id"] != source_id or document["synthetic"] is not True:
-        raise EngineError(ErrorCode.SOURCE, "Unexpected retail source identity.")
-    if source_id == "demo_retail" and (
+        raise EngineError(ErrorCode.SOURCE, "Unexpected source identity.")
+    if require_manifest and (
         document["generator_version"] != 1
         or set(document["tables"]) != set(RETAIL_TABLES)
     ):
@@ -78,14 +78,14 @@ def _load_table(
         )
         if reader.schema.names != spec.schema.names:
             raise EngineError(
-                ErrorCode.SOURCE, "CSV fields do not match the retail schema."
+                ErrorCode.SOURCE, "CSV fields do not match the registered schema."
             )
         batches = reader
     else:
         reader = parquet.ParquetFile(file)
         if not reader.schema_arrow.equals(spec.schema):
             raise EngineError(
-                ErrorCode.SOURCE, "Parquet schema does not match the retail schema."
+                ErrorCode.SOURCE, "Parquet schema does not match the registered schema."
             )
         batches = reader.iter_batches(batch_size=4096)
     count = 0
@@ -117,32 +117,64 @@ def import_retail(
         raise EngineError(ErrorCode.SOURCE, "Unsupported retail source or data format.")
     if source_id == "retail_gold" and kind != "csv":
         raise EngineError(ErrorCode.SOURCE, "The trusted golden fixture uses CSV.")
+    return _materialize(
+        directory,
+        database,
+        source_id,
+        kind,
+        grants,
+        RETAIL_TABLES,
+        require_manifest=source_id == "demo_retail",
+    )
+
+
+def import_fixture(
+    directory: Path, database: Path, source_id: str, specs: Mapping[str, TableSpec]
+) -> RegisteredSource:
+    """Materialize a trusted synthetic CSV fixture with a host-owned table contract."""
+    return _materialize(
+        directory, database, source_id, "csv", None, specs, require_manifest=False
+    )
+
+
+def _materialize(
+    directory: Path,
+    database: Path,
+    source_id: str,
+    kind: str,
+    grants: Mapping[str, Collection[str]] | None,
+    specs: Mapping[str, TableSpec],
+    *,
+    require_manifest: bool,
+) -> RegisteredSource:
     if database.suffix != ".duckdb" or database.exists() or database.is_symlink():
         raise EngineError(
             ErrorCode.SOURCE, "Provide a new .duckdb target; overwrite is disabled."
         )
-    allowed_schema(source_id, "", grants)
+    allowed_schema(source_id, "", grants, specs)
 
     try:
         if directory.is_symlink() or not directory.is_dir():
             raise OSError("Invalid source directory.")
-        raw, document = _read_metadata(directory, source_id)
+        raw, document = _read_metadata(directory, source_id, require_manifest)
         version = sha256(raw + kind.encode())
         database.parent.mkdir(parents=True, exist_ok=True)
         database = database.parent.resolve(strict=True) / database.name
-        with TemporaryDirectory(prefix=".retail-import-", dir=database.parent) as temp:
-            staging = Path(temp) / "retail.duckdb"
+        with TemporaryDirectory(
+            prefix=".datapilot-import-", dir=database.parent
+        ) as temp:
+            staging = Path(temp) / "source.duckdb"
             with duckdb.connect(
                 staging, config={"threads": "2", "memory_limit": "256MiB"}
             ) as con:
-                for name, spec in RETAIL_TABLES.items():
+                for name, spec in specs.items():
                     filename = f"{name}.{kind}"
                     _create_table(con, name, spec)
                     with _regular_file(directory / filename) as file:
                         before = os.fstat(file.fileno())
                         digest = file_digest(file, "sha256").hexdigest()
                         size = before.st_size
-                        if source_id == "demo_retail":
+                        if require_manifest:
                             table = document["tables"][name]
                             entry = table["files"][kind]
                             if any(
@@ -169,12 +201,12 @@ def import_retail(
                             raise EngineError(
                                 ErrorCode.SOURCE, "Retail input changed during import."
                             )
-                    if source_id == "demo_retail" and count != table["row_count"]:
+                    if require_manifest and count != table["row_count"]:
                         raise EngineError(
                             ErrorCode.SOURCE,
                             "Retail row count differs from the manifest.",
                         )
-            schema = allowed_schema(source_id, version.hexdigest(), grants)
+            schema = allowed_schema(source_id, version.hexdigest(), grants, specs)
             stamp = database_stamp(staging)
             os.link(staging, database)
     except (

@@ -31,3 +31,5 @@ uv run pytest tests/test_duckdb_engine.py -vv -s -k 'twenty_consecutive or expli
 P1-03 的模型适配测试使用真实 OpenAI SDK 与内存 transport，覆盖配置和请求、响应解析、token usage、失败分类、无 SDK 重试和日志检查。Agent 测试使用真实 LangGraph 与确定性模型。真实 SQLGlot/DuckDB 金标测试验证授权 schema、净营收 380 元、真实证据引用和拒绝后的终止。个别 Engine 错误 route 用受信任的替身测分支，其余查询集成与 P1-02 保持真实。外部模型 API smoke 独立记录为未运行。[离线演示和测试命令](AGENT.md)
 
 P1-04 用 `uv run pytest tests/test_nl_analysis.py -q` 验证真实 LangGraph、SQLGlot、DuckDB 和独立零售金标。覆盖完整期 380 元、最近完整月 140 元、线上 230 元、null 无数据、安全拒绝、失败及历史证据、实际值和字段校验、560 元错误粒度、模型投影及有界修复和递归保护。真实外部模型 API smoke 独立记录为未运行。[CLI 验收用例](NL_ANALYSIS.md)
+
+P2 新增真实语义、商业分析、证据、出行和 Streamlit AppTest。基础环境可以跳过界面两类测试，完整验收须执行 `uv sync --locked --extra ui` 再运行 `uv run pytest`。确定性评估运行 `uv run python -m datapilot.evaluation --output logs/p2-evaluation.json`，覆盖两个独立金标、计划组合、时间、贡献、粒度错误和安全拒绝。

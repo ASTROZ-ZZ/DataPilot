@@ -3,7 +3,7 @@
 ## 数据集策略
 - MVP：固定种子生成小型商业数据（customers、orders、order_items、channels），可人为植入异动；金标由独立 SQL/手算生成。
 - 核心扩展：TPC-DS（https://www.tpc.org/tpcds/），从小 scale factor 开始；核实生成工具及条款。为模拟决策支持数据，不是真实企业交易；不把自定义测试称官方 TPC-DS 成绩。
-- 第二业务及真实性：NYC TLC https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page ，按年月下载 Parquet，字段随版本可能变化；核实数据字典。真实行程记录不是企业财务净收入。
+- 第二业务使用手工出行金标。后续真实性验证可参考 NYC TLC https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page ，按年月下载 Parquet，字段随版本可能变化；核实数据字典。真实行程记录不是企业财务净收入。
 - X5 / 淘宝 UserBehavior 可选回归测试，不作为主体。未经授权不发送原始业务数据到模型 API。
 
 ## MVP schema（设计契约）
@@ -31,6 +31,12 @@ P1-01 演示的分析参考日是 2025-05-15（UTC）。完整月的结束边界
 ## 指标注册
 
 [零售指标定义](../src/datapilot/semantic/retail_gold.toml) 使用 TOML 声明事实粒度、日期、状态、维度、指标版本、金额单位及聚合运算。Pydantic 校验结构，编译器核对引擎允许的字段类型及真实 PK/FK。查询计划只接受注册指标、维度、日期和过滤值。比率保留整数分子与分母，使用精确有理数计算。支付用户与比率必须在所需粒度重新聚合。
+
+## 合成出行数据
+
+`rides_gold` 是小型手工出行金标。每笔行程一行，`trip_id` 为主键，`market_id` 关联出行市场维表。完单按 UTC 行程日期和 `completed` 状态计入。行程收入取收费分之和，币种 USD；平均车费按完单数除，零分母返回 null。收入表示所记录的行程收费，不代表平台净收入。合成覆盖区域为 `[2024-04-01, 2025-05-15)`，参考日 `2025-05-15`。覆盖期内无匹配数据保留空值或计数 0。
+
+[独立金标](../tests/fixtures/rides_gold/expected.json) · [出行指标定义](../src/datapilot/semantic/rides_gold.toml)
 
 ## 大数据生成与权限
 从 10 万行开始，根据实测资源消耗决定是否继续 100 万和 1,000 万行，1 亿行可选。生成采用分批写 Parquet。记录 seed、行数、文件大小、schema、生成版本及校验摘要。大规模下载或生成前确认磁盘和内存预算，保留无法扩大规模的原因。默认只展示聚合数据，原始数据目录不提交 Git。

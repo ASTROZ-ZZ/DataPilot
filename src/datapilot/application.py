@@ -8,8 +8,10 @@ from tempfile import TemporaryDirectory
 
 from datapilot.agent import QueryAgent
 from datapilot.agent.state import AgentState
+from datapilot.data.rides import RIDES_TABLES
 from datapilot.engine import DuckDBEngine, import_retail
 from datapilot.engine.catalog import RegisteredSource
+from datapilot.engine.ingest import import_fixture
 from datapilot.llm.models import Model, ScriptedModel, ToolCall
 from datapilot.semantic.analytics import Study, shift_month
 from datapilot.semantic.evidence import run_verified
@@ -35,7 +37,14 @@ def _retail(root: Path, database: Path) -> RegisteredSource:
     )
 
 
-DEMO_SOURCES = {"retail_gold": DemoSource("合成零售", date(2025, 5, 15), _retail)}
+def _rides(root: Path, database: Path) -> RegisteredSource:
+    return import_fixture(root / "rides_gold", database, "rides_gold", RIDES_TABLES)
+
+
+DEMO_SOURCES = {
+    "retail_gold": DemoSource("合成零售", date(2025, 5, 15), _retail),
+    "rides_gold": DemoSource("合成出行", date(2025, 5, 15), _rides),
+}
 
 
 def plan_question(
@@ -49,14 +58,14 @@ def plan_question(
         raise SemanticError("请输入简短的指标问题。")
     if text == "请展示订单的所有字段":
         raise PermissionError("明细列请求超出分析工具授权。")
-    metric = next(
-        (
-            name
-            for name, definition in registry.metrics.items()
-            if definition.label in text
-        ),
-        None,
-    )
+    selected = [
+        name
+        for name, definition in registry.metrics.items()
+        if definition.label in text
+    ]
+    if len(selected) > 1:
+        raise SemanticError("请在工作台逐个指标提问。")
+    metric = selected[0] if selected else None
     dimension = next(
         (
             name

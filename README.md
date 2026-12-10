@@ -63,6 +63,7 @@ CLI 离线执行授权 SQL，通过字段级证据绑定显示 380 元、真实 
 ```bash
 uv run --extra ui streamlit run app/streamlit_app.py
 uv run datapilot analyze --source retail_gold '最近三个完整月净营收如何变化，按渠道'
+uv run datapilot analyze --source rides_gold '最近三个完整月行程收入如何变化，按出行区域'
 ```
 
 工作台提供离线指标与维度分析、图表、查询证据和 Markdown 报告。[使用与配置](docs/PRODUCT_MVP.md)

@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pyarrow as pa
 
-from datapilot.data.schema import RETAIL_TABLES
+from datapilot.data.schema import RETAIL_TABLES, TableSpec
 from datapilot.engine.models import (
     Column,
     EngineError,
@@ -21,26 +21,29 @@ def quote_identifier(name: str) -> str:
 
 
 def allowed_schema(
-    source_id: str, snapshot_id: str, grants: Mapping[str, Collection[str]] | None
+    source_id: str,
+    snapshot_id: str,
+    grants: Mapping[str, Collection[str]] | None,
+    specs: Mapping[str, TableSpec] = RETAIL_TABLES,
 ) -> SourceSchema:
     allowed = (
-        {name: spec.schema.names for name, spec in RETAIL_TABLES.items()}
+        {name: spec.schema.names for name, spec in specs.items()}
         if grants is None
         else grants
     )
     for name, fields in allowed.items():
         if (
-            name not in RETAIL_TABLES
+            name not in specs
             or isinstance(fields, str)
             or not fields
-            or not set(fields) <= set(RETAIL_TABLES[name].schema.names)
+            or not set(fields) <= set(specs[name].schema.names)
         ):
             raise EngineError(
-                ErrorCode.SOURCE, "Invalid retail table or column grants."
+                ErrorCode.SOURCE, "Invalid source table or column grants."
             )
     tables = []
     for name, fields in allowed.items():
-        spec = RETAIL_TABLES[name]
+        spec = specs[name]
         tables.append(
             TableSchema(
                 name=name,

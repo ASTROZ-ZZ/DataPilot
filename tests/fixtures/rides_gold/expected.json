@@ -1,0 +1,15 @@
+{
+  "source_id": "rides_gold",
+  "synthetic": true,
+  "timezone": "UTC",
+  "reference": "2025-05-15",
+  "coverage": ["2024-04-01", "2025-05-15"],
+  "period": ["2025-02-01", "2025-05-01"],
+  "charged_cents": 15000,
+  "completed_trips": 6,
+  "average_fare_cents": 2500,
+  "monthly_cents": {"2025-02-01": 3000, "2025-03-01": 4000, "2025-04-01": 8000},
+  "markets_cents": {"airport": 7500, "central": 2500, "suburban": 5000},
+  "april_prior_year_cents": 3500,
+  "april_vs_march_market_delta_cents": {"airport": 500, "central": -1500, "suburban": 5000}
+}

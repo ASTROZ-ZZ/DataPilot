@@ -1,0 +1,36 @@
+source_id = "rides_gold"
+coverage = { start = 2024-04-01, end = 2025-05-15 }
+
+[facts.trips]
+key = ["trip_id"]
+date_field = "trips.trip_date"
+joins = [{ foreign_key = "market_id", table = "trip_markets", key = "market_id" }]
+status_field = "trips.status"
+statuses = ["completed"]
+
+[dimensions.market]
+label = "出行区域"
+fields = { trips = "trip_markets.name" }
+
+[metrics.trip_revenue]
+label = "行程收入"
+version = 1
+fact = "trips"
+unit = "USD"
+additive = true
+numerator = { op = "sum", fields = ["trips.charged_cents"] }
+
+[metrics.completed_trips]
+label = "完单量"
+version = 1
+fact = "trips"
+unit = "count"
+numerator = { op = "distinct", fields = ["trips.trip_id"] }
+
+[metrics.avg_fare]
+label = "平均车费"
+version = 1
+fact = "trips"
+unit = "USD"
+numerator = { op = "sum", fields = ["trips.charged_cents"] }
+denominator = { op = "distinct", fields = ["trips.trip_id"] }

@@ -1,0 +1,11 @@
+trip_id,market_id,trip_date,status,charged_cents
+1,1,2024-04-05,completed,1500
+2,2,2024-04-15,completed,2000
+3,1,2025-02-03,completed,1000
+4,2,2025-02-19,completed,2000
+5,1,2025-03-09,completed,1500
+6,2,2025-03-24,completed,2500
+7,2,2025-04-02,completed,3000
+8,3,2025-04-16,completed,5000
+9,1,2025-04-22,cancelled,0
+10,1,2025-05-01,completed,24000
