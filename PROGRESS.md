@@ -162,3 +162,9 @@ P1-04 本地提交为 `39c067e1f614688acbcc9936a398426f6e13dab2`。
 TOML 与 Pydantic 注册六个零售指标、日期、地区、渠道和订单粒度。编译器核对引擎授权 Schema 中的字段类型、PK 和 FK。实际金标净营收为 380 元，560 元的明细扇出结果不能进入指标发布路径。ARPPU 使用毛支付，退款归属订单日期。空计数为 0，聚合金额和零分母比率保留 null。登记 ADR-023/024。无新增依赖。
 
 `uv run pytest tests/test_semantic.py tests/test_nl_analysis.py -q` 通过 36 项（11 项新增、25 项回归），15.31 秒。真实 API 未运行。[运行日志](logs/p2-01-tests.log)
+
+## P2-02 商业分析 · done
+
+复用受控语义查询得到 KPI、完整月趋势、环比/同比、渠道与地区拆解。品类使用单独的明细标价金额，避免误归因订单净营收。按可加指标核对维度变化与总变化完全一致，处理新增、消失、负值、零基期和总变化为零。异常变化为不小于 20% 的描述性规则。2025 年 4 月对 3 月总变化为 0 元，线上 −30 元、门店 −60 元、合作渠道 +90 元。同比基期未覆盖时明确缺失。
+
+联合验证 `uv run pytest tests/test_business_analysis.py tests/test_semantic.py -q` 共 16 项通过，14.05 秒。首次测试发现共享 fixture 未注册，迁移到 conftest 后复验通过。[测试日志](logs/p2-02-recheck.log)

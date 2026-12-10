@@ -1,11 +1,10 @@
 from datetime import date
 from fractions import Fraction
-from pathlib import Path
 
 import pytest
 from pydantic import ValidationError
 
-from datapilot.engine import DuckDBEngine, QueryRequest, import_retail
+from datapilot.engine import QueryRequest
 from datapilot.semantic.query import compile_query, metric_result, query_metric
 from datapilot.semantic.registry import (
     MetricRegistry,
@@ -15,21 +14,8 @@ from datapilot.semantic.registry import (
     load_registry,
 )
 
-GOLD = Path(__file__).parent / "fixtures" / "retail_gold"
 REF = date(2025, 5, 15)
 WINDOW = Window(start=date(2025, 2, 1), end=date(2025, 5, 1))
-
-
-@pytest.fixture(scope="module")
-def retail_engine(tmp_path_factory):
-    source = import_retail(
-        GOLD,
-        tmp_path_factory.mktemp("semantic") / "gold.duckdb",
-        source_id="retail_gold",
-        kind="csv",
-    )
-    with DuckDBEngine([source]) as engine:
-        yield engine
 
 
 @pytest.mark.parametrize(

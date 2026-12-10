@@ -9,7 +9,7 @@
 ## MVP schema（设计契约）
 customers(customer_id PK, signup_date, region)；channels(channel_id PK, name)；orders(order_id PK, customer_id FK, channel_id FK, order_date, status, paid_amount_cents, refund_amount_cents)；order_items(order_id FK, line_id, product_id, quantity, unit_price_cents；复合主键 order_id,line_id)。一行 orders 对应一笔订单；不得连接明细后重复累加订单金额。金额使用整数分；日期按数据源明确时区，默认演示 UTC，区间左闭右开。
 
-P1-01 的零售源补充商品查找维表 `products(product_id PK, name, category)`，由核心表现有的 `order_items.product_id` 关联。核心四表的列和粒度保持原定义。商品类别可用于行级事实，订单指标能否按商品维度分组由 P2-01 的指标关联契约决定。实际字段类型与关系见 [零售数据使用说明](RETAIL_DATA.md)。
+P1-01 的零售源补充商品查找维表 `products(product_id PK, name, category)`，由核心表现有的 `order_items.product_id` 关联。核心四表的列和粒度保持原定义。商品类别用于明细标价金额（数量乘以单位标价）。订单净营收按订单粒度计算，未定义订单收入向商品明细的分摊。实际字段类型与关系见 [零售数据使用说明](RETAIL_DATA.md)。
 
 ## 首批商业指标与验收
 
