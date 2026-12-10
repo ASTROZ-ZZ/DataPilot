@@ -33,3 +33,5 @@ P1-03 的模型适配测试使用真实 OpenAI SDK 与内存 transport，覆盖�
 P1-04 用 `uv run pytest tests/test_nl_analysis.py -q` 验证真实 LangGraph、SQLGlot、DuckDB 和独立零售金标。覆盖完整期 380 元、最近完整月 140 元、线上 230 元、null 无数据、安全拒绝、失败及历史证据、实际值和字段校验、560 元错误粒度、模型投影及有界修复和递归保护。真实外部模型 API smoke 独立记录为未运行。[CLI 验收用例](NL_ANALYSIS.md)
 
 P2 新增真实语义、商业分析、证据、出行和 Streamlit AppTest。基础环境可以跳过界面两类测试，完整验收须执行 `uv sync --locked --extra ui` 再运行 `uv run pytest`。确定性评估运行 `uv run python -m datapilot.evaluation --output logs/p2-evaluation.json`，覆盖两个独立金标、计划组合、时间、贡献、粒度错误和安全拒绝。
+
+P3-01 增加 7 个规模布局用例，覆盖文件摘要、分区日期、路径和符号链接拒绝、失败清理、双布局指标对账及外部访问限制。全量 201 项与离线独立金标 36/36 通过。[复现方法](P3_STORAGE.md)

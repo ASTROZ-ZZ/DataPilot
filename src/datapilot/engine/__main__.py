@@ -27,7 +27,9 @@ def main() -> None:
     parser.add_argument(
         "--source-id", default="retail_gold", choices=("retail_gold", "demo_retail")
     )
-    parser.add_argument("--format", default="csv", choices=("csv", "parquet"))
+    parser.add_argument(
+        "--format", default="csv", choices=("csv", "parquet", "monthly_parquet")
+    )
     args = parser.parse_args()
     try:
         source = import_retail(

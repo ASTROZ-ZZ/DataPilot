@@ -1,0 +1,408 @@
+{
+  "platform": "Apple M1 arm64, macOS 15.0, 8 GiB RAM",
+  "runs_per_layout_and_scale": 1,
+  "storage_probe_cache_state": "not controlled",
+  "independent_gold": "April per-layout Arrow aggregate checked against governed SQL",
+  "measurements": {
+    "100k": {
+      "seed": 42,
+      "orders": 100000,
+      "coverage": [
+        "2024-01-01",
+        "2025-05-15"
+      ],
+      "duckdb": "1.5.6",
+      "pyarrow": "24.0.0",
+      "compression": "snappy",
+      "layout_results_equal": true,
+      "duckdb_ingest_memory_mib": 256,
+      "governed_worker_memory_mib": 256,
+      "governed_worker_threads": 2,
+      "parent_peak_rss_bytes": 215203840,
+      "layouts": {
+        "parquet": {
+          "row_counts": {
+            "customers": 10000,
+            "channels": 3,
+            "products": 6,
+            "orders": 100000,
+            "order_items": 200405
+          },
+          "generation_seconds": 0.9106876669975463,
+          "ingestion_seconds": 1.5175967499963008,
+          "parquet_bytes": 4315280,
+          "database_bytes": 25178112,
+          "storage_manifest_sha256": "2a6791245fbe6789f844d0ae8e8709dc2ebc26762108cfa20a88ce17b9ac2427",
+          "engine_snapshot_id": "eb8d41c303588020eb017dcd9b5a5f7d745329fe7a48eca2aab23b9fa68d5ead",
+          "trusted_parquet_scan": {
+            "files_available": 1,
+            "files_read": 1,
+            "selected_file_bytes": 2183968,
+            "row_groups_available_in_selected_files": 98,
+            "row_groups_read": 98,
+            "decoded_rows": 100000,
+            "effective_orders": 5300,
+            "net_revenue_cents": 585842478,
+            "columns_projected": 4,
+            "file_hash_seconds": 0.001764167012879625,
+            "elapsed_seconds": 0.016064499999629334
+          },
+          "materialized_governed": {
+            "full_kpi": {
+              "wall_seconds": 0.6479324160027318,
+              "engine_elapsed_ms": 647.609,
+              "query_ids": [
+                "6ec094692b694ce2963434545b21ac06"
+              ]
+            },
+            "april_kpi": {
+              "wall_seconds": 0.6233787919918541,
+              "engine_elapsed_ms": 622.956,
+              "query_ids": [
+                "8a402bf1a4374035b2eaa11d2a9d7299"
+              ]
+            },
+            "april_orders": {
+              "wall_seconds": 0.757338166993577,
+              "engine_elapsed_ms": 756.988,
+              "query_ids": [
+                "74cb6e5872824e49b21a43cff331b144"
+              ]
+            },
+            "distinct_users": {
+              "wall_seconds": 0.6250437909911852,
+              "engine_elapsed_ms": 624.738,
+              "query_ids": [
+                "6de3b57a01514192908dfc4d4e7ecc90"
+              ]
+            },
+            "region_join": {
+              "wall_seconds": 0.6148576669802424,
+              "engine_elapsed_ms": 614.533,
+              "query_ids": [
+                "96c7b5e2679b469c885d6f7ec71be301"
+              ]
+            },
+            "mom": {
+              "wall_seconds": 4.3395112909784075,
+              "engine_elapsed_ms": 4336.776,
+              "query_ids": [
+                "7bb230112fab4e5cae8f9c4c06aff059",
+                "ad7db47c247a4b15b26a419834c4710b",
+                "08493b2b202548459b3797673d65f888",
+                "ec7a469c971246fda5b282fc8e439527",
+                "366f1c9f565b4c988e50c5f92edafc21",
+                "aee7d1ff4f96401d85c3f9c759e964c9",
+                "8d339296119f4d26a478cc789c3d5e93"
+              ]
+            },
+            "yoy": {
+              "wall_seconds": 4.30697037500795,
+              "engine_elapsed_ms": 4304.873,
+              "query_ids": [
+                "0eed5e77ef52457a962971f9ad8836e0",
+                "32f7cbfb36394c0ba14a992a60e450fa",
+                "cf7b07d741914e37b61bf71e4387d0ff",
+                "bf700f120ad640b9bde6e38eea40cc98",
+                "79f2332eb5664a21945526585b7b3113",
+                "95d41bb621344900805149ce10100c26",
+                "4b6aeddd42444e3eb890afcf4ed5f161"
+              ]
+            }
+          }
+        },
+        "monthly_parquet": {
+          "row_counts": {
+            "customers": 10000,
+            "channels": 3,
+            "products": 6,
+            "orders": 100000,
+            "order_items": 200405
+          },
+          "generation_seconds": 1.0144938330049627,
+          "ingestion_seconds": 1.2855660419736523,
+          "parquet_bytes": 4144177,
+          "database_bytes": 25440256,
+          "storage_manifest_sha256": "01d78489d40655db15f56d85d5676908a1cb012b8ad1e921123177267feeb32c",
+          "engine_snapshot_id": "498281e1da01f5477baa64153e475c4bcaf8b32b4b3440563797068fce4af1ce",
+          "trusted_parquet_scan": {
+            "files_available": 17,
+            "files_read": 1,
+            "selected_file_bytes": 125996,
+            "row_groups_available_in_selected_files": 7,
+            "row_groups_read": 7,
+            "decoded_rows": 6237,
+            "effective_orders": 5300,
+            "net_revenue_cents": 585842478,
+            "columns_projected": 4,
+            "file_hash_seconds": 0.00020091698388569057,
+            "elapsed_seconds": 0.0018468749767635018
+          },
+          "materialized_governed": {
+            "full_kpi": {
+              "wall_seconds": 0.6331872919981834,
+              "engine_elapsed_ms": 632.969,
+              "query_ids": [
+                "eddbca45da1a4e41b5a4aafaae61fe2e"
+              ]
+            },
+            "april_kpi": {
+              "wall_seconds": 0.6293285420106258,
+              "engine_elapsed_ms": 628.973,
+              "query_ids": [
+                "be2f84e048c84ad48faaa4f4d8da308d"
+              ]
+            },
+            "april_orders": {
+              "wall_seconds": 0.6185042500146665,
+              "engine_elapsed_ms": 618.229,
+              "query_ids": [
+                "1616e352c86c4f409b64d84539ec98d9"
+              ]
+            },
+            "distinct_users": {
+              "wall_seconds": 0.6029814579815138,
+              "engine_elapsed_ms": 602.692,
+              "query_ids": [
+                "5053af25a14b4a7db75845d1025ada2b"
+              ]
+            },
+            "region_join": {
+              "wall_seconds": 0.5962396249815356,
+              "engine_elapsed_ms": 595.943,
+              "query_ids": [
+                "ea9698200eec48f29ad719a2a8fb76a4"
+              ]
+            },
+            "mom": {
+              "wall_seconds": 4.205535000015516,
+              "engine_elapsed_ms": 4203.333,
+              "query_ids": [
+                "2792c6cb41f94c07b58186c523bc4639",
+                "b92fd2d26ae241f7a718dd0af2f9a6c4",
+                "96997c74dd2847d9a72c5348909f159b",
+                "38002d2cab9842d5ac175e1471502d55",
+                "82c7569faea142e7b1730ca1f5ee27f9",
+                "33a3b49c67f34cb7a7dcf891eee3ac9b",
+                "01af22df98e8412eb1ce7f0fe99e3a30"
+              ]
+            },
+            "yoy": {
+              "wall_seconds": 4.176372457994148,
+              "engine_elapsed_ms": 4174.273,
+              "query_ids": [
+                "a3e77575927940d6abb5a409018c5a67",
+                "d2041cdda47644619b6c0343758ce568",
+                "8608375f8d984dd5b77e96f5960a189c",
+                "740bb0f22f5d40f0b33af9551fd2481d",
+                "3096c5bd46ec484e8a4244cccd6c201d",
+                "947810ff60f34f1480affc77c68c433a",
+                "53797bd69d7547009877f50dd23ab6cd"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "1m": {
+      "seed": 42,
+      "orders": 1000000,
+      "coverage": [
+        "2024-01-01",
+        "2025-05-15"
+      ],
+      "duckdb": "1.5.6",
+      "pyarrow": "24.0.0",
+      "compression": "snappy",
+      "layout_results_equal": true,
+      "duckdb_ingest_memory_mib": 256,
+      "governed_worker_memory_mib": 256,
+      "governed_worker_threads": 2,
+      "parent_peak_rss_bytes": 301121536,
+      "layouts": {
+        "parquet": {
+          "row_counts": {
+            "customers": 100000,
+            "channels": 3,
+            "products": 6,
+            "orders": 1000000,
+            "order_items": 1999820
+          },
+          "generation_seconds": 8.61687883400009,
+          "ingestion_seconds": 16.419119208003394,
+          "parquet_bytes": 43795622,
+          "database_bytes": 205795328,
+          "storage_manifest_sha256": "694ba0f86b20f4ea15c6010ba9374ef5235eb62ca184c85fe836613e1a457a78",
+          "engine_snapshot_id": "9ef5b2fe9a8ba5ab0c6c84138143d5253bb272bd6d5b2ed131033e9c41d5c04b",
+          "trusted_parquet_scan": {
+            "files_available": 1,
+            "files_read": 1,
+            "selected_file_bytes": 22537431,
+            "row_groups_available_in_selected_files": 977,
+            "row_groups_read": 977,
+            "decoded_rows": 1000000,
+            "effective_orders": 52029,
+            "net_revenue_cents": 5674175610,
+            "columns_projected": 4,
+            "file_hash_seconds": 0.019621791987447068,
+            "elapsed_seconds": 0.1567403750086669
+          },
+          "materialized_governed": {
+            "full_kpi": {
+              "wall_seconds": 0.7622639590117615,
+              "engine_elapsed_ms": 761.958,
+              "query_ids": [
+                "c8735738b0464b1e8f629e58bd25094c"
+              ]
+            },
+            "april_kpi": {
+              "wall_seconds": 0.6137404999753926,
+              "engine_elapsed_ms": 613.424,
+              "query_ids": [
+                "363d7d663b91448ea32974fe2d8cfe81"
+              ]
+            },
+            "april_orders": {
+              "wall_seconds": 0.6549940420081839,
+              "engine_elapsed_ms": 654.613,
+              "query_ids": [
+                "d260125105fa45f18b666c60238eba65"
+              ]
+            },
+            "distinct_users": {
+              "wall_seconds": 0.6165779999864753,
+              "engine_elapsed_ms": 616.224,
+              "query_ids": [
+                "0176a3e917684633a9737c3b453143c3"
+              ]
+            },
+            "region_join": {
+              "wall_seconds": 0.627052708005067,
+              "engine_elapsed_ms": 626.695,
+              "query_ids": [
+                "6d6c1b9722b94388afdbe7c26c913b9d"
+              ]
+            },
+            "mom": {
+              "wall_seconds": 4.236648209014675,
+              "engine_elapsed_ms": 4234.253,
+              "query_ids": [
+                "e811b4630b6e43c09edc8ef1b4ef6dc6",
+                "5ee2ef0d6e4d4b1989d8acb5a75512e8",
+                "310a8cdba1814f1ba8b0df88935cc50f",
+                "60dce2ee418942b08f3047c19406005d",
+                "e70c74da1c15464dbeb3bcd941d1bace",
+                "cea71d9733564b039d90e6f0b5b22dc1",
+                "b10726ebc0ad400dacd2b30627b39dcd"
+              ]
+            },
+            "yoy": {
+              "wall_seconds": 4.225977417023387,
+              "engine_elapsed_ms": 4223.9220000000005,
+              "query_ids": [
+                "009f2387557c4d368809aa7f08b77f8c",
+                "df375fcdeec74460a47a2c35d25c10fb",
+                "000b05ab4a8f4c0ebcba8e9ff059eb26",
+                "5d4d65241c9d48a5be586a614086fa88",
+                "31b804fdfb9342318dd33a919e4e2b2e",
+                "58fc72b9d15840bb809c2bbc5b8a356f",
+                "f1ddc773af874fea9b94f7e3fe7b84e8"
+              ]
+            }
+          }
+        },
+        "monthly_parquet": {
+          "row_counts": {
+            "customers": 100000,
+            "channels": 3,
+            "products": 6,
+            "orders": 1000000,
+            "order_items": 1999820
+          },
+          "generation_seconds": 10.356696250004461,
+          "ingestion_seconds": 16.924609042005613,
+          "parquet_bytes": 41805994,
+          "database_bytes": 207106048,
+          "storage_manifest_sha256": "87cdec7b3e5bd9289137ceca4b3801e2062a4e3eb749749339d11ac609ca304e",
+          "engine_snapshot_id": "6cd53bf20bb52ff2cad8cfae943ede2d7e5d35c0f4f086ce2911be3b21b9d9dd",
+          "trusted_parquet_scan": {
+            "files_available": 17,
+            "files_read": 1,
+            "selected_file_bytes": 1270321,
+            "row_groups_available_in_selected_files": 61,
+            "row_groups_read": 61,
+            "decoded_rows": 61816,
+            "effective_orders": 52029,
+            "net_revenue_cents": 5674175610,
+            "columns_projected": 4,
+            "file_hash_seconds": 0.0017903750122059137,
+            "elapsed_seconds": 0.011931374989217147
+          },
+          "materialized_governed": {
+            "full_kpi": {
+              "wall_seconds": 0.8378632499952801,
+              "engine_elapsed_ms": 837.571,
+              "query_ids": [
+                "9fad92eabd134766baa25a6bfb61ec57"
+              ]
+            },
+            "april_kpi": {
+              "wall_seconds": 0.6000240830180701,
+              "engine_elapsed_ms": 599.731,
+              "query_ids": [
+                "ba718cfdcbd14605abaa637e09735707"
+              ]
+            },
+            "april_orders": {
+              "wall_seconds": 0.6007898329989985,
+              "engine_elapsed_ms": 600.512,
+              "query_ids": [
+                "345d15c38e7147c3bff1967efe62aa51"
+              ]
+            },
+            "distinct_users": {
+              "wall_seconds": 0.6035628340032417,
+              "engine_elapsed_ms": 603.271,
+              "query_ids": [
+                "72b1e961d50542968f128da55086c223"
+              ]
+            },
+            "region_join": {
+              "wall_seconds": 0.6364122499944642,
+              "engine_elapsed_ms": 636.078,
+              "query_ids": [
+                "2816f5ea034a42c0994860d95fa8cb7d"
+              ]
+            },
+            "mom": {
+              "wall_seconds": 4.229300750012044,
+              "engine_elapsed_ms": 4227.032,
+              "query_ids": [
+                "fec375e5a85242608a17ad21d27bacf5",
+                "5f76001429164ed0996fbba309d81cbf",
+                "2eea2d0030764e5480455e0dcb75e29f",
+                "02880ce4133b4c228ae5a5070a5fd215",
+                "eddacf0bab1c49a386cfa398eead3caf",
+                "0135937a04e34b41bb513c18283fc086",
+                "6e03f5ae934b407f9e2ff439faf345b3"
+              ]
+            },
+            "yoy": {
+              "wall_seconds": 4.233255250001093,
+              "engine_elapsed_ms": 4231.059,
+              "query_ids": [
+                "1839588b74884d3ca09e5ac1a1a4029b",
+                "240db0fd7188423a93d2be7c2455c0b6",
+                "6a84ecf576ed4717b4662049c513a464",
+                "75cd05514fbb4b2d8b29bdb6cff7a498",
+                "8d28f56fe0c74971926884b1c596cf7c",
+                "65a87bba1adc4d0c855131d963d28507",
+                "a3c523cf0bd7410c9bda03b8a50f5591"
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

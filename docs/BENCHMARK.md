@@ -50,3 +50,5 @@ uv run python -m datapilot.evaluation --output logs/p2-evaluation.json
 | 确定性模型 / Agent 工具 / 引擎请求 / SQL 修复 | 34 / 34 / 86 / 0 |
 
 另有 1 项验证 JOIN 扇出查询执行成功后无法作为正式指标发布。模型和工具计数为每个真实 LangGraph 运行累加。延迟按逐用例最近秩统计，测量受控规划和执行，排除数据导入。SQL 修复计数为 0 属本批场景的实测，P1 另有执行修复的集成测试。[逐题证据和运行输出](../logs/p2-final.D1wGxU/evaluation.json)
+
+P3-01 记录 10 万与 100 万订单的布局实测，区分可信宿主探针、导入时间及受控查询。每种布局每个规模单次测量，缓存未控制。P3-03 待真实 ClickHouse 之后独立执行。[规模化初测](P3_STORAGE.md)

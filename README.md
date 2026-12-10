@@ -68,6 +68,14 @@ uv run datapilot analyze --source rides_gold '最近三个完整月行程收入�
 
 工作台提供离线指标与维度分析、图表、查询证据和 Markdown 报告。[使用与配置](docs/PRODUCT_MVP.md)
 
+## 运行零售规模化实验
+
+```bash
+uv run python -m datapilot.data.scaling --orders 100000 --seed 42 --output data/p3/retail-100k
+```
+
+实验记录未分区和月分区 Parquet、受限 DuckDB 物化查询、资源占用及独立对账。[规模与安全边界](docs/P3_STORAGE.md)
+
 ## 文档导航
 - [产品需求](docs/PRD.md) · [技术架构](docs/ARCHITECTURE.md) · [技术选型](docs/TECH_STACK.md)
 - [路线图](docs/ROADMAP.md) · [任务清单](docs/TASKS.md) · [工作流](docs/WORKFLOW.md)

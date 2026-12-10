@@ -78,7 +78,7 @@ def _retail_batches(config: RetailConfig) -> Iterator[RetailBatch]:
     yield "products", products
     yield "channels", channels
 
-    signup_offsets = []
+    signup_offsets = bytearray()
     for first in range(1, config.customer_count + 1, BATCH_SIZE):
         batch: list[Row] = []
         for customer_id in range(
@@ -162,7 +162,11 @@ def main() -> None:
     parser.add_argument(
         "--as-of", type=date.fromisoformat, default=defaults.analysis_reference_date
     )
-    parser.add_argument("--format", choices=("csv", "parquet", "both"), default="both")
+    parser.add_argument(
+        "--format",
+        choices=("csv", "parquet", "both", "monthly_parquet"),
+        default="both",
+    )
     args = parser.parse_args()
     try:
         config = RetailConfig(
