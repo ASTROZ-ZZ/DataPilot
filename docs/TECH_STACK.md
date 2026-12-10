@@ -28,3 +28,5 @@ P3-01 沿用 PyArrow 24.0.0、DuckDB 1.5.6。用 Snappy 和固定订单 row grou
 P3-02 验证 ClickHouse 26.11.14.9 原生 macOS ARM64 制品，HTTP 客户端使用 Python 标准库，数据批次沿用 PyArrow，方言转换复用 SQLGlot。Python 依赖与锁文件保持原样。[部署与复现](P3_CLICKHOUSE_PLAN.md)
 
 P4-01 使用 Python 自带的 SQLite FTS5 建立本地知识索引，采用中文双字词组、英文词项与 BM25。使用现有 Python 环境，无新增依赖。[检索基线](KNOWLEDGE.md)
+
+P4-02 锁定 FastAPI 0.166.0 和 Uvicorn 0.56.0，使用已有 Pydantic 构建响应契约、标准 logging 发布结构化事件。Uvicorn 与 UI 使用同一锁定版本。Docker 配置等待真实运行时验证。[API 与部署](API.md)

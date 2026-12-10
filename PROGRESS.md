@@ -230,3 +230,7 @@ P3-03 复用 P3-01 已有的 10 万及 100 万订单快照，各导入 ClickHous
 ## P4-01 本地业务知识检索 · review
 
 SQLite FTS5、双语词项和 BM25 索引支持语料更新、域过滤及带指纹引用。新增 knowledge 模块、独立评估及 LangGraph 受控工具。24 个问题，Recall@3、Hit Rate@3、MRR 均 1.0，4/4 正确空返回。三项专项通过，全量 218/218（130.95 秒），两引擎各 36/36，Ruff 和 Git 差异检查通过。基线提交 c32c85d，临时服务已退出。下一步用同一应用服务接入 API 与可观测性。[检索方法](docs/KNOWLEDGE.md) · [本地验收日志](logs/p4/rag/)
+
+## P4-02 API、日志与容器配置 · review
+
+基于 68104cb 新增 ApplicationService、FastAPI 本地接口、结构化关联日志及容器配方。真实 127.0.0.1 HTTP 验证健康、就绪、OpenAPI、DuckDB 零售 380 CNY 和 ClickHouse 出行 150 USD。专项覆盖授权、脱敏、请求上限、并发、超时和取消信号。全量 223/223（147.80 秒），两引擎各 36/36，锁定依赖、Ruff 和 Git 差异检查通过。容器构建与运行尚未验证，本机缺少 Docker。回环服务已回收。下一步接入任务状态、定时执行和验证报告。[API 指南](docs/API.md) · [本机验收输出](logs/p4/api/) · [HTTP 日志](logs/p4/api-http-events.log)

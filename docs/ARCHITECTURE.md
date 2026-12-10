@@ -77,3 +77,5 @@ P3-01 增加订单按月分区 Parquet 的可信导入和布局实验。受限 w
 P3-02 让可信宿主选择 DuckDB 或 ClickHouse，复用同一 Engine Protocol、语义注册表及证据台账。ClickHouse 先从已校验的快照分批物化，再授权独立只读账号。适配器在共享 AST 与表列授权之后转译。服务端取消通过可信控制连接核对 Query ID。应用默认继续使用 DuckDB。[本机部署与边界](P3_CLICKHOUSE_PLAN.md)
 
 P4-01 在授权来源内提供 SQLite FTS5 检索。知识引用提供背景，指标登记项决定可执行计算，查询证据进入验证台账。LangGraph 将检索域绑定到应用来源，模型不接收原始检索文本。[知识检索](KNOWLEDGE.md)
+
+P4-02 的 ApplicationService 共用 CLI、Streamlit 与 FastAPI 的分析编排。FastAPI 的数据源与引擎选项来自应用白名单。请求、分析、Agent 与查询通过脱敏结构化事件关联，响应只发布通过验证的业务值及引用。[本机 API 与容器](API.md)

@@ -4,12 +4,11 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
-from tempfile import TemporaryDirectory
 
 from datapilot.agent import QueryAgent
 from datapilot.agent.state import AgentState
 from datapilot.data.rides import RIDES_TABLES
-from datapilot.engine import DuckDBEngine, Engine, import_retail
+from datapilot.engine import Engine, import_retail
 from datapilot.engine.catalog import RegisteredSource
 from datapilot.engine.ingest import import_fixture
 from datapilot.knowledge import Retriever
@@ -21,7 +20,6 @@ from datapilot.semantic.registry import (
     QueryPlan,
     SemanticError,
     Window,
-    load_registry,
 )
 
 
@@ -137,12 +135,16 @@ def explore(
     fixture_root: Path = Path("tests/fixtures"),
     previous: Study | None = None,
 ) -> AgentState:
-    source = DEMO_SOURCES.get(source_id)
-    if source is None:
-        raise SemanticError("请选择已注册的数据源。")
-    registry = load_registry(source_id)
-    study = plan_question(question, registry, reference, previous)
-    with TemporaryDirectory(prefix="datapilot-study-") as directory:
-        registered = source.load(fixture_root, Path(directory) / "analysis.duckdb")
-        with DuckDBEngine([registered]) as engine:
-            return run_study(engine, registry, study, question)
+    from datapilot.service import ApplicationService
+
+    try:
+        return ApplicationService(fixture_root).analyze(
+            source_id,
+            question,
+            reference,
+            previous=previous,
+        )
+    except PermissionError:
+        if source_id not in DEMO_SOURCES:
+            raise SemanticError("请选择已注册的数据源。") from None
+        raise

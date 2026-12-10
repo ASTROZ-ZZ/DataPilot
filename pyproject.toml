@@ -26,6 +26,10 @@ ui = [
     "plotly==6.9.0",
     "streamlit==1.68.0",
 ]
+api = [
+    "fastapi==0.166.0",
+    "uvicorn==0.56.0",
+]
 
 [dependency-groups]
 dev = [
