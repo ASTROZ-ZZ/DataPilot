@@ -20,6 +20,7 @@ class Action(StrEnum):
     SQL = "execute_sql"
     EXPLAIN = "explain_sql"
     FINISH = "finish"
+    ANSWER = "answer"
 
 
 @dataclass(frozen=True)
@@ -45,10 +46,25 @@ class AgentLimits:
 
 
 @dataclass(frozen=True)
+class AggregateClaim:
+    query_id: str
+    field: str
+    value_cents: int | None
+
+
+@dataclass(frozen=True)
+class SqlRepair:
+    attempt: int
+    error_code: str
+    query_id: str
+
+
+@dataclass(frozen=True)
 class ToolIntent:
     action: Action
     sql: str | None = None
     references: tuple[str, ...] = ()
+    claim: AggregateClaim | None = None
 
 
 @dataclass(frozen=True)
@@ -80,3 +96,5 @@ class AgentState(TypedDict):
     records: tuple[ToolRecord, ...]
     references: tuple[str, ...]
     feedback: str | None
+    claim: AggregateClaim | None
+    repairs: tuple[SqlRepair, ...]

@@ -1,15 +1,37 @@
-from datapilot.agent.state import Action, AgentLimits, AgentState, AgentStatus
-from datapilot.agent.tools import TOOLS, execute_tool, model_observations, parse_tool
+from datapilot.agent.analysis import ANALYSIS_PROMPT, RetailQuestion
+from datapilot.agent.state import (
+    Action,
+    AgentLimits,
+    AgentState,
+    AgentStatus,
+    SqlRepair,
+)
+from datapilot.agent.tools import (
+    ANALYSIS_TOOLS,
+    TOOLS,
+    execute_tool,
+    model_observations,
+    parse_tool,
+)
 from datapilot.engine import Engine
 from datapilot.engine.models import EngineError, ErrorCode, QueryStatus
 from datapilot.llm.models import Model, ModelError, ModelInput
 
 
 class AgentNodes:
-    def __init__(self, engine: Engine, model: Model, limits: AgentLimits):
+    def __init__(
+        self,
+        engine: Engine,
+        model: Model,
+        limits: AgentLimits,
+        analysis: RetailQuestion | None,
+    ):
         self.engine = engine
         self.model_client = model
         self.limits = limits
+        self.analysis = analysis
+        self.final_action = Action.ANSWER if analysis is not None else Action.FINISH
+        self.tools = ANALYSIS_TOOLS if analysis is not None else TOOLS
 
     def initialize(self, state: AgentState) -> dict:
         change = {"trace": (*state["trace"], "initialize")}
@@ -34,8 +56,12 @@ class AgentNodes:
         context = ModelInput(
             state["question"],
             state["analysis_date"],
-            model_observations(state["records"], self.limits.model_observation_bytes),
+            model_observations(
+                state["records"], self.limits.model_observation_bytes, self.analysis
+            ),
             state["feedback"],
+            business_scope=self.analysis.scope() if self.analysis is not None else None,
+            system_prompt=ANALYSIS_PROMPT if self.analysis is not None else None,
         )
         try:
             input_bytes = len(context.to_json().encode("utf-8"))
@@ -49,7 +75,7 @@ class AgentNodes:
         count = state["model_calls"] + 1
         change["model_calls"] = count
         try:
-            reply = self.model_client.complete(context, TOOLS)
+            reply = self.model_client.complete(context, self.tools)
         except ModelError as error:
             if error.retryable:
                 if count >= self.limits.max_model_calls:
@@ -79,11 +105,31 @@ class AgentNodes:
         proposal = state["proposal"]
         assert proposal is not None
         intent = parse_tool(proposal)
-        if intent is None:
+        if intent is None or (
+            intent.action in {Action.ANSWER, Action.FINISH}
+            and intent.action != self.final_action
+        ):
             return {
                 **change,
                 **_stop(
                     AgentStatus.DENIED, "invalid_tool_request", "tool_not_authorized"
+                ),
+            }
+        if intent.action == Action.ANSWER:
+            assert self.analysis is not None and intent.claim is not None
+            for record in state["records"]:
+                claim = self.analysis.aggregate(record)
+                if claim == intent.claim:
+                    return {
+                        **change,
+                        "claim": claim,
+                        "references": (claim.query_id,),
+                        **_stop(AgentStatus.COMPLETED, "answer_bound"),
+                    }
+            return {
+                **change,
+                **_stop(
+                    AgentStatus.DENIED, "claim_evidence_mismatch", "unverified_evidence"
                 ),
             }
         if intent.action == Action.FINISH:
@@ -182,6 +228,12 @@ class AgentNodes:
             return {
                 **change,
                 "sql_repairs": state["sql_repairs"] + 1,
+                "repairs": (
+                    *state["repairs"],
+                    SqlRepair(
+                        change["tool_calls"], error.code.value, evidence.query_id
+                    ),
+                ),
                 "feedback": error.code.value,
             }
         return {

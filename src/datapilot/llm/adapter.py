@@ -108,7 +108,10 @@ class OpenAICompatibleModel:
             response = self._client.chat.completions.create(
                 model=self._model,
                 messages=[
-                    {"role": "system", "content": SYSTEM_PROMPT},
+                    {
+                        "role": "system",
+                        "content": context.system_prompt or SYSTEM_PROMPT,
+                    },
                     {"role": "user", "content": context.to_json()},
                 ],
                 tools=[

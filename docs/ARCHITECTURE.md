@@ -20,7 +20,8 @@ flowchart TD
 ## 模块边界
 ```text
 src/datapilot/
-  agent/         state.py graph.py nodes.py tools.py
+  cli.py         offline retail ask
+  agent/         state.py graph.py nodes.py tools.py analysis.py
   llm/           models.py adapter.py
   semantic/      models.py registry.py retrieval.py
   engine/        models.py catalog.py ingest.py sql_policy.py duckdb_engine.py
@@ -49,7 +50,9 @@ tests/           unit/ integration/ fixtures/
 
 P1-03 实际执行 initialize → model → validate → tool，再按确定性规则进入下一轮、收尾或终止。工具以应用绑定的来源调用 Engine。真实 QueryResult 进入本地状态，模型只接收受限 schema、元数据和固定反馈。输出引用需匹配同一次请求成功的 SELECT。完整分析规划及证据综合留给后续任务。[已实现状态图和节点职责](AGENT.md)
 
-START → interpret → retrieve_context → plan → tool_call → validate/execute → verify → synthesize → END。歧义转 clarification。只有可恢复的查询错误进入 repair（≤2 次），权限或安全错误终止当前查询路径，预算耗尽输出 partial/error。每轮工具调用计数，验证失败的结果标为不可确认。追问沿用 source_id、时间和指标上下文，用户可覆盖。MVP 用本地会话保存状态。对 LLM 使用结构化输出并验证 schema。
+P1-04 的 CLI 由宿主绑定固定零售问题范围。图用结构化 `answer` 收尾，宿主核对本次成功 SELECT 的原始查询范围、真实字段及整数分值。Engine 继续负责 SQL 授权。CLI 从受验证的声明渲染中文，并展示执行指纹。
+
+规划中的完整流程为 START → interpret → retrieve_context → plan → tool_call → validate/execute → verify → synthesize → END。歧义转 clarification。只有可恢复的查询错误进入 repair（≤2 次），权限或安全错误终止当前查询路径，预算耗尽输出 partial/error。每轮工具调用计数，验证失败的结果标为不可确认。追问沿用 source_id、时间和指标上下文，用户可覆盖。MVP 用本地会话保存状态。对 LLM 使用结构化输出并验证 schema。
 
 ## 数据执行
 P1-02 优先验证可信导入与受限执行分离。可信导入阶段从已注册的 CSV/Parquet 分批物化为 DuckDB 表。查询侧使用只读连接，限制外部文件、网络、扩展和有副作用的函数，并配置结果行数、执行时间、内存、线程与临时磁盘策略。执行与 EXPLAIN 都经过同一授权入口。超时必须真实取消查询或终止受限 worker。SQL 聚合下推数据库，模型仅接收授权的受限聚合数据。安全的 Parquet 直接查询待后续验证。ClickHouse 使用只读账号与 max_execution_time、max_memory_usage、max_result_rows 等服务端限制。实际配置须按版本验证。

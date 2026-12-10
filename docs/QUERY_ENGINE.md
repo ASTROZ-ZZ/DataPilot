@@ -89,7 +89,7 @@ with DuckDBEngine([source]) as engine:
 
 worker 由 `subprocess.Popen` 启动新的 Python 解释器，multiprocessing start method 不适用于此启动路径。worker 与父进程使用相同 UID/EUID 及宿主文件权限，未为 worker 分配独立用户、容器或专用 OS 沙箱。**P1-02 提供进程故障隔离、DuckDB 只读限制和 SQL 安全策略；当前不构成生产级 OS sandbox。**
 
-截止时间到达后，父进程终止活动 worker，随后用 `communicate()` 排空并等待子进程，由 Popen 上下文关闭管道并确认退出。显式 `cancel()` 走同一终止与回收分支，`close()` 等待活动任务退出。每次查询使用新的 stdin/stdout 管道和连接。硬截止通过终止工作进程实现，实际返回可能包括进程调度和清理时间。
+总截止时间包含验证及启动。可信宿主可配置更短的 execution_timeout_s，父进程一旦收到 worker 的 STARTED 标记即收紧截止时间，总上限保持不变。证据的执行标记和固定错误说明区分执行前超时与执行中超时。截止时间到达后，父进程终止活动 worker，随后用 `communicate()` 排空并等待子进程，由 Popen 上下文关闭管道并确认退出。显式 `cancel()` 走同一终止与回收分支，`close()` 等待活动任务退出。每次查询使用新的 stdin/stdout 管道和连接。硬截止通过终止工作进程实现，实际返回可能包括进程调度和清理时间。
 
 返回行数和字节上限不约束数据库扫描量。序列化响应上限在 worker 读取有界行数后检查。DuckDB `memory_limit` 主要是 buffer-manager 预算，Python、Arrow 和 DuckDB 的其他分配均可能使用额外内存。目前没有 cgroup、容器或进程级 OS 内存硬上限。恶意本地进程并发篡改源文件的防护及跨平台部署仍待验证，Parquet 直查留到 P3。
 

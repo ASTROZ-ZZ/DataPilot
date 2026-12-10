@@ -50,6 +50,7 @@ class QueryBudget:
     max_sql_bytes: int = 16_384
     max_ast_nodes: int = 512
     max_result_bytes: int = 1_048_576
+    execution_timeout_s: float | None = None
 
     temp_disk_bytes: int = field(default=0, init=False)
 
@@ -67,6 +68,11 @@ class QueryBudget:
                 raise ValueError(f"{name} must be an integer in [{lower}, {upper}]")
         if not isfinite(self.timeout_s) or not 0 < self.timeout_s <= 120:
             raise ValueError("timeout_s must be within (0, 120]")
+        if self.execution_timeout_s is not None and (
+            not isfinite(self.execution_timeout_s)
+            or not 0 < self.execution_timeout_s <= self.timeout_s
+        ):
+            raise ValueError("execution_timeout_s must fit within the total deadline")
 
 
 @dataclass(frozen=True)

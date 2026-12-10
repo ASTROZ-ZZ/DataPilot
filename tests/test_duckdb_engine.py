@@ -478,13 +478,16 @@ def _assert_reaped(pid):
 
 def test_real_timeout_reaps_worker_and_next_query_recovers(demo):
     _, source = demo
-    with DuckDBEngine([source], QueryBudget(timeout_s=1.6, threads=1)) as engine:
+    with DuckDBEngine(
+        [source], QueryBudget(timeout_s=10, execution_timeout_s=0.2, threads=1)
+    ) as engine:
         result = engine.execute_readonly(QueryRequest(DEMO_ID, HEAVY_QUERY))
         evidence = result.evidence
         assert evidence.status == QueryStatus.TIMEOUT
         assert evidence.error.code == ErrorCode.TIMEOUT
         assert evidence.execution_started and evidence.worker_exit_code == -9
-        assert 1500 < evidence.elapsed_ms < 3500
+        assert 200 <= evidence.elapsed_ms < 10_000
+        assert evidence.error.message == "Query execution deadline exceeded."
         _assert_reaped(evidence.worker_pid)
         recovery = engine.execute_readonly(
             QueryRequest(DEMO_ID, "SELECT COUNT(*) FROM orders")
@@ -499,7 +502,9 @@ def test_twenty_consecutive_timeouts_reap_workers_and_preserve_pipes(demo):
     parent = source.checked_database().parent
     paths_before = set(parent.rglob("*"))
     measurements = []
-    with DuckDBEngine([source], QueryBudget(timeout_s=1.6, threads=1)) as engine:
+    with DuckDBEngine(
+        [source], QueryBudget(timeout_s=10, execution_timeout_s=0.2, threads=1)
+    ) as engine:
         for attempt in range(1, 21):
             result = engine.execute_readonly(QueryRequest(DEMO_ID, HEAVY_QUERY))
             evidence = result.evidence
@@ -508,6 +513,7 @@ def test_twenty_consecutive_timeouts_reap_workers_and_preserve_pipes(demo):
                 attempt
             )
             assert evidence.authorized_sql_sha256 == evidence.executed_sql_sha256
+            assert evidence.error.message == "Query execution deadline exceeded."
             assert result.columns == result.rows == ()
             _assert_reaped(evidence.worker_pid)
             measurements.append(
@@ -531,6 +537,14 @@ def test_twenty_consecutive_timeouts_reap_workers_and_preserve_pipes(demo):
             {"timeouts": measurements, "recovery_rows": recovery.rows, "new_files": 0}
         )
     )
+
+
+def test_worker_expired_before_execution_is_reaped():
+    result, started, pid, exit_code = _run_worker(b"", monotonic() - 1, Event())
+    assert result["error"] == ErrorCode.TIMEOUT
+    assert result["message"] == "Query deadline exceeded before execution."
+    assert started is False and exit_code == -9
+    _assert_reaped(pid)
 
 
 def test_explicit_cancel_and_close(demo):

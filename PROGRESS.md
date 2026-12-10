@@ -1,6 +1,6 @@
 # 项目进度 / 会话交接
 
-更新日期：2026-12-09。P0-01 至 P1-03 均已验收。
+更新日期：2026-12-10。P0-01 至 P1-04 均已验收。
 
 ## P0-01 最终验收 · done
 
@@ -131,3 +131,26 @@
 实测输出保存在 [本地验收日志](logs/p1-03/final.LxkfX5/)，由 Git 忽略。供应商真实 API smoke 单独列为 1 项未运行，须另获 endpoint、模型、密钥和费用范围授权。真实供应商工具调用、usage 和自然语言能力尚未验证。模型可见摘要当前仅含元数据，通用执行错误保守终止，图状态仅保留在单次运行中。
 
 **最终复验。** 已核对任务卡、真实 StateGraph、授权来源、结构化工具、不可修复的安全错误、SDK 零内部重试、循环预算及本次运行 Query ID 引用。重新执行锁定同步、收集、全量 pytest、Ruff 检查和格式、Git 差异检查、工作区检查及离线演示。124 项收集并通过，0 失败、0 跳过，45.80 秒。演示实际返回 38,000 分，拒绝路径只调用模型一次。真实外部 API smoke 为未验证，待另行授权。[最终验收日志](logs/p1-03-accept.mmQbp1/)
+
+**本地版本。** 已审查 22 个暂存文件，P1-03 保存为 `032644e9a29aa0b76b9660aa2a2cb314e7d9ee54`。
+
+## P1-04 自然语言零售分析 · done
+
+- **交付。** 新增 `src/datapilot/cli.py`、`src/datapilot/agent/analysis.py`、`tests/test_nl_analysis.py`、`docs/NL_ANALYSIS.md`。修改 `pyproject.toml`、`src/datapilot/agent/{graph,nodes,state,tools}.py`、`src/datapilot/llm/{adapter,models}.py`、`README.md`、`PROGRESS.md` 和 `docs/{AGENT,ARCHITECTURE,DECISIONS,TASKS,TECH_STACK,TESTING}.md`。新增 CLI entry point，依赖锁定版本不变。
+- **发布边界。** 原有 Engine 做 SQL 授权与受限执行。业务答案只取本次成功的预审订单粒度查询、有效 Query ID 和匹配的实际字段。模型只看到已批准的单个聚合值，输出由应用精确换算分到元。应用展示执行 SQL 指纹。完整实际执行 SQL 未保留，界面标明原因。
+- **实测金标。** 最近三个完整月 380 元，附 6 笔有效订单、3 位付费用户、440 元支付及 60 元退款的集成测试证据。实际 CLI Query ID 为 `4fa62c7404ab4b83b0b2ba9af740b9e5`。最近一个完整月 140 元，线上渠道 230 元，2025-03-03 无数据且保留 null 证据。通配字段请求被拒绝，`retryable=false`、未执行、无业务声明。测试另证明技术上可成功执行的扇出查询得到 560 元时无法成为当前问题的答案。
+- **限制。** OpenAI-compatible adapter contract 已验证，但真实供应商模型能力未验证。外部 API smoke 1 项未运行。CLI 仅支持有限的预审零售问题。SQL 解析错误可修复，预算默认 2 次。通用语义、数据覆盖度、跨查询数字复核与真实供应商输出质量待后续评估。
+
+| 实际命令或检查 | 结果 |
+|---|---|
+| `uv sync --locked`、`uv run pytest --collect-only -q` | 同步成功，收集 149 项 |
+| `uv run pytest tests/test_nl_analysis.py -q` | 25 项通过，14.03 秒 |
+| 首次 `uv run pytest` | 148 项通过、1 项失败，43.87 秒。既有连续超时测试首次 worker 在标记执行开始前达到 1.6 秒截止 |
+| 复跑 `uv run pytest` | 149 项通过，其中 124 项为回归。0 失败、0 跳过、0 xfailed，73.57 秒。保持引擎预算与原有断言 |
+| `uv run ruff check .`、`uv run ruff format --check .`、`git diff --check` | 全部通过，51 个文件格式合规 |
+| `git status --short` | P1-04 未暂存，HEAD 为已批准的 P1-03 提交 |
+| 五条 `uv run datapilot ask` | 四条业务命令退出 0，拒绝命令按契约退出 1 |
+
+复现命令见 [自然语言 CLI](docs/NL_ANALYSIS.md)。原始输出见 [首次验证日志](logs/p1-04-final.nCBlyQ/) 和 [最终复验日志](logs/p1-04-accept.g7CnlM/)，均由 Git 忽略。验收后建议确认 P2-01 的指标口径、JOIN 基数和批准出模字段。
+
+**2026-12-10 最终验收。** 原 149 项全部通过，新增 1 项执行前超时回收测试，共 150 项通过，33.52 秒。20 次真实执行超时保留 worker 回收、指纹与连续查询断言。重复测试改用 worker STARTED 后 0.2 秒的执行子预算，总查询截止独立保留。五条 CLI 复验维持四个业务结果及一个安全拒绝。真实外部 API 单列未验证，不阻塞 P2。[实际验收日志](logs/p1-04-accept-final.1bZkQe/)

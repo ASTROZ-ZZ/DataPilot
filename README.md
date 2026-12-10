@@ -1,5 +1,5 @@
 # DataPilot — 通用商业数据分析 Agent
-状态：已建立 Python 工程骨架、零售测试数据、DuckDB 受限查询引擎及离线单 Agent 基础，包版本 0.1.0。自然语言分析闭环按路线图交付。
+状态：已建立 Python 工程骨架、零售测试数据、DuckDB 受限查询引擎、离线单 Agent 和有限零售问题的分析 CLI，包版本 0.1.0。
 
 面向数据分析、商业分析与 AI 应用开发，提供自然语言取数、可信指标计算、分析报告和大规模数据查询。参考 JetBrains Databao Agent 与 WrenAI，独立实现，不宣称已达到企业生产标准。
 
@@ -49,6 +49,14 @@ uv run python -m datapilot.agent
 ```
 
 使用真实 LangGraph、DuckDB 与脚本模型，输出净营收结果、Query ID 及权限拒绝路径。演示无需 API Key。[Agent 接口、预算和模型配置](docs/AGENT.md)
+
+## 运行自然语言零售分析
+
+```bash
+uv run datapilot ask --source retail_gold --as-of 2025-05-15 '最近三个完整月份的净营收是多少？'
+```
+
+CLI 离线执行授权 SQL，通过字段级证据绑定显示 380 元、真实 Query ID 和执行 SQL 指纹。它也支持完整月、线上渠道和指定单日的问题，并可演示无数据及权限拒绝。[P1-04 CLI 与数据边界](docs/NL_ANALYSIS.md)
 
 ## 文档导航
 - [产品需求](docs/PRD.md) · [技术架构](docs/ARCHITECTURE.md) · [技术选型](docs/TECH_STACK.md)

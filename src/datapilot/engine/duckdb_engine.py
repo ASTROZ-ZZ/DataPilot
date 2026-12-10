@@ -129,7 +129,10 @@ class DuckDBEngine:
                     }
                 ).encode()
                 output, ran, pid, exit_code = _run_worker(
-                    payload, started + self._budget.timeout_s, cancelled
+                    payload,
+                    started + self._budget.timeout_s,
+                    cancelled,
+                    execution_timeout_s=self._budget.execution_timeout_s,
                 )
             finally:
                 with self._state:
@@ -177,7 +180,11 @@ class DuckDBEngine:
 
 
 def _run_worker(
-    payload: bytes, deadline: float, cancelled: Event
+    payload: bytes,
+    deadline: float,
+    cancelled: Event,
+    *,
+    execution_timeout_s: float | None = None,
 ) -> tuple[dict, bool, int, int]:
     with subprocess.Popen(
         [sys.executable, "-I", "-B", "-m", "datapilot.engine._worker"],
@@ -187,22 +194,28 @@ def _run_worker(
         env={"PATH": os.defpath},
     ) as process:
         pending = payload
+        execution_deadline_set = False
         while True:
             remaining = deadline - monotonic()
             if cancelled.is_set() or remaining <= 0:
                 if process.poll() is None:
                     process.kill()
                 stdout, _ = process.communicate()
+                ran = stdout.startswith(_STARTED)
                 stopped = cancelled.is_set()
                 result = {
                     "error": ErrorCode.CANCELLED if stopped else ErrorCode.TIMEOUT,
                     "message": "Query cancelled."
                     if stopped
-                    else "Query deadline exceeded.",
+                    else (
+                        "Query execution deadline exceeded."
+                        if ran
+                        else "Query deadline exceeded before execution."
+                    ),
                 }
                 return (
                     result,
-                    stdout.startswith(_STARTED),
+                    ran,
                     process.pid,
                     process.returncode,
                 )
@@ -210,7 +223,14 @@ def _run_worker(
                 stdout, _ = process.communicate(
                     input=pending, timeout=min(remaining, 0.05)
                 )
-            except subprocess.TimeoutExpired:
+            except subprocess.TimeoutExpired as exc:
+                if (
+                    execution_timeout_s is not None
+                    and not execution_deadline_set
+                    and (exc.output or b"").startswith(_STARTED)
+                ):
+                    deadline = min(deadline, monotonic() + execution_timeout_s)
+                    execution_deadline_set = True
                 pending = None
                 continue
             break

@@ -18,6 +18,9 @@ dependencies = [
     "sqlglot==29.0.1",
 ]
 
+[project.scripts]
+datapilot = "datapilot.cli:main"
+
 [dependency-groups]
 dev = [
     "httpx==0.29.0",

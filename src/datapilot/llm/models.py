@@ -55,6 +55,8 @@ class ModelInput:
     analysis_date: str | None
     observations: tuple[dict[str, object], ...] = ()
     feedback: str | None = None
+    business_scope: dict[str, str] | None = None
+    system_prompt: str | None = field(default=None, repr=False)
 
     def to_json(self) -> str:
         return json.dumps(
@@ -63,6 +65,11 @@ class ModelInput:
                 "analysis_date": self.analysis_date,
                 "observations": self.observations,
                 "feedback": self.feedback,
+                **(
+                    {"business_scope": self.business_scope}
+                    if self.business_scope
+                    else {}
+                ),
             },
             ensure_ascii=False,
             separators=(",", ":"),

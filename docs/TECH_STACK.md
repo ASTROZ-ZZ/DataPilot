@@ -18,3 +18,5 @@ P1-01 增加 PyArrow 24.0.0（Apache-2.0，安装制品元数据已检查），�
 P1-02 锁定 DuckDB 1.5.6（MIT，安装包核心许可）和 SQLGlot 29.0.1（MIT），均在 Python 3.12.14、macOS ARM64 实际验证。DuckDB 用于 Arrow 批次物化、只读执行与原生语句分类，SQLGlot 用于 DuckDB 方言 AST、作用域绑定和受限表投影。SQLGlot 备用语法日志抑制点属于版本相关接口，升级时需要复验。[查询引擎使用说明](QUERY_ENGINE.md)
 
 P1-03 在 Python 3.12.14、macOS ARM64 验证 LangGraph 1.3.0、OpenAI SDK 2.54.0、Pydantic 2.14.4。LangChain Core 1.9.2 是 LangGraph 的传递依赖。现有传递依赖 LangSmith 0.16.10 用于显式关闭 tracing，HTTPX 0.29.0 作为测试依赖提供内存 transport。SDK 配置和错误映射有离线证据，真实模型 API 待授权。[状态图与模型配置](AGENT.md)
+
+P1-04 使用标准库 argparse 注册 `datapilot ask`，以整数执行金额单位转换。沿用锁定版本的 LangGraph、Pydantic、SQLGlot 和 DuckDB，未新增运行依赖。[离线分析](NL_ANALYSIS.md)
