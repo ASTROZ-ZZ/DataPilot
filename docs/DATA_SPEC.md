@@ -17,30 +17,20 @@ P2-01 验收以下六项。表中沿用已有零售演示口径。支付总额 `
 
 | ID | 指标 | 计算定义与约束 |
 |---|---|---|
-| net_revenue | 净营收 | 有效订单的 `SUM(paid_amount_cents - refund_amount_cents) / 100`。本轮金标按订单日期归属退款。正式业务口径及退款发生期方案待 P2-01 确认 |
+| net_revenue | 净营收 | 有效订单的 `SUM(paid_amount_cents - refund_amount_cents) / 100`。MVP 按订单日期归属退款，当前数据不含独立退款时间 |
 | paid_orders | 有效订单量 | 按 `order_id` 去重，状态为 `paid` 或 `refunded`，包含全退订单 |
 | avg_order_value | 客单价 | `gross_paid / paid_orders`，分母为零返回 null，聚合后计算 |
 | refund_rate | 退款率 | 有效订单退款金额除以支付金额，分母为零返回 null，聚合后计算 |
 | paying_customers | 付费用户数 | 有效订单按 `customer_id` 去重，跨分组汇总须重新去重 |
-| avg_paid_per_customer | 人均付费金额 | 候选口径为 `gross_paid / paying_customers`，分母为零返回 null。P2-01 确认分子及指标 ID 后冻结金标 |
+| avg_paid_per_customer | 人均付费金额 | MVP 使用 `gross_paid / paying_customers`，分母为零返回 null。支付分子包含后续退款前毛额 |
 
 可按 order_date、channel、customer region 分组，拒绝未声明的明细维度。退款金额非负且不超过支付。P1-01 为固定种子样本明确参考日和边界输入，P2-01/02 确认每个指标的粒度、空结果的 null/0 行为、退款归属、完整统计周期和基期，并建立独立金标以验收 JOIN 扇出、去重和零分母。同比/环比使用完整可比周期，基期为零时显示不可计算。
 
-P1-01 演示的分析参考日是 2025-05-15（UTC）。完整月的结束边界不得晚于参考日所在月的第一天，且整个月应被所配置的来源区间覆盖。演示最近三个完整月为 `[2025-02-01, 2025-05-01)`，保留五月订单以复核排除未结束月份的行为。演示用例对空组保留计数 0、SUM 和比率 null，P2-01/02 在发布指标契约时确认默认展示规则。
+P1-01 演示的分析参考日是 2025-05-15（UTC）。完整月的结束边界不得晚于参考日所在月的第一天，且整个月应被所配置的来源区间覆盖。演示最近三个完整月为 `[2025-02-01, 2025-05-01)`，保留五月订单以复核排除未结束月份的行为。演示用例对空组保留计数 0、SUM 和比率 null，P2 保留这一展示规则。
 
-## YAML 示例（拟定）
-```yaml
-id: net_revenue
-version: 1
-source_id: demo_retail
-grain: order
-unit: CNY
-time_column: order_date
-expression: SUM(paid_amount_cents - refund_amount_cents) / 100.0
-filters: ["status IN ('paid', 'refunded')"]
-allowed_dimensions: [order_date, channel, region]
-```
-表达式来自可信管理员配置，不来自用户输入；注册阶段校验 SQL 与关联基数。真正字段、关系及单位随源分别配置。
+## 指标注册
+
+[零售指标定义](../src/datapilot/semantic/retail_gold.toml) 使用 TOML 声明事实粒度、日期、状态、维度、指标版本、金额单位及聚合运算。Pydantic 校验结构，编译器核对引擎允许的字段类型及真实 PK/FK。查询计划只接受注册指标、维度、日期和过滤值。比率保留整数分子与分母，使用精确有理数计算。支付用户与比率必须在所需粒度重新聚合。
 
 ## 大数据生成与权限
 从 10 万行开始，根据实测资源消耗决定是否继续 100 万和 1,000 万行，1 亿行可选。生成采用分批写 Parquet。记录 seed、行数、文件大小、schema、生成版本及校验摘要。大规模下载或生成前确认磁盘和内存预算，保留无法扩大规模的原因。默认只展示聚合数据，原始数据目录不提交 Git。

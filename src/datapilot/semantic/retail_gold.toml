@@ -1,0 +1,66 @@
+source_id = "retail_gold"
+coverage = { start = 2025-02-01, end = 2025-05-15 }
+
+[facts.orders]
+key = ["order_id"]
+date_field = "orders.order_date"
+joins = [
+  { foreign_key = "customer_id", table = "customers", key = "customer_id" },
+  { foreign_key = "channel_id", table = "channels", key = "channel_id" },
+]
+status_field = "orders.status"
+statuses = ["paid", "refunded"]
+
+[dimensions.channel]
+label = "渠道"
+fields = { orders = "channels.name" }
+
+[dimensions.region]
+label = "地区"
+fields = { orders = "customers.region" }
+
+[metrics.net_revenue]
+label = "净营收"
+version = 1
+fact = "orders"
+unit = "CNY"
+additive = true
+numerator = { op = "net", fields = ["orders.paid_amount_cents", "orders.refund_amount_cents"] }
+
+[metrics.paid_orders]
+label = "有效订单量"
+version = 1
+fact = "orders"
+unit = "count"
+numerator = { op = "distinct", fields = ["orders.order_id"] }
+
+[metrics.avg_order_value]
+label = "客单价"
+version = 1
+fact = "orders"
+unit = "CNY"
+numerator = { op = "sum", fields = ["orders.paid_amount_cents"] }
+denominator = { op = "distinct", fields = ["orders.order_id"] }
+
+[metrics.refund_rate]
+label = "退款率"
+version = 1
+fact = "orders"
+unit = "percent"
+numerator = { op = "sum", fields = ["orders.refund_amount_cents"] }
+denominator = { op = "sum", fields = ["orders.paid_amount_cents"] }
+
+[metrics.paying_customers]
+label = "付费用户数"
+version = 1
+fact = "orders"
+unit = "count"
+numerator = { op = "distinct", fields = ["orders.customer_id"] }
+
+[metrics.avg_paid_per_customer]
+label = "人均付费金额"
+version = 1
+fact = "orders"
+unit = "CNY"
+numerator = { op = "sum", fields = ["orders.paid_amount_cents"] }
+denominator = { op = "distinct", fields = ["orders.customer_id"] }

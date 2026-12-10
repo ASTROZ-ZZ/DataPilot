@@ -154,3 +154,11 @@
 复现命令见 [自然语言 CLI](docs/NL_ANALYSIS.md)。原始输出见 [首次验证日志](logs/p1-04-final.nCBlyQ/) 和 [最终复验日志](logs/p1-04-accept.g7CnlM/)，均由 Git 忽略。验收后建议确认 P2-01 的指标口径、JOIN 基数和批准出模字段。
 
 **2026-12-10 最终验收。** 原 149 项全部通过，新增 1 项执行前超时回收测试，共 150 项通过，33.52 秒。20 次真实执行超时保留 worker 回收、指纹与连续查询断言。重复测试改用 worker STARTED 后 0.2 秒的执行子预算，总查询截止独立保留。五条 CLI 复验维持四个业务结果及一个安全拒绝。真实外部 API 单列未验证，不阻塞 P2。[实际验收日志](logs/p1-04-accept-final.1bZkQe/)
+
+P1-04 本地提交为 `39c067e1f614688acbcc9936a398426f6e13dab2`。
+
+## P2-01 业务语义层 · done
+
+TOML 与 Pydantic 注册六个零售指标、日期、地区、渠道和订单粒度。编译器核对引擎授权 Schema 中的字段类型、PK 和 FK。实际金标净营收为 380 元，560 元的明细扇出结果不能进入指标发布路径。ARPPU 使用毛支付，退款归属订单日期。空计数为 0，聚合金额和零分母比率保留 null。登记 ADR-023/024。无新增依赖。
+
+`uv run pytest tests/test_semantic.py tests/test_nl_analysis.py -q` 通过 36 项（11 项新增、25 项回归），15.31 秒。真实 API 未运行。[运行日志](logs/p2-01-tests.log)
