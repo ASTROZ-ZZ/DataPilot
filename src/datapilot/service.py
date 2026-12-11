@@ -157,6 +157,11 @@ class ApplicationService:
 
         return StudioStore(Path(os.getenv("DATAPILOT_STUDIO_ROOT", "data/studio")))
 
+    def operator(self, request):
+        from datapilot.studio.operators import run_operator
+
+        return run_operator(self.studio(), request)
+
     def sources(self):
         sources = {key: item.label for key, item in DEMO_SOURCES.items()}
         if self.engines(NYC_SOURCE):

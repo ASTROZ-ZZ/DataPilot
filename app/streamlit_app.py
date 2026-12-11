@@ -144,6 +144,11 @@ def main() -> None:
 
         (data_studio if page == "Data Studio" else metric_studio)(service.studio())
         return
+    if st.sidebar.checkbox("分析自定义数据源"):
+        from datapilot.studio.ui import operator_studio
+
+        operator_studio(service)
+        return
     sources = service.sources()
     source = st.sidebar.selectbox(
         "数据源", list(sources), format_func=sources.__getitem__

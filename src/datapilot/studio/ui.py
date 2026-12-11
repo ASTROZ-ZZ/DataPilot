@@ -168,3 +168,59 @@ def metric_studio(store):
             st.success(f"指标版本 {result} 已发布。")
         except (ValueError, OSError) as exc:
             show_error(exc)
+
+
+def operator_studio(service):
+    from datetime import date, timedelta
+
+    from datapilot.studio.operators import OperatorRequest
+
+    store = service.studio()
+    sources = store.sources()
+    if not sources:
+        st.info("在 Data Studio 中先发布一个数据源。")
+        return
+    source = st.selectbox("分析数据源", list(sources), format_func=sources.__getitem__)
+    published = metrics(store, source)
+    chosen = st.selectbox("已发布指标", list(published) or [None])
+    kind = st.selectbox(
+        "算子",
+        (
+            "kpi",
+            "trend",
+            "breakdown",
+            "compare",
+            "contribution",
+            "top",
+            "bottom",
+            "rank",
+            "pareto",
+            "profile",
+            "funnel",
+            "retention",
+            "anomaly",
+        ),
+    )
+    today = date.today()
+    seed = {
+        "kind": kind,
+        "source": source,
+        "window": {
+            "start": str(today.replace(day=1)),
+            "end": str(today + timedelta(days=1)),
+        },
+    }
+    if chosen:
+        seed["metric"] = chosen
+        seed["metric_version"] = published[chosen][0]
+    raw = json_editor("分析参数", seed, f"operator-{source}-{chosen}-{kind}")
+    if st.button("分析自定义数据"):
+        try:
+            request = OperatorRequest.model_validate_json(raw)
+            result = service.operator(request)
+            st.write(f"状态 {result['status']} · 快照 {result['snapshot']}")
+            st.dataframe(result["rows"])
+            with st.expander("查询证据"):
+                st.json(result["evidence"])
+        except (ValueError, OSError) as exc:
+            show_error(exc)

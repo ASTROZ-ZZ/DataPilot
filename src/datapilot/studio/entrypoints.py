@@ -4,12 +4,13 @@ import json
 import sys
 
 from datapilot.studio.metrics import metrics, save_metric
+from datapilot.studio.operators import OperatorRequest, run_operator
 from datapilot.studio.specs import MetricSpec, SourceSpec, StudioError
 
 
 def configure_cli(parser, service):
     commands = parser.add_subparsers(dest="studio_action", required=True)
-    for name in ("stage", "inspect", "publish", "sources", "metrics", "metric"):
+    for name in ("stage", "inspect", "publish", "sources", "metrics", "metric", "run"):
         item = commands.add_parser(name)
         if name == "stage":
             item.add_argument("kind", choices=("csv", "parquet", "xlsx"))
@@ -49,6 +50,10 @@ def run_cli(store, args):
                     }
                     for key, item in metrics(store, args.source).items()
                 }
+            case "run":
+                output = run_operator(
+                    store, OperatorRequest.model_validate_json(sys.stdin.read(65537))
+                )
             case "metric":
                 spec = MetricSpec.model_validate_json(sys.stdin.read(65537))
                 output = {
@@ -74,6 +79,13 @@ def configure_api(app, service):
             }.get(code, 422),
             detail=code,
         ) from None
+
+    @app.post("/v1/studio/analysis")
+    def analyze(request: OperatorRequest):
+        try:
+            return service.operator(request)
+        except StudioError as exc:
+            translate(exc)
 
     @app.get("/v1/studio/sources")
     def sources():
