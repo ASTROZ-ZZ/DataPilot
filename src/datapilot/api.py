@@ -17,9 +17,10 @@ from pydantic import BaseModel, ConfigDict, Field
 from starlette.concurrency import run_in_threadpool
 
 from datapilot.application import DEMO_SOURCES
+from datapilot.data.nyc_taxi import SOURCE_ID as NYC_SOURCE
 from datapilot.engine.models import EngineError
 from datapilot.knowledge import DOMAINS, KnowledgeChunk, project_retriever
-from datapilot.semantic.evidence import markdown_report
+from datapilot.product import NYC_QUESTIONS, ProductError
 from datapilot.semantic.registry import SemanticError, load_registry
 from datapilot.service import ApplicationService, RunAudit, RunControl
 
@@ -62,6 +63,7 @@ class AnalyzeInput(_Input):
     as_of: date | None = None
     engine: Literal["duckdb", "clickhouse"] = "duckdb"
     include_knowledge: bool = True
+    mode: Literal["offline", "deepseek"] = "offline"
 
 
 class SearchInput(_Input):
@@ -101,7 +103,7 @@ class Evidence(BaseModel):
 class AnalysisOutput(BaseModel):
     request_id: str
     analysis_run_id: str
-    agent_run_id: str
+    agent_run_id: str | None
     source: str
     engine: str
     metric: str
@@ -114,6 +116,10 @@ class AnalysisOutput(BaseModel):
     knowledge: list[Citation]
     limitations: tuple[str, ...]
     markdown: str
+    mode: str = "offline"
+    evidence_verified: bool = True
+    knowledge_ids: list[str] = Field(default_factory=list)
+    plan: dict = Field(default_factory=dict)
 
 
 def _problem(code: str, status: int, request_id: str | None = None):
@@ -123,35 +129,29 @@ def _problem(code: str, status: int, request_id: str | None = None):
     return JSONResponse(status_code=status, content=data)
 
 
-def _response(state, report, audit):
-    analysis = report.analysis
-    plan = analysis.study.plan
+def _response(result, audit, mode):
     return AnalysisOutput(
         request_id=audit.request_id,
         analysis_run_id=audit.analysis_run_id,
-        agent_run_id=state["request_id"],
+        agent_run_id=result.agent_run_id,
         source=audit.source,
         engine=audit.backend,
-        metric=plan.metric,
-        metric_version=next(iter(analysis.components))[1].query.metric.version,
-        date_start=plan.window.start,
-        date_end_exclusive=plan.window.end,
-        status=state["status"],
-        result={"/".join(claim.key): claim.display for claim in report.claims},
-        evidence=[
-            Evidence(
-                role=role,
-                query_id=part.raw.evidence.query_id,
-                status=part.raw.evidence.status,
-                elapsed_ms=part.raw.evidence.elapsed_ms,
-                snapshot_id=part.raw.evidence.snapshot_id,
-                sql_sha256=part.raw.evidence.executed_sql_sha256,
-            )
-            for role, part in analysis.components
+        metric=result.metric,
+        metric_version=result.metric_version,
+        date_start=result.start,
+        date_end_exclusive=result.end,
+        status=result.status,
+        result=result.result,
+        evidence=[Evidence(**asdict(item)) for item in result.evidence],
+        knowledge=[
+            Citation.from_chunk(hit)
+            for hit in (result.state["knowledge"] if result.state else ())
         ],
-        knowledge=[Citation.from_chunk(hit) for hit in state["knowledge"]],
-        limitations=analysis.limitations,
-        markdown=markdown_report(report),
+        knowledge_ids=list(result.citations),
+        plan=result.plan,
+        limitations=result.limitations,
+        markdown=result.markdown(),
+        mode=mode,
     )
 
 
@@ -189,12 +189,25 @@ def create_app(
     @app.get("/sources")
     def sources():
         return [
-            {"source": key, "label": spec.label, "engines": service.engines(key)}
-            for key, spec in DEMO_SOURCES.items()
+            {
+                "source": key,
+                "label": label,
+                "engines": service.engines(key),
+                "modes": ("offline", "deepseek")
+                if service.enable_deepseek and key in DEMO_SOURCES
+                else ("offline",),
+            }
+            for key, label in service.sources().items()
         ]
 
     @app.get("/metrics")
     def metrics(source: str):
+        if source == NYC_SOURCE and service.engines(source):
+            return [
+                {"metric": key, "version": 1, "label": label, "unit": unit}
+                for key, (_, label, unit) in NYC_QUESTIONS.items()
+                if key != "platform_net_income"
+            ]
         if source not in DEMO_SOURCES:
             return _problem("source_not_authorized", 403)
         return [
@@ -212,6 +225,7 @@ def create_app(
         return {
             "local_development": True,
             "model": "offline",
+            "deepseek_product_enabled": service.enable_deepseek,
             "request_bytes": 8192,
             "max_concurrent_analyses": max_active,
             "analysis_timeout_s": timeout_s,
@@ -250,7 +264,7 @@ def create_app(
             return _problem("invalid_request_id", 422)
         audit = RunAudit(
             request_id,
-            body.source if body.source in DEMO_SOURCES else "unknown",
+            body.source if body.source in service.sources() else "unknown",
             body.engine,
         )
         if body.engine not in service.engines(body.source):
@@ -266,21 +280,20 @@ def create_app(
 
         def run():
             try:
-                state = service.analyze(
+                result = service.product_analyze(
                     body.source,
                     body.question,
-                    body.as_of or DEMO_SOURCES[body.source].as_of,
+                    body.as_of,
+                    mode=body.mode,
                     backend=body.engine,
                     include_knowledge=body.include_knowledge,
                     control=control,
                     audit=audit,
                 )
-                report = state["report"]
-                return (
-                    _response(state, report, audit)
-                    if report
-                    else _problem("analysis_unverified", 422, request_id)
-                )
+                return _response(result, audit, body.mode)
+            except ProductError as exc:
+                audit.emit("request_rejected", error=exc.code)
+                return _problem(exc.code, exc.http_status, request_id)
             except PermissionError:
                 audit.emit("request_rejected", error="permission_denied")
                 return _problem("permission_denied", 403, request_id)

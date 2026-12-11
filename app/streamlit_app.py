@@ -1,12 +1,13 @@
-from datetime import date
-
 import plotly.graph_objects as go
 import streamlit as st
 
-from datapilot.application import DEMO_SOURCES, explore
+from datapilot.application import DEMO_SOURCES
+from datapilot.data.nyc_taxi import SOURCE_ID as NYC_SOURCE
 from datapilot.engine.models import EngineError
+from datapilot.product import LIVE_EXAMPLES, NYC_END, NYC_QUESTIONS, ProductError
 from datapilot.semantic.evidence import format_value, limitation_text, markdown_report
 from datapilot.semantic.registry import SemanticError, load_registry
+from datapilot.service import ApplicationService
 
 
 def chart(points, *, trend=False) -> go.Figure:
@@ -46,7 +47,7 @@ def show_report(state) -> None:
             format_value(analysis.comparison.percent, "percent"),
         )
     st.caption(
-        f"指标 v{metric.version} · {analysis.study.plan.window.start} 至 {analysis.study.plan.window.end}（不含结束日）"
+        f"指标 v{metric.version} · 粒度 {metric.fact} · {analysis.study.plan.window.start} 至 {analysis.study.plan.window.end}（不含结束日）"
     )
     for code in analysis.limitations:
         st.warning(limitation_text(code))
@@ -84,6 +85,7 @@ def show_report(state) -> None:
             evidence = item.raw.evidence
             st.text(f"{role} · {evidence.status} · Query ID {evidence.query_id}")
             st.text(f"执行指纹 {evidence.executed_sql_sha256}")
+            st.text(f"数据快照 {evidence.snapshot_id}")
             st.caption(
                 "本地可复核的编译 SQL，与原始输入指纹对应。执行文本经过引擎改写，仅保存执行指纹。"
             )
@@ -96,51 +98,130 @@ def show_report(state) -> None:
     )
 
 
+def show_product(result):
+    if result.state is not None:
+        show_report(result.state)
+        return
+    st.subheader(result.metric_label)
+    st.caption(
+        f"状态 {result.status} · 指标 v{result.metric_version} · [{result.start}, {result.end})"
+    )
+    if "total" in result.result:
+        st.metric(result.metric_label, result.result["total"])
+    if result.points:
+        st.plotly_chart(chart(result.points, trend=True), width="stretch")
+    if len(result.result) > 1:
+        st.dataframe(
+            [
+                {"分组": key, "已验证数值": value}
+                for key, value in result.result.items()
+            ],
+            hide_index=True,
+        )
+    for item in result.limitations:
+        st.info(item)
+    if result.plan:
+        with st.expander("已校验的分析计划"):
+            st.json(result.plan)
+    with st.expander("查询证据"):
+        st.caption("证据已复核。SHA-256 为执行 SQL 的内容指纹。")
+        for item in result.evidence:
+            st.text(f"{item.role} · {item.status} · Query ID {item.query_id}")
+            st.text(f"数据快照 {item.snapshot_id}")
+            st.text(f"执行指纹 {item.sql_sha256}")
+    st.download_button(
+        "下载 Markdown 报告", result.markdown(), "datapilot-report.md", "text/markdown"
+    )
+
+
 def main() -> None:
     st.set_page_config(page_title="DataPilot · 商业分析", layout="wide")
     st.title("DataPilot 商业分析")
-    st.caption("离线演示 · 确定性工具路由 · 本地合成数据")
+    service = ApplicationService.from_env()
+    sources = service.sources()
     source = st.sidebar.selectbox(
-        "数据源", list(DEMO_SOURCES), format_func=lambda key: DEMO_SOURCES[key].label
+        "数据源", list(sources), format_func=sources.__getitem__
     )
-    registry = load_registry(source)
-    reference = st.sidebar.date_input(
-        "参考日", DEMO_SOURCES[source].as_of, key=f"reference-{source}"
+    engine = st.sidebar.selectbox(
+        "查询引擎", service.engines(source), key=f"engine-{source}"
     )
-    labels = [metric.label for metric in registry.metrics.values()]
-    st.sidebar.caption("可用指标")
-    st.sidebar.write("、".join(labels))
-    dimension = next(iter(registry.dimensions.values()), None)
-    example = f"最近三个完整月的{labels[0]}如何变化" + (
-        f"，按{dimension.label}" if dimension else ""
+    modes = (
+        ["offline", "deepseek"]
+        if source in LIVE_EXAMPLES and service.enable_deepseek
+        else ["offline"]
     )
+    mode = st.sidebar.selectbox(
+        "模型模式",
+        modes,
+        format_func={
+            "offline": "本地离线",
+            "deepseek": "DeepSeek 真实试用",
+        }.__getitem__,
+        key=f"mode-{source}",
+    )
+    if source == NYC_SOURCE:
+        reference = NYC_END
+        st.caption("NYC Taxi 真实样本 · 2025 年 1 月 · 仅限本地分析")
+        example = st.sidebar.selectbox(
+            "样本问题示例", [item[0] for item in NYC_QUESTIONS.values()]
+        )
+    elif mode == "deepseek":
+        reference = DEMO_SOURCES[source].as_of
+        st.caption("DeepSeek 真实试用 · 单次提交最多 1 次付费调用 · 仅限下方合成示例")
+        example = LIVE_EXAMPLES[source]
+        st.sidebar.caption(f"固定参考日 {reference}")
+    else:
+        st.caption("离线演示 · 确定性工具路由 · 本地合成数据")
+        registry = load_registry(source)
+        reference = st.sidebar.date_input(
+            "参考日", DEMO_SOURCES[source].as_of, key=f"reference-{source}"
+        )
+        labels = [metric.label for metric in registry.metrics.values()]
+        st.sidebar.caption("可用指标")
+        st.sidebar.write("、".join(labels))
+        dimension = next(iter(registry.dimensions.values()), None)
+        example = f"最近三个完整月的{labels[0]}如何变化" + (
+            f"，按{dimension.label}" if dimension else ""
+        )
+    scope = (source, reference, engine, mode, example if source == NYC_SOURCE else None)
     with st.form("analysis"):
-        question = st.text_input("业务问题", value=example, key=f"question-{source}")
+        key = f"question-{source}-{mode}" if source != NYC_SOURCE else f"nyc-{example}"
+        question = st.text_input(
+            "业务问题", value=example, key=key, disabled=mode == "deepseek"
+        )
         submitted = st.form_submit_button("运行分析", type="primary")
     prior = st.session_state.get("previous_report")
     if submitted:
         previous = (
             prior[1]["report"].analysis.study
-            if prior and prior[0] == source and prior[2] == reference
+            if prior and prior[0] == scope and prior[1]
             else None
         )
         st.session_state.pop("previous_report", None)
         try:
             with st.spinner("正在执行受控查询并复核证据"):
-                state = explore(
-                    source, question, reference or date.today(), previous=previous
+                result = service.product_analyze(
+                    source,
+                    question,
+                    reference,
+                    previous=previous,
+                    backend=engine,
+                    mode=mode,
+                    include_knowledge=mode == "deepseek",
                 )
-            if state["report"] is None:
-                st.error(f"分析未发布，状态 {state['status']}。")
-            else:
-                st.session_state.previous_report = (source, state, reference)
+            st.session_state.previous_report = (scope, result.state, result)
         except PermissionError:
             st.error("权限拒绝。请使用已注册的聚合指标。")
+        except ProductError as exc:
+            if exc.http_status == 403:
+                st.error(str(exc))
+            else:
+                st.warning(f"{exc}（{exc.code}）")
         except (SemanticError, EngineError):
             st.warning("无法分析该问题。请检查指标、日期范围及维度，再试一次。")
     current = st.session_state.get("previous_report")
-    if current and current[0] == source and current[2] == reference:
-        show_report(current[1])
+    if current and current[0] == scope:
+        show_product(current[2])
 
 
 main()

@@ -9,7 +9,7 @@ curl -fsS http://127.0.0.1:8765/analyze \
   -d '{"source":"retail_gold","question":"最近三个完整月净营收"}'
 ```
 
-端点包括 `/health`、`/ready`、`/sources`、`/metrics?source=retail_gold`、`/capabilities`、`/knowledge/search` 和 `/analyze`。客户端请求只携带注册来源、问题、参考日、引擎名和是否检索知识。应用使用离线模型。CLI、Streamlit 和 API 共用 ApplicationService、LangGraph、指标编译和证据验证。
+端点包括 `/health`、`/ready`、`/sources`、`/metrics?source=retail_gold`、`/capabilities`、`/knowledge/search` 和 `/analyze`。客户端可传注册来源、问题、参考日、引擎名、模型模式及是否检索知识。默认离线，宿主可开启经批准的合成模型试用。CLI、Streamlit 和 API 共用 ApplicationService、指标编译和证据验证。NYC 仅可本地聚合，响应的 Agent Run ID 为 null。[产品配置和样本](PROJECT_GUIDE.md)
 
 宿主可以设置 `DATAPILOT_CLICKHOUSE_INSTANCE`、`DATAPILOT_CLICKHOUSE_RETAIL_GOLD_DB`、`DATAPILOT_CLICKHOUSE_RIDES_GOLD_DB`。先用 P3 可信导入将合成源注册到回环实例，再将对应物理库名填给宿主。请求体不能传入连接地址、路径或凭据。实际 HTTP 验收覆盖 DuckDB 零售 380 CNY 和 ClickHouse 出行 150 USD。
 

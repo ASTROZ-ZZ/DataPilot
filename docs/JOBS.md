@@ -17,3 +17,5 @@ uv run python -m datapilot.jobs status --store data/reports/demo
 固定阈值比较已验证的变化率绝对值。同比基期未覆盖或分母为零时输出 `insufficient_data`。结论表示变化观测与触发规则，保留对应 Query ID，供本地分析复核。
 
 实际使用受控时钟获得 4 月 140.00 CNY，环比在阈值内，同比证据不足。同一参考日的手动重复取得相同 Run ID。历史运行得到 3 月 140.00 CNY，环比 +40.00% 并生成证据关联告警。真实业务数值通过 P2 分析与证据层，异常规则、失败重试、停止和幂等另有独立测试。
+
+P5-02 新增 NYC 本地样本报告路径。配置 `source_id=nyc_taxi_yellow_sample`、`metrics=["count","recorded_charge"]` 和本地 DuckDB，并由宿主设置 `DATAPILOT_NYC_SAMPLE`。数据窗口固定在 2025 年 1 月。每个指标保留快照、查询 ID 和执行指纹，样本不支持可比基期时标记 `insufficient_data`。终态失败不覆盖原结果，源恢复后可在下一周期或以新 Job ID 执行。[实际验收](P5_DELIVERY.md)

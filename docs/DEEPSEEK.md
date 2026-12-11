@@ -86,3 +86,7 @@ B2 未形成通过校验的模型计划或结果。首次审计只保留了工�
 月度序列 Query ID 分别为 `ce6e22136ccc45e891d14bce52c2fd0c` 和 `d5c11ad62e904b62b7208f827dad5c6c`。两条总计查询与各自月度序列绑定同一来源快照。四条证据均为 `ok`，均有执行 SQL 的 SHA-256。三个月出行金标 150 USD 对应不同窗口。
 
 本轮 4 次 HTTP 200，供应商报告 1,903 输入 tokens（384 缓存命中）及 267 输出 tokens。最大请求 JSON 为 1,948 B。基于官方 Flash 峰值单价估算 US$0.000778404。与初次套件合计 13 次、9,711 输入（3,584 缓存命中）、797 输出，估算 US$0.002816004。以上为用量估算，账单金额以供应商结算为准。真实验证仅覆盖这两个合成问题及此前 A/B1。从旧审计无法确定原 B2 拒绝具体成因，真实模型总体准确率和正式消融未测。[本地补测审计](../logs/p45/b2-retest.jsonl) · [官方费率](https://api-docs.deepseek.com/quick_start/pricing/) · [官方工具调用](https://api-docs.deepseek.com/guides/tool_calls/)
+
+## P5-02 产品试用
+
+`DATAPILOT_ENABLE_DEEPSEEK=1` 允许显式选择产品模式。必须使用已授权的两个合成示例，固定参考日 2025-05-15。使用既有 `logs/p5/budget.sqlite` 的 `product` 分区，最多 8 次试用，每次最多 1 请求、512 输出 tokens。官方 Flash Non-thinking，无 SDK 重试。模式选择受宿主授权约束，API 密钥仍在本机环境。NYC 来源和不匹配的题目在创建模型前被拒绝。冻结 V1/V2 用量独立保存。[完整命令](PROJECT_GUIDE.md#真实模型的本机开启) · [实际试用统计](P5_DELIVERY.md)

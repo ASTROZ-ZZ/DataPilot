@@ -12,11 +12,13 @@ from datapilot.agent.analysis import (
     is_denial_demo,
     retail_question,
 )
-from datapilot.application import DEMO_SOURCES, explore
+from datapilot.application import DEMO_SOURCES
+from datapilot.data.nyc_taxi import SOURCE_ID as NYC_SOURCE
 from datapilot.engine import DuckDBEngine, import_retail
 from datapilot.engine.models import EngineError
-from datapilot.semantic.evidence import markdown_report
+from datapilot.product import ProductError
 from datapilot.semantic.registry import SemanticError
+from datapilot.service import ApplicationService
 
 
 def ask(args: argparse.Namespace) -> int:
@@ -102,23 +104,30 @@ def ask(args: argparse.Namespace) -> int:
 
 
 def analyze(args: argparse.Namespace) -> int:
+    service = ApplicationService.from_env(fixture_root=args.fixtures)
     try:
-        state = explore(
+        result = service.product_analyze(
             args.source,
             args.question,
-            args.as_of or DEMO_SOURCES[args.source].as_of,
-            args.fixtures,
+            args.as_of,
+            mode=args.mode,
+            backend=args.engine,
+            include_knowledge=True,
         )
+        report = result.markdown()
+        if args.output:
+            with args.output.open("x", encoding="utf-8") as handle:
+                handle.write(report)
     except PermissionError:
-        print("权限拒绝。请使用已注册的聚合指标。")
+        print("permission_denied：请使用已授权的数据源、引擎和聚合指标。")
         return 1
-    except (EngineError, SemanticError):
-        print("无法分析该问题，请检查指标、日期和维度。")
+    except ProductError as exc:
+        print(f"{exc.code}：{exc}")
+        return 1 if exc.http_status in {403, 503} else 2
+    except (EngineError, SemanticError, OSError):
+        print("分析未发布。请检查指标、日期、维度、数据源配置或输出路径。")
         return 2
-    if state["report"] is None:
-        print(f"分析未发布，状态 {state['status']}。")
-        return 1
-    print(markdown_report(state["report"]))
+    print(report, end="")
     return 0
 
 
@@ -133,12 +142,15 @@ def main() -> None:
     )
     command.add_argument("question")
     command.set_defaults(run=ask)
-    study = commands.add_parser(
-        "analyze", help="Run a verified business analysis offline"
+    study = commands.add_parser("analyze", help="Run a verified business analysis")
+    study.add_argument(
+        "--source", choices=(*DEMO_SOURCES, NYC_SOURCE), default="retail_gold"
     )
-    study.add_argument("--source", choices=tuple(DEMO_SOURCES), default="retail_gold")
     study.add_argument("--as-of", type=date.fromisoformat)
     study.add_argument("--fixtures", type=Path, default=Path("tests/fixtures"))
+    study.add_argument("--mode", choices=("offline", "deepseek"), default="offline")
+    study.add_argument("--engine", choices=("duckdb", "clickhouse"), default="duckdb")
+    study.add_argument("--output", type=Path)
     study.add_argument("question")
     study.set_defaults(run=analyze)
     args = parser.parse_args()

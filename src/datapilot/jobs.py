@@ -8,6 +8,7 @@ import sqlite3
 import threading
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing, contextmanager
+from dataclasses import asdict
 from datetime import UTC, date, datetime, timedelta
 from hashlib import sha256
 from pathlib import Path
@@ -18,7 +19,9 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from datapilot.data.nyc_taxi import SOURCE_ID as NYC_SOURCE
 from datapilot.engine.models import EngineError, ErrorCode
+from datapilot.product import NYC_JOBS, NYC_QUESTIONS, ProductError
 from datapilot.semantic.analytics import Study, shift_month
 from datapilot.semantic.evidence import markdown_report
 from datapilot.semantic.registry import QueryPlan, SemanticError, Window, load_registry
@@ -53,6 +56,16 @@ class JobSpec(BaseModel):
             ZoneInfo(self.timezone)
         except (ZoneInfoNotFoundError, ValueError, OSError) as exc:
             raise ValueError("Unknown reporting timezone.") from exc
+        if self.source_id == NYC_SOURCE:
+            if (
+                not set(self.metrics) <= set(NYC_JOBS)
+                or self.dimension is not None
+                or self.engine != "duckdb"
+            ):
+                raise ValueError(
+                    "NYC jobs require approved sample metrics on local DuckDB."
+                )
+            return self
         registry = load_registry(self.source_id)
         for metric in self.metrics:
             if metric not in registry.metrics:
@@ -192,6 +205,30 @@ class Scheduler:
         return self.run(job, reference) if reference else {"status": "not_due"}
 
     def _execute_job(self, job, reference, control):
+        if job.source_id == NYC_SOURCE:
+            metrics, sections = [], []
+            for metric in job.metrics:
+                result = self.service.product_analyze(
+                    job.source_id,
+                    NYC_QUESTIONS[metric][0],
+                    backend=job.engine,
+                    control=control,
+                )
+                metrics.append(
+                    {
+                        "metric": metric,
+                        "version": result.metric_version,
+                        "window": [str(result.start), str(result.end)],
+                        "values": result.result,
+                        "evidence": [asdict(item) for item in result.evidence],
+                        "anomaly": {
+                            "status": "insufficient_data",
+                            "reason": "fixed_month_sample",
+                        },
+                    }
+                )
+                sections.append(result.markdown())
+            return {"metrics": metrics, "alerts": []}, "\n\n".join(sections)
         end = reference.replace(day=1)
         window = Window(start=shift_month(end, -job.months), end=end)
         registry = load_registry(job.source_id)
@@ -343,7 +380,9 @@ class Scheduler:
                     PermissionError,
                 ) as exc:
                     code = (
-                        exc.code if isinstance(exc, EngineError) else type(exc).__name__
+                        exc.code
+                        if isinstance(exc, (EngineError, ProductError))
+                        else type(exc).__name__
                     )
                     if code == ErrorCode.CANCELLED:
                         status = "cancelled"

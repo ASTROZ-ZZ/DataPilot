@@ -22,3 +22,7 @@ uv run datapilot analyze --source rides_gold '最近三个完整月行程收入�
 界面和 CLI 均运行离线确定性模式。在宿主集成中可把显式配置的 `OpenAICompatibleModel` 注入 `run_study`，其工具仍只允许触发宿主已绑定的分析请求。实际启用外部供应商前需要单独授权。沿用 `DATAPILOT_MODEL`、`DATAPILOT_MODEL_BASE_URL`、`OPENAI_API_KEY`、`DATAPILOT_MODEL_TIMEOUT_S` 和 `DATAPILOT_MODEL_MAX_OUTPUT_TOKENS`。默认 HTTP 超时 10 秒，每次输出 512 token，图的模型调用总上限 6 次和临时重试上限 1 次。SDK 内部重试关闭。结构化工具不接收源路径、任意 SQL 或数据字段。
 
 已验证 OpenAI-compatible SDK 适配契约。启用时需确认供应商、模型、工具调用支持、费用和可发送的问题内容，确保问题不含敏感信息。当前未运行真实供应商 smoke。
+
+## P5-02 产品交付
+
+工作台可选择宿主已注册的合成及 NYC 样本、可用引擎和获准模型模式。纽约样本仅限本地统计，DeepSeek 真实入口支持固定合成试用。保留趋势、维度、贡献、查询证据和报告下载。[实际演示及配置](PROJECT_GUIDE.md) · [实测验收](P5_DELIVERY.md)

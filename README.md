@@ -1,102 +1,46 @@
-# DataPilot — 通用商业数据分析 Agent
-包版本 0.1.0。已验收 17/19 项正式任务，覆盖受控查询、零售与出行分析、双引擎、知识检索、FastAPI 和自动报告。补充阶段 P4.5 的 DeepSeek 和 NYC Taxi 验证已验收。P5 综合评估与最终技术交付已获批准，正式任务状态见任务清单。[P5 执行方案](docs/P5_EXECUTION_PLAN.md) · [任务清单](docs/TASKS.md)
+# DataPilot · 可复核的商业分析 Agent
 
-面向数据分析、商业分析与 AI 应用开发，提供自然语言取数、可信指标计算、分析报告和大规模数据查询。参考 JetBrains Databao Agent 与 WrenAI，独立实现，不宣称已达到企业生产标准。
+DataPilot 将自然语言问题转成受控 SQL、可核对的商业指标和报告。它提供 Streamlit 工作台、CLI、FastAPI 与定时报告，默认离线运行。已最终验收 18/19 项正式任务，P5-02 等待产品验收。[任务状态](docs/TASKS.md) · [最终技术报告](docs/TECHNICAL_REPORT.md) · [P5-02 实测交付](docs/P5_DELIVERY.md)
 
-## 本地开发
+- **分析。** KPI、趋势、同比／环比、维度拆解及变化贡献。输出包含指标、口径版本、数据快照、查询指纹和 Query ID。
+- **数据。** 内置零售和出行合成金标。已有本地公开样本可选注册 2025 年 1 月 NYC Yellow Taxi，用于样本统计。
+- **架构。** Python、LangGraph、TOML 语义注册表、SQLite FTS5、SQLGlot、DuckDB 与可配置 ClickHouse。展示层使用 Streamlit、Plotly、FastAPI。查询层负责授权和预算，证据层复核数字和数据来源。
 
-在项目根目录执行以下命令。P0-02 使用 macOS ARM64、uv 0.12.18 和 uv 管理的 CPython 3.12.14。首次安装需要访问 Python 下载源和 PyPI。
+## 快速启动
+
+从项目根目录运行，使用 uv 管理 Python 3.12.14 和锁定依赖。
 
 ```bash
 uv python install 3.12.14 --no-bin
-uv sync --locked
-uv run python -V
-uv run python -c 'import datapilot; from importlib.metadata import version; print(version(datapilot.__name__))'
-uv run pytest
-uv run ruff check .
-uv run ruff format --check .
-git status
+uv sync --locked --extra ui --extra api
+uv run --no-sync streamlit run app/streamlit_app.py \
+  --server.address 127.0.0.1 --browser.gatherUsageStats false
 ```
 
-`uv sync --locked` 按锁文件创建并同步项目的 `.venv`，同时安装可编辑的 `datapilot` 包、数据和查询依赖以及开发工具。包导入、生成、查询演示和测试均无需 API 密钥。`.env.example` 提供后续环境变量占位。
+打开工作台显示的回环地址，选择合成零售、本地离线，运行默认的净营收及渠道问题。用证据折叠区查看 Query ID、快照与编译 SQL，并下载 Markdown。
 
-继续开发前阅读 [AGENTS.md](AGENTS.md) 和 [任务清单](docs/TASKS.md)，每次按已批准的单个任务执行并更新 [进度](PROGRESS.md)。
+| 入口 | 使用方式 |
+| --- | --- |
+| CLI | `uv run --no-sync datapilot analyze --source retail_gold '最近三个完整月净营收如何变化，按渠道'` |
+| FastAPI | `uv run --no-sync python -m datapilot.api`，在本机访问 `http://127.0.0.1:8765/docs` |
+| 自动报告 | `uv run --no-sync python -m datapilot.jobs run --job configs/retail_report_job.json --as-of 2025-04-15` |
+| NYC Taxi | 使用已有样本，宿主设置 `DATAPILOT_NYC_SAMPLE=data/public-nyc/p45`。选择样本的本地聚合指标。 |
+| DeepSeek 真机试用 | 宿主设置 `DATAPILOT_ENABLE_DEEPSEEK=1`，从本机环境加载 `DEEPSEEK_API_KEY`。使用同一 P5 预算台账与两个获准合成问题。 |
 
-## 生成零售合成数据
+真实模型和 NYC 样本权限分开。密钥通过本机环境读取。对 NYC 或未获准问题启用外发会被拒绝。合成源可绑定回环 ClickHouse。安装、四种入口、配置、合成数据生成、金标验证、历史实验离线复算详见同一个使用指南。[使用与复现](docs/PROJECT_GUIDE.md) · [环境变量示例](.env.example)
 
-```bash
-uv run python -m datapilot.data.retail --seed 42 --orders 128 --customers 24 \
-  --start-date 2025-01-01 --end-date 2025-05-15 --as-of 2025-05-15 \
-  --format both --output data/generated/retail-demo
-```
+## 实验结果
 
-输出目录须是新目录。生成数据位于 Git 忽略的 `data/` 下。命令输出 `manifest.json` 路径，可查看字段、键、行数、文件大小和 SHA-256。独立金标、完整月规则和 1 万/10 万行配置见 [零售数据使用说明](docs/RETAIL_DATA.md)。
+| 验证 | 实测 |
+| --- | --- |
+| V1 全量矩阵 | 240 个题组组合，完整组可回答题 31/48。 [V1 报告](docs/P5_EVALUATION.md) |
+| V2 同题比较 | 196 个组合，原版 32/48、优化版 45/48（93.75%），+27.08 个百分点。优化版全题 57/60（95.00%），端到端 P95 从 2.57 s 增至 3.12 s。 [V2 报告](docs/P5_EVALUATION_V2.md) |
+| RAG 与证据 | 预登记 RAG 两臂均 16/16，本批未观察到准确率增益。221 个有效声明零误拒，172 个构造异常零漏拦。 [V2 配对及回放](docs/P5_EVALUATION_V2.md#同题配对与-rag) |
+| 性能 | 同一合成快照下正式测量 430/430，最大 100 万订单，分别报告原生、受控和分析耗时。 [P3 基准](docs/P3_MULTI_ENGINE.md) |
+| NYC | 100,000 行公开样本，SQLite 独立对账，两个引擎各 8/8 本地验证。 [样本与口径](docs/NYC_TAXI.md) |
 
-## 运行 DuckDB 查询演示
+## 安全、限制与许可
 
-```bash
-uv sync --locked
-uv run python -m datapilot.engine --dataset tests/fixtures/retail_gold \
-  --database data/p1-02/retail-gold.duckdb
-```
+SQL 默认只读、单条查询、授权字段及 AST 白名单，执行还受时间、内存、行数和响应大小限制。证据核对授权及执行指纹、来源、时间窗口和业务数字。合法查询和真实数字仍可能对应错误意图。当前本地服务、同 UID worker 与合成评估的适用范围有限。已知限制包括显式参考日与目标月混淆、空月计数的 null/0 口径，以及 Docker 配置已有但实际容器运行暂缓。NYC 样本无法代表整月总体或平台净收入。[安全与证据](docs/QUERY_ENGINE.md) · [完整局限](docs/TECHNICAL_REPORT.md#19-已知限制与未来扩展)
 
-输出授权 schema、金标聚合、拒绝原因和合法 EXPLAIN。数据库目标必须是新文件。[查询引擎使用说明](docs/QUERY_ENGINE.md)
-
-## 运行离线 Agent 演示
-
-```bash
-uv run python -m datapilot.agent
-```
-
-使用真实 LangGraph、DuckDB 与脚本模型，输出净营收结果、Query ID 及权限拒绝路径。演示无需 API Key。[Agent 接口、预算和模型配置](docs/AGENT.md)
-
-## 运行自然语言零售分析
-
-```bash
-uv run datapilot ask --source retail_gold --as-of 2025-05-15 '最近三个完整月份的净营收是多少？'
-```
-
-CLI 离线执行授权 SQL，通过字段级证据绑定显示 380 元、真实 Query ID 和执行 SQL 指纹。它也支持完整月、线上渠道和指定单日的问题，并可演示无数据及权限拒绝。[P1-04 CLI 与数据边界](docs/NL_ANALYSIS.md)
-
-## 启动商业分析工作台
-
-```bash
-uv run --extra ui streamlit run app/streamlit_app.py
-uv run datapilot analyze --source retail_gold '最近三个完整月净营收如何变化，按渠道'
-uv run datapilot analyze --source rides_gold '最近三个完整月行程收入如何变化，按出行区域'
-```
-
-工作台提供离线指标与维度分析、图表、查询证据和 Markdown 报告。[使用与配置](docs/PRODUCT_MVP.md)
-
-## DeepSeek 模型验证
-
-[DeepSeek 配置与验证](docs/DEEPSEEK.md) 说明如何在本机配置 `DEEPSEEK_API_KEY`、运行离线协议测试及在批准后分阶段验证真实 API。工作台与普通 CLI 默认继续离线运行。
-
-## 运行零售规模化实验
-
-```bash
-uv run python -m datapilot.data.scaling --orders 100000 --seed 42 --output data/p3/retail-100k
-```
-
-实验记录未分区和月分区 Parquet、受限 DuckDB 物化查询、资源占用及独立对账。[规模与安全边界](docs/P3_STORAGE.md)
-
-## 本机 ClickHouse 验证
-
-在受控回环实例上对零售、出行运行相同的业务金标，默认 CLI 继续使用 DuckDB。[ClickHouse 启动、查询与测试](docs/P3_CLICKHOUSE_PLAN.md)
-
-[P3 多引擎性能报告与复现实验](docs/P3_MULTI_ENGINE.md)覆盖 10 万与 100 万订单。
-
-## 文档导航
-- [产品需求](docs/PRD.md) · [技术架构](docs/ARCHITECTURE.md) · [技术选型](docs/TECH_STACK.md)
-- [路线图](docs/ROADMAP.md) · [任务清单](docs/TASKS.md) · [工作流](docs/WORKFLOW.md)
-- [数据规范](docs/DATA_SPEC.md) · [测试](docs/TESTING.md) · [评测](docs/BENCHMARK.md)
-- [开源参考](docs/REFERENCES.md) · [P0-01 调研报告](references/research.md) · [决策](docs/DECISIONS.md) · [进度](PROGRESS.md)
-- [操作提示词](prompts/PROMPTS.md)
-
-[本地业务知识与检索复验](docs/KNOWLEDGE.md)
-
-[本地 FastAPI、请求示例与容器配置](docs/API.md)
-
-[定时与历史商业分析报告](docs/JOBS.md)
-
-[NYC TLC 公开数据接入设计与受控复验](docs/NYC_TAXI.md)
+本项目参考 JetBrains Databao Agent 和 WrenAI 的架构，代码独立实现。Databao 固定版本包含 Apache 2.0 与附加条款，WrenAI 固定版本按路径分别列出 Apache 2.0 与 CC BY 4.0。DataPilot 仓库当前未声明自身分发许可。[固定版本与许可审查](references/research.md) · [开源参考](docs/REFERENCES.md)
