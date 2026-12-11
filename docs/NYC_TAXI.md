@@ -25,3 +25,22 @@ uv run python -m datapilot.data.nyc_taxi --fetch-approved \
 ## 本轮实际验证
 
 用户批准了 10,000 行和 10 MiB 限额。Python HTTPS 初次请求在本机 TLS 证书链校验失败，系统 HTTPS 客户端验证后，NYC Open Data 行级 API 返回 HTTP 403。随后从 TLC 官方分发地址读取 65,536 B 的文件尾并解析 Parquet 元数据。原文件为 59,158,238 B，四个行组分别包含 1,048,576、1,048,576、1,048,576 和 329,498 条记录。按完整行组读取会超过行数授权，因此停止在元数据核验。实际导入的真实数据行数为 0，真实样本业务汇总未验证。两个合成构造样本测试通过，覆盖日期和负金额排除、SQLite 对账、真实 DuckDB 查询证据和超范围字段拒绝。后续可从可访问的官方 API 保存已获批准的有界投影，再通过本地命令复验。
+
+## P4.5-02 真实数据验收 · 2026-12-11
+
+获得扩大范围授权后，从 TLC 官方发布地址一次下载 59,158,238 B（HTTP 200），与核验的长度和 ETag 一致。本地 SHA-256 为 `9af277e4c0d3f9deb30644da822981e1e7df6af58313170fd3aa8a474485488a`。使用 PyArrow 只扫描三列，固定种子 42 做蓄水池抽样。两次独立执行生成一致的选择、质量统计和日期分布，最终保留单份 100,000 行样本。抽样进程测得 RSS 高水位 124,076,032 B（约 118.3 MiB）。[官方月度文件](https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2025-01.parquet)
+
+| 质量项目 | 实际行数 |
+|---|---:|
+| 全文件扫描 | 3,475,226 |
+| 符合条件的抽样总体 | 3,330,764 |
+| 排除总数 | 144,462 |
+| 负金额 | 144,439 |
+| 窗口外 | 22 |
+| 金额超范围 | 1 |
+| 缺日期、缺金额、非有限金额、精度异常 | 各 0 |
+| 金额为零且保留在合格总体 | 1,109 |
+
+样本 SHA-256 为 `f7df27793d7b8ce674dc0fab3d2760daea66d02954118315f9f2fc5e535a6bfe`。SQLite、DuckDB 与 ClickHouse 的全样本及 31 个接客日分组逐项一致。样本计价器车费 **1,798,022.16 USD**，记录收费 **2,674,436.25 USD**，平均记录收费 **26.74 USD**。结果不外推至总体。快照标识为 `5af1b522037eb4d4d0ec97be3434b3eca86f6bc8ac2d2e5432d2006521e4fe89`。全样本 DuckDB Query ID `a2ff6aa84b284b8e94f77336b65f5e2d`，ClickHouse Query ID `ea93cd5db8344645b55a265f397ef25a`；两边写入验证均在执行前拒绝。
+
+本机忽略目录 `data/public-nyc/p45/` 保留原件、下载记录、样本、manifest、DuckDB 库、逐日对账 JSON 和 Markdown 分析。原始数据没有发给模型。ClickHouse 验证只清理本次创建的临时样本数据库，并停止本轮回环服务。复验入口为 `python -m datapilot.data.nyc_parquet sample` 和 `python -m datapilot.data.nyc_parquet verify`。复验时使用新的本地输出目录，以已保存的 `download.json` 和原件为输入，下载无需重复。双引擎验证需已启动的回环实例以及 `--clickhouse-instance`。

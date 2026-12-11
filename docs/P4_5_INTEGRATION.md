@@ -70,6 +70,8 @@ uv run --env-file .env python -m datapilot.llm.deepseek_verify suite --allow-pai
 
 用现有 `nyc_taxi.py` 的来源隔离、导入及质量规则作为起点，既有 API 限额保留原入口。新增经单独授权的 Parquet 路径，将被抽中的同一份快照物化进 DuckDB 和 ClickHouse。用独立 SQLite 或 Decimal 实现按日和全样本对账。验收行数、金额整数分、空集、舍入、样本摘要、引擎间快照一致，以及两边真实 Query ID、证据状态及只读授权。将原件、样本和运行报告放在忽略目录，Git 仅保留代码、测试及可公开的汇总。避免将数据交给外部模型。
 
+真实验收已完成。原件 59,158,238 B，最终样本 100,000 行，SQLite、DuckDB 与 ClickHouse 的全样本和 31 日汇总一致。[实测数据及复现](NYC_TAXI.md)
+
 ## P4.5-03 Docker · 暂缓
 
 配置已实现，容器实际运行未验证，因本机存储资源限制暂缓。
