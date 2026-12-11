@@ -162,6 +162,11 @@ class ApplicationService:
 
         return run_operator(self.studio(), request)
 
+    def analyst(self, request, **controls):
+        from datapilot.studio.analyst_service import analyze
+
+        return analyze(self.studio(), request, **controls)
+
     def dashboard(self, spec, **controls):
         from datapilot.studio.dashboard import render_dashboard
 

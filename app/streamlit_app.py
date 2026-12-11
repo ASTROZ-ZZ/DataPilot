@@ -139,8 +139,26 @@ def main() -> None:
     st.title("DataPilot 商业分析")
     service = ApplicationService.from_env()
     page = st.sidebar.radio(
-        "工作区", ["AI Analyst", "Data Studio", "Metric Studio", "Dashboard Studio"]
+        "工作区",
+        [
+            "AI Analyst",
+            "Data Studio",
+            "Metric Studio",
+            "Dashboard Studio",
+            "Strategy Advisor",
+            "Automation & Reports",
+        ],
     )
+    if page == "Strategy Advisor":
+        from datapilot.studio.ui import strategy_studio
+
+        strategy_studio(service)
+        return
+    if page == "Automation & Reports":
+        from datapilot.studio.ui import report_studio
+
+        report_studio(service)
+        return
     if page == "Dashboard Studio":
         from datapilot.studio.ui import dashboard_studio
 

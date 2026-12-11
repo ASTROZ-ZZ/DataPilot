@@ -156,7 +156,9 @@ def load_dashboard(store, id_, version=None):
     return row["version"], DashboardSpec.model_validate_json(row["spec"])
 
 
-def render_dashboard(store, spec, *, window=None, filters=(), selection=None):
+def render_dashboard(
+    store, spec, *, window=None, filters=(), selection=None, query_hook=None
+):
     validate_dashboard(store, spec)
     actual_window = window or spec.window
     linked_targets = set()
@@ -205,7 +207,7 @@ def render_dashboard(store, spec, *, window=None, filters=(), selection=None):
             )
             key = effective.model_dump_json()
             if key not in seen:
-                seen[key] = run_operator(store, effective)
+                seen[key] = run_operator(store, effective, query_hook=query_hook)
             data = seen[key]
         except (StudioError, ValueError) as exc:
             data = {
@@ -247,12 +249,28 @@ class DashboardDraft(Definition):
 
 
 def propose_dashboard(
-    store, source, window, question, model, *, reportable=None, event=None
+    store,
+    source,
+    window,
+    question,
+    model,
+    *,
+    reportable=None,
+    allowed_fields=None,
+    event=None,
 ):
     snapshot = store.snapshot(source)
     available = metrics(store, source)
     projection = {
-        name: {"id": name, "label": spec.label, "dimensions": list(spec.dimensions)}
+        name: {
+            "id": name,
+            "label": spec.label,
+            "dimensions": [
+                field
+                for field in spec.dimensions
+                if allowed_fields is None or field in allowed_fields
+            ],
+        }
         for name, (_, spec) in available.items()
         if reportable is None or name in reportable
     }

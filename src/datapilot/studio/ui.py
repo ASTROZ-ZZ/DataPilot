@@ -118,6 +118,17 @@ def metric_studio(store):
     source = st.selectbox("指标数据源", list(sources), format_func=sources.__getitem__)
     snapshot = store.snapshot(source)
     published = metrics(store, source)
+    with st.expander("AI 指标推荐"):
+        from datapilot.llm.models import ModelError
+        from datapilot.studio.analyst_service import metric_draft
+
+        request = st.text_input("指标业务问题（仅获准内容出站）", max_chars=120)
+        if st.button("生成候选指标"):
+            try:
+                st.json(metric_draft(store, source, request))
+                st.caption("这是草稿，由用户确认后发布。")
+            except (ValueError, ModelError, OSError) as exc:
+                show_error(exc)
     chosen = st.selectbox("编辑已发布指标", ["新指标", *published])
     fact = next(
         (
@@ -305,6 +316,8 @@ def dashboard_studio(service):
     from datetime import date
     from uuid import uuid4
 
+    from datapilot.llm.models import ModelError
+    from datapilot.studio.analyst_service import draft_board
     from datapilot.studio.dashboard import (
         DashboardSpec,
         dashboard_versions,
@@ -347,6 +360,19 @@ def dashboard_studio(service):
             },
         )
     version, draft = state[mode]
+    with st.expander("AI 生成看板"):
+        objective = st.text_input("看板需求（仅获准内容出站）", max_chars=120)
+        if st.button("请求 AI 看板草稿"):
+            try:
+                from datapilot.studio.specs import WindowSpec
+
+                proposed = draft_board(
+                    store, source, WindowSpec.model_validate(draft["window"]), objective
+                )
+                state[mode] = (0, proposed.model_dump(mode="json"))
+                st.rerun()
+            except (ValueError, OSError, ModelError) as exc:
+                show_error(exc)
     if draft["snapshot"] != snapshot.id:
         st.warning("此看板固定到其他快照。恢复来源版本或创建新看板。")
     st.caption(f"快照 {draft['snapshot']} · 保存版本 {version}")
@@ -472,3 +498,117 @@ def dashboard_studio(service):
         linked_filter,
     ):
         show_board(recent[-1])
+
+
+def strategy_studio(service):
+    from datetime import date
+
+    from datapilot.llm.models import ModelError
+    from datapilot.studio.workflow import AnalysisInput
+
+    store = service.studio()
+    available = store.sources()
+    st.header("Strategy Advisor")
+    if not available:
+        st.info("在 Data Studio 发布数据并在 Metric Studio 确认指标。")
+        return
+    source = st.selectbox(
+        "经营分析数据源", list(available), format_func=available.__getitem__
+    )
+    snapshot = store.snapshot(source)
+    scope = f"advisor-{snapshot.id}"
+    start = st.date_input("分析开始日", date(2025, 2, 1), key=scope + "-from")
+    end = st.date_input("分析结束日", date(2025, 3, 1), key=scope + "-to")
+    question = st.text_input("业务目标", max_chars=120)
+    event = st.text_input("已确认的事件映射（JSON，可选）")
+    mode = st.selectbox(
+        "分析模式",
+        ["offline", "deepseek"],
+        format_func={
+            "offline": "本地规则",
+            "deepseek": "真实模型（需宿主许可）",
+        }.__getitem__,
+    )
+    if st.button("启动多步骤分析"):
+        st.session_state.pop(scope, None)
+        try:
+            from datapilot.studio.operators import EventSpec
+
+            plan = AnalysisInput(
+                source=source,
+                snapshot=snapshot.id,
+                question=question,
+                event=EventSpec.model_validate_json(event) if event else None,
+                window={"start": start, "end": end},
+            )
+            st.session_state[scope] = service.analyst(plan, mode=mode)
+        except (ValueError, OSError, ModelError) as exc:
+            show_error(exc)
+    report = st.session_state.get(scope)
+    if report:
+        st.write(f"状态 {report['status']} · {report['mode']}")
+        if report["stop_reason"]:
+            st.warning(report["stop_reason"])
+        for task in report["tasks"]:
+            with st.expander(task["id"] + " · " + task["request"]["kind"]):
+                st.write(task["reason"])
+                st.write(task["basis"])
+                st.dataframe(task["result"]["rows"])
+                st.json(task["result"]["evidence"])
+        st.subheader("人工审核的行动建议")
+        st.json(report["strategy"])
+        st.download_button(
+            "下载策略报告",
+            json.dumps(report, ensure_ascii=False, indent=2),
+            "strategy-report.json",
+            "application/json",
+        )
+
+
+def report_studio(service):
+    from datetime import date
+    from pathlib import Path
+
+    from datapilot.jobs import JobSpec, Scheduler
+    from datapilot.studio.dashboard import dashboard_versions, load_dashboard
+
+    st.header("Automation & Reports")
+    st.caption("本地生成报告，按周期保留运行和查询证据。")
+    store = service.studio()
+    boards = dashboard_versions(store)
+    scheduler = Scheduler(Path("data/reports/studio"), service)
+    if boards:
+        choice = st.selectbox("已保存看板", list(boards))
+        version, spec = load_dashboard(store, choice)
+        reference = st.date_input("参考日", date(2025, 4, 1))
+        names = tuple(
+            dict.fromkeys(
+                item.query.metric for item in spec.components if item.query.metric
+            )
+        )
+        if st.button("生成本地看板报告", disabled=not names or len(names) > 6):
+            try:
+                job = JobSpec(
+                    job_id=choice,
+                    source_id=spec.source,
+                    metrics=names,
+                    board=choice,
+                    board_version=version,
+                )
+                run = scheduler.run(job, reference)
+                st.write(run)
+                if run["status"] == "completed":
+                    content = (
+                        scheduler.directory / run["run_id"] / "report.md"
+                    ).read_text()
+                    st.download_button(
+                        "下载已生成报告", content, "business-report.md", "text/markdown"
+                    )
+            except (OSError, ValueError) as exc:
+                show_error(exc)
+    else:
+        st.info("保存看板后可以在这里生成本地报告。")
+    st.code(
+        "uv run python -m datapilot.jobs tick --job configs/retail_report_job.json",
+        language="bash",
+    )

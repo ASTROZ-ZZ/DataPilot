@@ -47,6 +47,8 @@ class JobSpec(BaseModel):
     attempts: int = Field(default=2, ge=1, le=3)
     anomaly_percent: int = Field(default=20, ge=1, le=1000)
     output: Literal["json_and_markdown"] = "json_and_markdown"
+    board: str | None = Field(default=None, pattern=r"^[a-z][a-z0-9_]{0,62}$")
+    board_version: int | None = Field(default=None, ge=1)
 
     @model_validator(mode="after")
     def valid_scope(self):
@@ -56,6 +58,18 @@ class JobSpec(BaseModel):
             ZoneInfo(self.timezone)
         except (ZoneInfoNotFoundError, ValueError, OSError) as exc:
             raise ValueError("Unknown reporting timezone.") from exc
+        if self.board is not None:
+            if (
+                not self.source_id.startswith("custom_")
+                or self.board_version is None
+                or self.engine != "duckdb"
+            ):
+                raise ValueError(
+                    "Custom reports require a pinned board and local DuckDB."
+                )
+            return self
+        if self.board_version is not None:
+            raise ValueError("Board version requires a board ID.")
         if self.source_id == NYC_SOURCE:
             if (
                 not set(self.metrics) <= set(NYC_JOBS)
@@ -205,6 +219,56 @@ class Scheduler:
         return self.run(job, reference) if reference else {"status": "not_due"}
 
     def _execute_job(self, job, reference, control):
+        if job.board is not None:
+            from datapilot.studio.dashboard import load_dashboard
+            from datapilot.studio.specs import WindowSpec
+
+            version, spec = load_dashboard(
+                self.service.studio(), job.board, job.board_version
+            )
+            if spec.source != job.source_id or not set(job.metrics) <= {
+                item.query.metric for item in spec.components
+            }:
+                raise SemanticError(
+                    "The board is outside the scheduled data capability."
+                )
+            end = reference.replace(day=1)
+            window = WindowSpec(start=shift_month(end, -job.months), end=end)
+            result = self.service.dashboard(
+                spec, window=window, query_hook=control.check
+            )
+            for item in result["components"]:
+                data = item["data"]
+                if data["status"] not in {
+                    "ok",
+                    "no_data",
+                    "insufficient_data",
+                } or not data.get("evidence"):
+                    raise SemanticError(
+                        "A scheduled board component lacked verified evidence."
+                    )
+            lines = [
+                f"# {spec.title}",
+                "",
+                f"数据快照 `{result['snapshot']}` · 看板 v{version} · [{window.start}, {window.end})",
+            ]
+            for component in result["components"]:
+                data = component["data"]
+                lines.extend(
+                    ["", f"## {component['title']}", "", f"状态 {data['status']}"]
+                )
+                for row in data["rows"]:
+                    values = " / ".join(str(value) for value in row["key"])
+                    lines.append(f"- {values} = {row.get('value')}")
+                lines.extend(
+                    f"- Query ID `{item['query_id']}`" for item in data["evidence"]
+                )
+            return {
+                "board": result,
+                "board_version": version,
+                "metrics": list(job.metrics),
+                "alerts": [],
+            }, "\n".join(lines) + "\n"
         if job.source_id == NYC_SOURCE:
             metrics, sections = [], []
             for metric in job.metrics:
@@ -290,7 +354,8 @@ class Scheduler:
 
     def run(self, job: JobSpec, reference: date) -> dict:
         key = _period(job, reference)
-        spec_hash = sha256(job.model_dump_json().encode()).hexdigest()
+        excluded = {"board", "board_version"} if job.board is None else None
+        spec_hash = sha256(job.model_dump_json(exclude=excluded).encode()).hexdigest()
         with _scheduler_lock(self.directory / "scheduler.lock") as available:
             if not available:
                 return {"status": "busy"}

@@ -2,7 +2,10 @@
 
 import json
 import sys
+from typing import Literal
 
+from datapilot.llm.models import ModelError
+from datapilot.studio.analyst_service import analyze, draft_board, metric_draft
 from datapilot.studio.dashboard import (
     DashboardSpec,
     load_dashboard,
@@ -12,6 +15,7 @@ from datapilot.studio.dashboard import (
 from datapilot.studio.metrics import metrics, save_metric
 from datapilot.studio.operators import OperatorRequest, run_operator
 from datapilot.studio.specs import MetricSpec, SourceSpec, StudioError
+from datapilot.studio.workflow import AnalysisInput, cancel_analysis, checkpoint
 
 
 def configure_cli(parser, service):
@@ -39,6 +43,14 @@ def configure_cli(parser, service):
             item.add_argument("board")
         if name in {"publish", "metric", "save-board"}:
             item.add_argument("--expected", type=int, default=0)
+    for name in ("analyst", "draft-board", "recommend"):
+        item = commands.add_parser(name)
+        if name == "analyst":
+            item.add_argument(
+                "--mode", choices=("offline", "deepseek"), default="offline"
+            )
+            item.add_argument("--run-id")
+        item.add_argument("--case-id")
     parser.set_defaults(run=lambda args: run_cli(service.studio(), args))
 
 
@@ -68,6 +80,26 @@ def run_cli(store, args):
                     }
                     for key, item in metrics(store, args.source).items()
                 }
+            case "analyst":
+                request = AnalysisInput.model_validate_json(sys.stdin.read(65537))
+                output = analyze(
+                    store, request, mode=args.mode, run_id=args.run_id or args.case_id
+                )
+            case "draft-board":
+                request = AnalysisInput.model_validate_json(sys.stdin.read(65537))
+                output = draft_board(
+                    store,
+                    request.source,
+                    request.window,
+                    request.question,
+                    event=request.event,
+                    key=args.case_id,
+                ).model_dump(mode="json")
+            case "recommend":
+                request = AnalysisInput.model_validate_json(sys.stdin.read(65537))
+                output = metric_draft(
+                    store, request.source, request.question, key=args.case_id
+                )
             case "save-board":
                 spec = DashboardSpec.model_validate_json(sys.stdin.read(65537))
                 output = {
@@ -88,7 +120,7 @@ def run_cli(store, args):
                 }
         print(json.dumps(output, ensure_ascii=False))
         return 0
-    except (ValueError, OSError) as exc:
+    except (ValueError, OSError, ModelError) as exc:
         print(json.dumps({"error": getattr(exc, "code", "invalid_request")}))
         return 2
 
@@ -106,6 +138,34 @@ def configure_api(app, service):
             }.get(code, 422),
             detail=code,
         ) from None
+
+    @app.post("/v1/studio/analyst")
+    def analyst(
+        request: AnalysisInput,
+        mode: Literal["offline", "deepseek"] = "offline",
+        run_id: str | None = None,
+    ):
+        try:
+            return service.analyst(request, mode=mode, run_id=run_id)
+        except (StudioError, ModelError) as exc:
+            translate(exc)
+
+    @app.get("/v1/studio/analyst/{run_id}")
+    def analysis_status(run_id: str):
+        try:
+            state = checkpoint(service.studio(), run_id)
+            if state is None:
+                raise StudioError("invalid_run", "Analysis run was not found.")
+            return state
+        except StudioError as exc:
+            translate(exc)
+
+    @app.post("/v1/studio/analyst/{run_id}/cancel")
+    def analysis_cancel(run_id: str):
+        try:
+            return {"cancelled": cancel_analysis(service.studio(), run_id)}
+        except StudioError as exc:
+            translate(exc)
 
     @app.post("/v1/studio/dashboards")
     def save(spec: DashboardSpec, expected_version: int = 0):

@@ -1,0 +1,342 @@
+"""Independent expansion quota and host-owned disclosure permits."""
+
+import json
+import os
+from contextlib import contextmanager, suppress
+from dataclasses import replace
+from datetime import date
+from decimal import Decimal
+from hashlib import sha256
+from pathlib import Path
+
+from pydantic import Field
+
+from datapilot.llm.adapter import ModelSettings
+from datapilot.llm.models import ModelError, ModelErrorCode, ToolDefinition
+from datapilot.llm.p5_budget import (
+    COST_CAP,
+    INPUT_RESERVE,
+    OUTPUT_CAP,
+    OUTPUT_RESERVE,
+    RESERVE,
+)
+from datapilot.llm.product_budget import ProductLedger
+from datapilot.llm.r1_budget import ACTUAL_INPUT_CAP, NOMINAL_INPUT_CAP, REQUEST_CAP
+from datapilot.p5_evaluation import adapter
+from datapilot.semantic.registry import Definition
+from datapilot.studio.metrics import metrics
+from datapilot.studio.specs import FieldRef, Key, SourceId, StudioError, Text
+
+STAGE = "p5_02_expansion"
+CAPS = {
+    "dev": 12,
+    "custom": 8,
+    "metric": 6,
+    "dashboard": 6,
+    "analysis": 16,
+    "strategy": 8,
+    "acceptance": 12,
+    "retry": 8,
+}
+LEDGER = Path("logs/p5/budget.sqlite")
+
+
+class ExpansionLedger(ProductLedger):
+    def before(self, request):
+        if len(request.content) > 6144:
+            raise ModelError(ModelErrorCode.BUDGET)
+        super().before(request)
+        self.wire_digest = sha256(request.content).hexdigest()
+
+    def require_capacity(self, stage, count):
+        usage = self.usage()
+        records = self.db.execute(
+            "SELECT trial,input,output,cost FROM requests WHERE stage=?", (STAGE,)
+        ).fetchall()
+        lane = self.trace[1].split(":", 1)[0] if self.trace else ""
+        count_with_reserve = len(records) + count
+        current_attempts = sum(row["trial"].startswith(lane + ":") for row in records)
+        phase_cost = sum((Decimal(row["cost"] or "0") for row in records), Decimal(0))
+        if (
+            stage != STAGE
+            or count < 0
+            or usage["uncertain"]
+            or lane not in CAPS
+            or count_with_reserve > 76
+            or current_attempts + count > CAPS[lane]
+            or usage["attempts"] + count > REQUEST_CAP
+            or (usage["attempts"] + count) * INPUT_RESERVE > NOMINAL_INPUT_CAP
+            or usage["input"] + count * INPUT_RESERVE > ACTUAL_INPUT_CAP
+            or usage["output"] + count * OUTPUT_RESERVE > OUTPUT_CAP
+            or usage["cost"] + count * RESERVE > COST_CAP
+            or sum(row["input"] or 0 for row in records) + count * INPUT_RESERVE
+            > 622592
+            or sum(row["output"] or 0 for row in records) + count * OUTPUT_RESERVE
+            > 38912
+            or phase_cost + count * RESERVE > Decimal("0.24")
+        ):
+            raise ModelError(ModelErrorCode.BUDGET)
+
+
+class Permit(Definition):
+    source: SourceId
+    snapshot: Key
+    revision: int = Field(ge=1)
+    signature: str
+    expires_on: date
+    questions: tuple[Text, ...] = Field(min_length=1, max_length=24)
+    metrics: tuple[Text, ...] = Field(min_length=1, max_length=12)
+    fields: tuple[FieldRef, ...] = Field(default=(), max_length=32)
+    group_values: tuple[Text, ...] = Field(default=(), max_length=24)
+    tool_results: bool = False
+    knowledge: tuple[Text, ...] = Field(default=(), max_length=3)
+
+
+class HostPolicy(Definition):
+    permits: tuple[Permit, ...] = Field(min_length=1, max_length=8)
+
+
+def signature(store, snapshot):
+    definition = snapshot.definition.model_dump(mode="json")
+    for table in definition["tables"]:
+        table["file_id"] = snapshot.digests[table["file_id"]]
+    data = (
+        definition,
+        {
+            key: [version, spec.model_dump(mode="json")]
+            for key, (version, spec) in metrics(
+                store, snapshot.definition.source_id
+            ).items()
+        },
+    )
+    return sha256(
+        json.dumps(data, ensure_ascii=False, sort_keys=True).encode()
+    ).hexdigest()
+
+
+def permit_for(store, source, question):
+    filename = os.getenv("DATAPILOT_STUDIO_POLICY")
+    if os.getenv("DATAPILOT_ENABLE_DEEPSEEK") != "1" or not filename:
+        raise StudioError(
+            "egress_denied", "External modeling is disabled for this workspace."
+        )
+    path = Path(filename)
+    if (
+        not path.is_file()
+        or path.is_symlink()
+        or path.stat().st_mode & 0o077
+        or path.stat().st_size > 32768
+    ):
+        raise StudioError(
+            "egress_denied", "Host policy is missing or not privately configured."
+        )
+    snapshot = store.snapshot(source)
+    policy = HostPolicy.model_validate_json(path.read_bytes())
+    for permit in policy.permits:
+        if (
+            permit.source == source
+            and permit.snapshot == snapshot.id
+            and permit.revision == snapshot.revision
+            and permit.expires_on >= date.today()
+            and question in permit.questions
+            and permit.signature == signature(store, snapshot)
+        ):
+            available = metrics(store, source)
+            if all(
+                key in available and available[key][1].disclose
+                for key in permit.metrics
+            ):
+                return permit
+    raise StudioError(
+        "egress_denied",
+        "Question, snapshot, metric or policy version is outside the host permit.",
+    )
+
+
+class GovernedModel:
+    def __init__(self, store, permit, ledger, client, purpose, run_id, limit):
+        self.store, self.permit, self.ledger, self.client = (
+            store,
+            permit,
+            ledger,
+            client,
+        )
+        self.purpose, self.run_id, self.limit = purpose, run_id, limit
+        self.counter = ledger.db.execute(
+            "SELECT COUNT(*) FROM requests WHERE stage=? AND trial LIKE ?",
+            (STAGE, f"{purpose}:{run_id}:%"),
+        ).fetchone()[0]
+        self.approved_observations = {}
+
+    def observations(self, task):
+        result = task["result"]
+        output = {
+            "task_id": task["id"],
+            "kind": task["request"]["kind"],
+            "metric": task["request"]["metric"],
+            "status": result["status"],
+        }
+        if self.permit.tool_results and result["evidence"]:
+            rows = []
+            for row in result["rows"][:10]:
+                clean = {
+                    key: val
+                    for key, val in row.items()
+                    if key
+                    in {
+                        "value",
+                        "baseline",
+                        "change",
+                        "change_percent",
+                        "count",
+                        "entered",
+                        "observed",
+                        "retained",
+                        "censored",
+                        "anomaly",
+                    }
+                }
+                if all(str(key) in self.permit.group_values for key in row["key"]):
+                    clean["key"] = row["key"]
+                rows.append(clean)
+            if len(json.dumps(rows, ensure_ascii=False).encode()) <= 2048:
+                output["rows"] = rows
+        self.approved_observations[task["id"]] = output
+        return output
+
+    def complete(self, context, tools):
+        if (
+            self.counter >= self.limit
+            or permit_for(self.store, self.permit.source, context.question)
+            != self.permit
+        ):
+            raise ModelError(ModelErrorCode.BUDGET)
+        self.counter += 1
+        sanitized = []
+        for item in context.observations:
+            if "metrics" in item:
+                original = item["metrics"]
+                group = (
+                    list(original.values()) if isinstance(original, dict) else original
+                )
+                selected = {}
+                for definition in group:
+                    name = definition.get("id")
+                    if name in self.permit.metrics:
+                        selected[name] = {
+                            "id": name,
+                            "label": definition["label"],
+                            "additive": definition.get("additive"),
+                            "dimensions": [
+                                key
+                                for key in definition["dimensions"]
+                                if key in self.permit.fields
+                            ],
+                        }
+                sanitized.append(
+                    {
+                        "metrics": list(selected.values()),
+                        "event_mapping_available": bool(
+                            item.get("event_mapping_available")
+                        ),
+                        **(
+                            {"authorized_knowledge": list(self.permit.knowledge)}
+                            if self.permit.knowledge
+                            else {}
+                        ),
+                    }
+                )
+            elif item.get("task_id") in self.approved_observations:
+                sanitized.append(self.approved_observations[item["task_id"]])
+        name = f"{self.purpose}:{self.run_id}:{self.counter}"
+        existing = self.ledger.begin(STAGE, name, 1)
+        if existing is not None:
+            raise ModelError(ModelErrorCode.BUDGET)
+        try:
+            reply = self.client.complete(
+                replace(context, observations=tuple(sanitized), last_tool_call=None),
+                tools,
+            )
+            return reply
+        finally:
+            if self.ledger.attempts():
+                self.ledger.complete(
+                    {
+                        "source": self.permit.source,
+                        "snapshot": self.permit.snapshot,
+                        "policy_signature": self.permit.signature,
+                        "task": self.purpose,
+                        "wire_sha256": self.ledger.wire_digest,
+                        "authorized_metric_ids": self.permit.metrics,
+                        "authorized_field_roles": self.permit.fields,
+                        "usage": self.ledger.trial_usage(),
+                    }
+                )
+
+
+@contextmanager
+def paid_model(store, source, question, purpose, key, limit):
+    if purpose not in CAPS or not LEDGER.is_file():
+        raise StudioError(
+            "model_configuration", "The authorized expansion ledger is unavailable."
+        )
+    permit = permit_for(store, source, question)
+    settings = ModelSettings.from_env(provider="deepseek")
+    with ExpansionLedger(LEDGER) as ledger:
+        ledger.check_history()
+        ledger.trace = (STAGE, f"{purpose}:{key}:estimate", 1)
+        ledger.require_capacity(STAGE, limit)
+        client = adapter(settings, ledger)
+        try:
+            yield GovernedModel(store, permit, ledger, client, purpose, key, limit)
+        finally:
+            with suppress(Exception):
+                client.close()
+
+
+class MetricCandidate(Definition):
+    title: Text
+    metric: Text
+    reason: Text
+
+
+def recommend_metric(store, source, question, model, allowed):
+    available = metrics(store, source)
+    # A first recommendation identifies a supported template from already configured field roles.
+    options = [
+        {
+            "id": name,
+            "label": item.label,
+            "dimensions": list(item.dimensions),
+        }
+        for name, (_, item) in available.items()
+        if name in allowed
+    ]
+    tool = ToolDefinition(
+        "recommend_metric",
+        "Recommend one configured metric template as an unpublished draft",
+        MetricCandidate.model_json_schema(),
+    )
+    from datapilot.llm.models import ModelInput
+
+    reply = model.complete(
+        ModelInput(
+            question,
+            None,
+            ({"metrics": options},),
+            system_prompt="Suggest a configured template that addresses the question. Explain its scope without invented figures. Return a draft only.",
+        ),
+        (tool,),
+    ).call
+    if reply.name != tool.name:
+        raise StudioError("model_contract", "Unexpected metric recommendation tool.")
+    item = MetricCandidate.model_validate_json(reply.arguments)
+    if item.metric not in allowed or item.metric not in available:
+        raise StudioError(
+            "permission_denied", "The recommended template is not authorized."
+        )
+    return {
+        "status": "draft",
+        "recommendation": item.model_dump(mode="json"),
+        "template": available[item.metric][1].model_dump(mode="json"),
+    }

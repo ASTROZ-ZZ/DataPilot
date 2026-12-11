@@ -66,6 +66,7 @@ class OperatorRequest(Definition):
         "trend",
         "breakdown",
         "compare",
+        "dimension_compare",
         "contribution",
         "top",
         "bottom",
@@ -106,7 +107,15 @@ class OperatorRequest(Definition):
             raise ValueError("This operator requires a published metric.")
         if (
             self.kind
-            in {"breakdown", "top", "bottom", "rank", "pareto", "contribution"}
+            in {
+                "breakdown",
+                "top",
+                "bottom",
+                "rank",
+                "pareto",
+                "contribution",
+                "dimension_compare",
+            }
             and not self.dimensions
         ):
             raise ValueError("This operator requires dimensions.")
@@ -389,7 +398,7 @@ def run_operator(store, request, *, engine=None, query_hook=None):
                 (tuple(row[:width]), evaluate_value(metric, row[width:])) for row in raw
             ]
 
-        if request.kind in {"compare", "contribution", "anomaly"}:
+        if request.kind in {"compare", "contribution", "anomaly", "dimension_compare"}:
             compared = _previous(request.window, request.comparison)
             before = aggregate(compared, role="baseline")[0][1]
             now = aggregate(request.window, role="target")[0][1]
@@ -430,6 +439,40 @@ def run_operator(store, request, *, engine=None, query_hook=None):
                     else None,
                 }
             ]
+            if request.kind == "dimension_compare":
+                baseline_groups = dict(
+                    aggregate(compared, request.dimensions, role="baseline_dimensions")
+                )
+                target_groups = dict(
+                    aggregate(
+                        request.window, request.dimensions, role="target_dimensions"
+                    )
+                )
+                result = []
+                for key in sorted(
+                    baseline_groups.keys() | target_groups.keys(), key=str
+                ):
+                    prior = baseline_groups.get(key)
+                    current = target_groups.get(key)
+                    change = (
+                        current - prior
+                        if prior is not None and current is not None
+                        else None
+                    )
+                    result.append(
+                        {
+                            "key": list(key),
+                            "value": shown(current),
+                            "baseline": shown(prior),
+                            "change": shown(change),
+                            "presence": "both"
+                            if key in baseline_groups and key in target_groups
+                            else ("added" if key in target_groups else "removed"),
+                        }
+                    )
+                limitations.append(
+                    "组别独立比较。去重、平均和比率的变化不等于整体贡献。"
+                )
             if request.kind == "contribution":
                 if not metric.additive:
                     raise StudioError(
