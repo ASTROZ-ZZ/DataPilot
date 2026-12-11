@@ -41,6 +41,10 @@ uv run python -m datapilot.data.nyc_taxi --fetch-approved \
 | 缺日期、缺金额、非有限金额、精度异常 | 各 0 |
 | 金额为零且保留在合格总体 | 1,109 |
 
+进入抽样前，只要 `fare_amount` 或 `total_amount` 任一有限金额小于零，就排除该行，影响 144,439 条源记录。零金额符合其余条件时保留。数据缺少能为这些负金额归因的凭据，因此不能确定它们是冲正、退款还是其他调整，也不能从样本估算其规模或冲减影响。样本仅描述符合筛选规则的入样记录，金额不得解释为整月总体统计或平台净收入。
+
 样本 SHA-256 为 `f7df27793d7b8ce674dc0fab3d2760daea66d02954118315f9f2fc5e535a6bfe`。SQLite、DuckDB 与 ClickHouse 的全样本及 31 个接客日分组逐项一致。样本计价器车费 **1,798,022.16 USD**，记录收费 **2,674,436.25 USD**，平均记录收费 **26.74 USD**。结果不外推至总体。快照标识为 `5af1b522037eb4d4d0ec97be3434b3eca86f6bc8ac2d2e5432d2006521e4fe89`。全样本 DuckDB Query ID `a2ff6aa84b284b8e94f77336b65f5e2d`，ClickHouse Query ID `ea93cd5db8344645b55a265f397ef25a`；两边写入验证均在执行前拒绝。
 
 本机忽略目录 `data/public-nyc/p45/` 保留原件、下载记录、样本、manifest、DuckDB 库、逐日对账 JSON 和 Markdown 分析。原始数据没有发给模型。ClickHouse 验证只清理本次创建的临时样本数据库，并停止本轮回环服务。复验入口为 `python -m datapilot.data.nyc_parquet sample` 和 `python -m datapilot.data.nyc_parquet verify`。复验时使用新的本地输出目录，以已保存的 `download.json` 和原件为输入，下载无需重复。双引擎验证需已启动的回环实例以及 `--clickhouse-instance`。
+
+负责人通过报告级验收，P4.5-02 标记为 `done`。复核了交付提交 `3c9f689`、原件与样本各自 SHA-256、manifest、分析报告以及双引擎总计和逐日证据。复核直接使用本地留存，下载及重新抽样各 0 次。

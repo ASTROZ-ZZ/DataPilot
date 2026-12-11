@@ -264,3 +264,11 @@ P4-01、P4-02、P4-03 本地提交分别为 68104cb、d1dccd7、9f9d9f5。最终
 P4.5-01 实际验收断点。用户在本机修正环境变量后已成功加载，.env 权限 600，忽略且无跟踪历史。官方 Flash 真实 A 和 B1 通过。B2 首次返回 select_plan 但应用未接受，按闸门停止。累计 9 次、7,808 输入及 530 输出 tokens，估算 US$0.0020376。B2 工具契约和诊断已加强并复验离线测试。独立提交记录已有验证，但 B2 仍 blocked，现有余量三次低于计划所需四次。后续只申请 B2 补测。[实际输出](docs/DEEPSEEK.md)
 
 P4.5-02 真实样本验收断点。P4.5-01 独立提交 e3740be。复核 NYC 官方下载、两次遍历一致的 100,000 行样本及 118.3 MiB 抽样峰值。独立 SQLite 与 DuckDB、ClickHouse 对全样本及 31 个自然日逐项一致，双引擎证据绑定同一快照。保留原件、样本及业务报告。全量 238 项通过，两个引擎各 36/36；B2 离线修订后另复验 42 项。临时 ClickHouse 已回收。P4.5-02 进入 review，P4.5-01 仍待 B2 新授权。P5 尚未启动。[NYC 样本验收](docs/NYC_TAXI.md) · [全量回归日志](logs/p45/pytest.log)
+
+## P4.5 最终补测断点 · 2026-12-11
+
+起点 HEAD `3c9f689`，工作区干净。负责人验收 A、B1 和 NYC，并独立授权 B2 最多 4 次、2,048 输出 tokens、US$0.015。核对 `.env` 权限 `600`、Git 忽略、没有该路径的跟踪历史，并从该文件加载了官方 Flash 配置。B2 的计划字段及失败诊断在 `llm/deepseek_verify.py`，独立预算在 `llm/deepseek_budget.py`。首次专项回归 32 项通过。NYC 保留文件摘要、manifest、报告和双引擎快照核对通过，本轮下载与抽样 0 次。此断点尚未发送 B2 请求或启动临时服务。下一步复验独立预算后，以全新审计文件执行一次 B2 入口。
+
+B2 已完成。最终专项 34 项通过（DeepSeek 30 项、NYC 4 项），新增独立预算测试锁定第五次拒绝、费用预留及认证失败后停止。真实 B2 仅执行一次，四次请求均 HTTP 200。两场景的计划参数均合规，真实 DuckDB 查询和证据均成功，结果分别为 380 CNY 和 80 USD。本轮 1,903 输入、267 输出 tokens，估算 US$0.000778404，历次合计 13 次。同步 `DEEPSEEK`、`NYC_TAXI`、`P4_5_INTEGRATION`、`DECISIONS` 及 `TASKS`。P4.5-01 进入 review，P4.5-02 已验收为 done。此断点仍在全量回归，ClickHouse 仅作为临时回环服务启动，回归结束后查验回收。当前 HEAD 仍为 `3c9f689`，下一步保存全量结果、核对暂存范围并独立提交。[补测台账](logs/p45/b2-retest.jsonl)
+
+最终回归断点。`uv sync --locked --offline --extra ui --extra api` 成功。`uv run --no-sync pytest` 245 项收集、245 通过、0 失败、0 跳过，耗时 92.56 秒。独立金标脚本真实验证 DuckDB、ClickHouse 各 36/36。`ruff check .`、`ruff format --check .` 和 `git diff --check` 通过。临时 ClickHouse 进程已退出并回收。待提交范围为上述文档、`PROGRESS.md`、两个 DeepSeek 运行模块及两个专项测试文件。下一步等待负责人对 P4.5-01 的最终验收，P5 保持暂停。Docker 运行未验证，未重做 NYC 下载与抽样。[全量日志](logs/p45/b2-final/pytest.log) · [双引擎金标](logs/p45/b2-final/gold.log)

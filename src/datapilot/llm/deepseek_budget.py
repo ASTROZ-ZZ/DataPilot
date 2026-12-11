@@ -15,7 +15,7 @@ _ACTIONS = {"get_schema", "execute_sql", "answer", "analyze_metric", "select_pla
 
 
 class VerificationBudget:
-    def __init__(self, record: Callable[[dict], None]):
+    def __init__(self, record: Callable[[dict], None], *, decisions_only: bool = False):
         self.record = record
         self.attempts = 0
         self.phase_attempts = 0
@@ -23,7 +23,11 @@ class VerificationBudget:
         self.output_tokens = 0
         self.cost = Decimal(0)
         self.smoke_cost = Decimal(0)
-        self.phase = "smoke"
+        self.decisions_only = decisions_only
+        self.phase = "decisions" if decisions_only else "smoke"
+        self.max_attempts = 4 if decisions_only else 12
+        self.max_outputs = 2048 if decisions_only else 5664
+        self.max_cost = Decimal("0.015") if decisions_only else Decimal("0.04")
         self.pending = False
         self.failed = False
         self.metric_ids: set[str] = set()
@@ -39,7 +43,8 @@ class VerificationBudget:
     def select(self, phase: str) -> None:
         order = tuple(PHASES)
         if (
-            self.failed
+            self.decisions_only
+            or self.failed
             or self.pending
             or order.index(phase) != order.index(self.phase) + 1
         ):
@@ -56,11 +61,11 @@ class VerificationBudget:
         if (
             self.failed
             or self.pending
-            or self.attempts >= 12
+            or self.attempts >= self.max_attempts
             or self.phase_attempts >= requests
-            or self.output_tokens + output > 5664
+            or self.output_tokens + output > self.max_outputs
             or previous + reserve > limit
-            or self.cost + reserve > Decimal("0.04")
+            or self.cost + reserve > self.max_cost
             or len(request.content) > 8192
             or (self.phase == "smoke" and len(request.content) > 256)
             or str(request.url) != "https://api.deepseek.com/chat/completions"
@@ -123,9 +128,10 @@ class VerificationBudget:
                 raise ValueError
             choice = choices[0]
             message = choice["message"]
-            actions = [
-                tool["function"]["name"] for tool in message.get("tool_calls") or []
-            ]
+            calls = message.get("tool_calls") or []
+            actions = [tool["function"]["name"] for tool in calls]
+            if not all(isinstance(action, str) for action in actions):
+                raise ValueError
         except (KeyError, TypeError, ValueError, IndexError):
             self.failed = True
             self.record({"event": "usage_or_response_invalid", **attempt})
@@ -140,14 +146,11 @@ class VerificationBudget:
         if actions == ["select_plan"]:
             try:
                 args = json.loads(message["tool_calls"][0]["function"]["arguments"])
-                metric, months = args.get("metric"), args.get("months")
+                metric = args.get("metric")
                 safe_plan = {
                     "known_metric_id": isinstance(metric, str)
                     and metric in self.metric_ids,
-                    "valid_months": type(months) is int and 1 <= months <= 3,
                 }
-                if safe_plan["known_metric_id"] and safe_plan["valid_months"]:
-                    safe_plan.update(metric=metric, months=months)
             except (KeyError, ValueError, TypeError, AttributeError):
                 safe_plan = {"valid_arguments_json": False}
         reason = choice.get("finish_reason")
@@ -164,6 +167,17 @@ class VerificationBudget:
                 if reason in ("tool_calls", "stop", "length", "content_filter")
                 else None,
                 "tool_call_count": len(actions),
+                "tool_call_shape": [
+                    {
+                        "function_type": call.get("type") == "function",
+                        "valid_id": isinstance(call.get("id"), str)
+                        and 0 < len(call["id"]) <= 256,
+                        "arguments_string": isinstance(
+                            call["function"].get("arguments"), str
+                        ),
+                    }
+                    for call in calls[:2]
+                ],
                 "plan": safe_plan,
                 "smoke_ok": self.phase == "smoke" and message.get("content") == "OK",
             }
@@ -174,8 +188,8 @@ class VerificationBudget:
         if (
             prompt > input_reserve
             or completion > output
-            or self.output_tokens > 5664
-            or self.cost > Decimal("0.04")
+            or self.output_tokens > self.max_outputs
+            or self.cost > self.max_cost
             or previous > limit
         ):
             self.failed = True

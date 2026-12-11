@@ -49,20 +49,13 @@ uv run pytest tests/test_deepseek.py tests/test_model_adapter.py
 
 测试使用 OpenAI SDK 的内存 HTTP transport，真实 LangGraph、SQLGlot 和 DuckDB。测试进程只使用固定的占位凭据，所有响应均由本地 transport 提供。
 
-## P4 收尾与真实验证预算
+## P4 收尾时的验证准备（历史）
 
 官方文档确认 `deepseek-flash` 和 `deepseek-v4-pro` 支持 Thinking、Non-thinking 与工具调用。DataPilot 固定 Non-thinking，目前只验证该模式的离线协议。CLI 和 Streamlit 产品入口保持离线，收费验证只通过显式入口执行。适配器在发送前限制 DeepSeek 请求体为 8 KiB。
 
-取得对应阶段授权后，可补充真正的模型决策用例。模型根据固定的合成问题选择注册指标及完整月数，应用验真后才执行真实引擎查询。期望值只用于对账。零售为 380 CNY，出行为 80 USD，不能使用仅触发预绑定计划的结果证明模型选择正确。
+当时待验证真实模型的业务计划选择。模型根据固定的合成问题选择注册指标和月份，应用验真后才执行真实引擎查询。人工金标用于对账。后续实际预算和验证结果见下文。
 
-```bash
-uv run --env-file .env python -m datapilot.llm.deepseek_verify decisions \
-  --allow-paid --max-requests 6 --max-output-tokens 512
-```
-
-建议两次独立授权。第一阶段固定短文本 Smoke 为 1 次、最多 32 输出 Token、US$0.001。后续 Flash Agent 协议验证与计划选择分别最多 10、6 次，合计至多 8,192 输出 Token，按每请求 8 KiB 请求体做保守输入估算，峰值预计低于 US$0.05。真实输入 Token 由供应商计量。发出的字段仅含固定合成问题、参考日、合成指标登记项和必要授权模式、工具参数、单个聚合值及对应 Query ID。未检测到可用本机凭据，真实 API 状态为 unverified。
-
-## P4.5-01 真实验证记录 · 2026-12-11
+## P4.5-01 首次套件记录 · 2026-12-11
 
 密钥在用户本地修改后通过 `uv --env-file .env` 加载。文件权限 600，当前未跟踪，该路径未出现在所有本地分支的 Git 历史。应用只显示变量加载状态。固定使用官方 Flash Non-thinking、直连 HTTPS。真实执行通过一次性审计路径，记录发送前计数、实际 JSON 体积及供应商 usage。最大实际 JSON 请求 4,694 B。
 
@@ -76,3 +69,18 @@ uv run --env-file .env python -m datapilot.llm.deepseek_verify decisions \
 按官方峰值计价估算 **US$0.0020376**，该数值来自 usage 和计价公式。B1 近三月及近一月对应 Query ID 为 `0a5a6917ba2647a6a218419fc3869c40` 和 `14f9c53cfd5e4dda86a0505a09671e0a`，均经过现有查询证据绑定。渠道分析通过 VerifiedReport 全部声明验证。
 
 B2 未形成通过校验的模型计划或结果。首次审计只保留了工具名，无法回溯拒绝是响应形态还是指标标识不匹配。后续离线修改给计划工具加入注册指标 ID 枚举，明确月份须为整数，并仅记录通过白名单的计划字段及有限错误诊断。现有授权余量三次，原 B2 路径仍需四次。补测需新授权并沿用预算闸门。正式评估、消融和真实模型准确率仍未验证。[本地脱敏审计](../logs/p45/deepseek-real.jsonl) · [官方计价](https://api-docs.deepseek.com/quick_start/pricing/)
+
+## B2 独立补测通过 · 2026-12-11
+
+本轮 `.env` 通过显式配置加载，文件权限 `600`。A 与 B1 直接复用已验收结果。B2 的独立预算最多 4 次、2,048 输出 tokens、US$0.015。每次上限 512 输出 tokens 和 8,192 B 请求 JSON，费用按每次预留 8,192 输入 tokens 计算，四次峰值预留 US$0.012288。独立审计文件以独占模式创建，每次发送前写入尝试并落盘。缺 usage、认证失败、参数校验失败或预算不足都会停止。日志只保留已校验计划、允许的工具名及已知字段的错误类型，SQL 原文、未校验字段值、原始回复和凭据留在审计之外。
+
+模型收到固定自然语言问题、参考日 `2025-05-15`、来源指标名称及受控函数契约。第一个响应调用 `select_plan`，模型选择已注册指标、分析类型、日期窗口和维度。应用严格校验参数，再从实际选值构建 `Study`。第二个响应调用 `analyze_metric({})`，真实语义层编译 SQL，DuckDB 受控执行，应用验证全部报告声明。人工金标仅用于最后比对。
+
+| 问题 | 模型通过校验的计划 | 金标与实测 | 总计 Query ID |
+|---|---|---|---|
+| 最近三个完整月净营收 | `net_revenue`，`total`，`[2025-02-01, 2025-05-01)`，`dimension=null` | 380 CNY，声明与证据通过 | `1380b02ce21a4171aabad4766c297816` |
+| 最近一个完整月行程收入 | `trip_revenue`，`total`，`[2025-04-01, 2025-05-01)`，`dimension=null` | 80 USD，声明与证据通过 | `40318fadc09b4629b443f49a6f368cd4` |
+
+月度序列 Query ID 分别为 `ce6e22136ccc45e891d14bce52c2fd0c` 和 `d5c11ad62e904b62b7208f827dad5c6c`。两条总计查询与各自月度序列绑定同一来源快照。四条证据均为 `ok`，均有执行 SQL 的 SHA-256。三个月出行金标 150 USD 对应不同窗口。
+
+本轮 4 次 HTTP 200，供应商报告 1,903 输入 tokens（384 缓存命中）及 267 输出 tokens。最大请求 JSON 为 1,948 B。基于官方 Flash 峰值单价估算 US$0.000778404。与初次套件合计 13 次、9,711 输入（3,584 缓存命中）、797 输出，估算 US$0.002816004。以上为用量估算，账单金额以供应商结算为准。真实验证仅覆盖这两个合成问题及此前 A/B1。从旧审计无法确定原 B2 拒绝具体成因，真实模型总体准确率和正式消融未测。[本地补测审计](../logs/p45/b2-retest.jsonl) · [官方费率](https://api-docs.deepseek.com/quick_start/pricing/) · [官方工具调用](https://api-docs.deepseek.com/guides/tool_calls/)

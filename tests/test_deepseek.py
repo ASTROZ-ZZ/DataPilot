@@ -10,7 +10,7 @@ from datapilot.agent.tools import TOOLS
 from datapilot.engine.models import ErrorCode
 from datapilot.llm.adapter import ModelSettings, OpenAICompatibleModel
 from datapilot.llm.deepseek_verify import main as verify_main
-from datapilot.llm.deepseek_verify import run_agent_cases, usage_summary
+from datapilot.llm.deepseek_verify import run_agent_cases, run_suite, usage_summary
 from datapilot.llm.models import ModelError, ModelErrorCode, ModelInput, ToolCall
 
 _FIXTURE = Path(__file__).parent / "fixtures" / "retail_gold"
@@ -241,6 +241,20 @@ def test_verification_cli_requires_explicit_paid_opt_in(monkeypatch, capsys):
     assert "Explicit approval is required" in capsys.readouterr().err
 
 
+def plan_selection(metric: str, start: str) -> dict:
+    return {
+        "metric": metric,
+        "analysis_type": "total",
+        "window_start": start,
+        "window_end_exclusive": "2025-05-01",
+        "dimension": None,
+    }
+
+
+_RETAIL_PLAN = plan_selection("net_revenue", "2025-02-01")
+_RIDES_PLAN = plan_selection("trip_revenue", "2025-04-01")
+
+
 def test_model_selected_plans_execute_for_both_sources():
     from datapilot.llm.deepseek_verify import run_decision_cases
     from datapilot.llm.models import ScriptedModel, ToolCall
@@ -255,9 +269,9 @@ def test_model_selected_plans_execute_for_both_sources():
 
     model = SchemaCheckingModel(
         [
-            ToolCall("select_plan", '{"metric":"net_revenue","months":3}'),
+            ToolCall("select_plan", json.dumps(_RETAIL_PLAN)),
             ToolCall("analyze_metric", "{}"),
-            ToolCall("select_plan", '{"metric":"trip_revenue","months":1}'),
+            ToolCall("select_plan", json.dumps(_RIDES_PLAN)),
             ToolCall("analyze_metric", "{}"),
         ]
     )
@@ -267,3 +281,90 @@ def test_model_selected_plans_execute_for_both_sources():
         ("80", True),
     ]
     assert all(row["query_ids"] for row in results)
+
+
+def test_retest_exercises_real_adapter_and_both_verified_studies(tmp_path):
+    audit = tmp_path / "b2.jsonl"
+    selected = iter((_RETAIL_PLAN, _RIDES_PLAN))
+    seen = []
+
+    def handler(request):
+        body = json.loads(request.content)
+        assert len(request.content) <= 8192 and body["max_tokens"] == 512
+        assert body["thinking"] == {"type": "disabled"}
+        assert body["tool_choice"] == "required"
+        function = body["tools"][0]["function"]
+        name = function["name"]
+        seen.append(name)
+        if name == "select_plan":
+            plan = next(selected)
+            assert (
+                plan["metric"] in function["parameters"]["properties"]["metric"]["enum"]
+            )
+            assert set(function["parameters"]["required"]) == set(plan)
+            return reply("test-plan", name, json.dumps(plan))
+        return reply("test-analysis", name)
+
+    settings = ModelSettings.from_env(_ENV)
+    transport = httpx.MockTransport(handler)
+    assert run_suite(settings, audit, decisions_only=True, transport=transport)
+    events = [json.loads(line) for line in audit.read_text().splitlines()]
+    assert seen == ["select_plan", "analyze_metric"] * 2
+    cases = [event for event in events if event["event"] == "decision_finished"]
+    assert [(case["actual"], case["currency"]) for case in cases] == [
+        ("380", "CNY"),
+        ("80", "USD"),
+    ]
+    for case, plan in zip(cases, (_RETAIL_PLAN, _RIDES_PLAN), strict=True):
+        assert case["plan"] == plan and case["claims_verified"]
+        assert case["query_ids"] and all(
+            item["status"] == "ok" and item["snapshot_id"] and item["sql_sha256"]
+            for item in case["query_evidence"]
+        )
+    assert events[-1]["requests_attempted"] == 4
+    with pytest.raises(FileExistsError):
+        run_suite(settings, audit, decisions_only=True, transport=transport)
+    assert len(seen) == 4
+
+
+@pytest.mark.parametrize(
+    ("override", "field", "kind"),
+    [
+        ({"metric": "unlisted-local-diagnostic"}, "metric", "unregistered_metric_id"),
+        (
+            {"window_end_exclusive": "2025-05-15"},
+            "window_end_exclusive",
+            "not_end_of_latest_complete_month",
+        ),
+        (
+            {"dimension": "unlisted-local-diagnostic"},
+            "dimension",
+            "dimension_not_available_for_metric",
+        ),
+        ({"unlisted-local-diagnostic": "raw content"}, "arguments", "extra_forbidden"),
+    ],
+)
+def test_retest_stops_with_sanitized_field_diagnostics(tmp_path, override, field, kind):
+    audit = tmp_path / "b2.jsonl"
+    request_count = 0
+
+    def handler(request):
+        nonlocal request_count
+        request_count += 1
+        return reply(
+            "invalid-plan", "select_plan", json.dumps({**_RETAIL_PLAN, **override})
+        )
+
+    assert not run_suite(
+        ModelSettings.from_env(_ENV),
+        audit,
+        decisions_only=True,
+        transport=httpx.MockTransport(handler),
+    )
+    saved = audit.read_text()
+    assert "unlisted-local-diagnostic" not in saved and "raw content" not in saved
+    events = [json.loads(line) for line in saved.splitlines()]
+    assert any(
+        event.get("field") == field and event.get("error") == kind for event in events
+    )
+    assert events[-1]["requests_attempted"] == request_count == 1

@@ -48,6 +48,34 @@ def test_all_approved_calls_reserve_budget_and_block_thirteenth():
         guard.before(request(512))
 
 
+def test_b2_retest_caps_attempts_output_and_peak_cost():
+    guard = VerificationBudget(lambda _: None, decisions_only=True)
+    assert guard.phase == "decisions" and guard.max_cost == Decimal("0.015")
+    with pytest.raises(ModelError):
+        guard.before(request(32))
+    for _ in range(4):
+        guard.before(request(512))
+        guard.after(response(8192, 512))
+    assert guard.attempts == 4 and guard.output_tokens == 2048
+    assert guard.cost == Decimal("0.012288")
+    with pytest.raises(ModelError):
+        guard.before(request(512))
+
+
+def test_b2_retest_reserves_next_call_and_stops_on_unreported_usage():
+    guard = VerificationBudget(lambda _: None, decisions_only=True)
+    guard.cost = Decimal("0.013")
+    with pytest.raises(ModelError):
+        guard.before(request(512))
+    assert guard.attempts == 0
+    guard.cost = Decimal(0)
+    guard.before(request(512))
+    guard.after(httpx.Response(401))
+    assert guard.attempts == 1 and guard.pending
+    with pytest.raises(ModelError):
+        guard.before(request(512))
+
+
 @pytest.mark.parametrize("failure", ["auth", "missing_usage", "over_cap", "unfinished"])
 def test_failed_or_unacknowledged_request_prevents_any_retry(failure):
     guard = VerificationBudget(lambda _: None)

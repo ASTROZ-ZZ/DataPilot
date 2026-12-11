@@ -1,16 +1,19 @@
-"""Explicitly opted-in real API verification using only the retail gold fixture."""
+"""Explicitly opted-in real API verification using synthetic gold fixtures."""
 
 import argparse
 import json
 import os
+from collections.abc import Callable
 from dataclasses import replace
 from datetime import date
 from decimal import Decimal
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from typing import Literal
 
+from httpx import BaseTransport
 from openai import DefaultHttpxClient, OpenAI
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from datapilot.agent import AgentLimits, QueryAgent
 from datapilot.agent.analysis import (
@@ -36,7 +39,13 @@ from datapilot.llm.models import (
     ToolDefinition,
 )
 from datapilot.semantic.analytics import Study, shift_month
-from datapilot.semantic.registry import QueryPlan, SemanticError, Window, load_registry
+from datapilot.semantic.registry import (
+    MetricRegistry,
+    QueryPlan,
+    SemanticError,
+    Window,
+    load_registry,
+)
 
 _REFERENCE = date(2025, 5, 15)
 _QUERIES = (
@@ -209,11 +218,72 @@ def usage_summary(model: OpenAICompatibleModel, model_name: str) -> dict:
 
 class _PlanSelection(BaseModel):
     model_config = ConfigDict(strict=True, extra="forbid")
-    metric: str
-    months: int = Field(ge=1, le=3)
+    metric: str = Field(description="An exact registered metric ID.")
+    analysis_type: Literal["total", "breakdown"]
+    window_start: date = Field(description="Inclusive first day of the first month.")
+    window_end_exclusive: date = Field(description="First day after the last month.")
+    dimension: str | None = Field(
+        description="A registered dimension for breakdowns, or null."
+    )
 
 
-def run_decision_cases(model: Model, fixtures: Path) -> list[dict]:
+def _validate_selection(
+    arguments: str, registry: MetricRegistry, record: Callable[[dict], None]
+) -> _PlanSelection:
+    source_id = registry.source_id
+
+    def reject(field: str, kind: str) -> None:
+        record(
+            {
+                "event": "plan_rejected",
+                "source": source_id,
+                "field": field,
+                "error": kind,
+            }
+        )
+        raise ModelError(ModelErrorCode.RESPONSE)
+
+    try:
+        plan = _PlanSelection.model_validate_json(arguments)
+    except ValidationError as error:
+        for item in error.errors(
+            include_input=False, include_context=False, include_url=False
+        ):
+            field = item["loc"][0] if item["loc"] else "arguments"
+            record(
+                {
+                    "event": "plan_rejected",
+                    "source": source_id,
+                    "field": field
+                    if field in _PlanSelection.model_fields
+                    else "arguments",
+                    "error": item["type"],
+                }
+            )
+        raise ModelError(ModelErrorCode.RESPONSE) from None
+    if plan.metric not in registry.metrics:
+        reject("metric", "unregistered_metric_id")
+    if plan.dimension is None and plan.analysis_type == "breakdown":
+        reject("dimension", "dimension_required")
+    if plan.dimension is not None:
+        dimension = registry.dimensions.get(plan.dimension)
+        if not dimension or registry.metrics[plan.metric].fact not in dimension.fields:
+            reject("dimension", "dimension_not_available_for_metric")
+        if plan.analysis_type == "total":
+            reject("dimension", "dimension_not_allowed_for_total")
+    end = _REFERENCE.replace(day=1)
+    if plan.window_end_exclusive != end:
+        reject("window_end_exclusive", "not_end_of_latest_complete_month")
+    if plan.window_start not in {shift_month(end, -months) for months in (1, 2, 3)}:
+        reject("window_start", "outside_supported_complete_months")
+    if not registry.coverage.start <= plan.window_start < end <= registry.coverage.end:
+        reject("window_start", "outside_source_coverage")
+    return plan
+
+
+def run_decision_cases(
+    model: Model, fixtures: Path, record: Callable[[dict], None] = lambda _: None
+) -> list[dict]:
     results = []
     with TemporaryDirectory(prefix="datapilot-provider-decisions-") as directory:
         for (
@@ -226,6 +296,10 @@ def run_decision_cases(model: Model, fixtures: Path) -> list[dict]:
             registry = load_registry(source_id)
             schema = _PlanSelection.model_json_schema()
             schema["properties"]["metric"]["enum"] = list(registry.metrics)
+            schema["properties"]["dimension"]["anyOf"][0]["enum"] = list(
+                registry.dimensions
+            )
+            record({"event": "plan_requested", "source": source_id})
             reply = model.complete(
                 ModelInput(
                     question,
@@ -234,33 +308,49 @@ def run_decision_cases(model: Model, fixtures: Path) -> list[dict]:
                         key: item.label for key, item in registry.metrics.items()
                     },
                     system_prompt=(
-                        "Call select_plan once. Use a metric ID from the tool schema enum, "
-                        "not its display label, and return months as an integer."
+                        "Call select_plan once. Choose an exact metric ID from the schema and an "
+                        "analysis type. Use the analysis_date to compute the complete calendar "
+                        "months requested. Return ISO dates with an inclusive start and exclusive "
+                        "end. Use null for dimension when the question asks for a total."
                     ),
                 ),
                 (
                     ToolDefinition(
                         "select_plan",
-                        "Select the metric and period.",
+                        "Select the business metric, analysis type, calendar window and grouping.",
                         schema,
                     ),
                 ),
             )
             if reply.call.name != "select_plan":
+                record(
+                    {
+                        "event": "plan_rejected",
+                        "source": source_id,
+                        "field": "name",
+                        "error": "unexpected_tool",
+                    }
+                )
                 raise ModelError(ModelErrorCode.RESPONSE)
-            plan = _PlanSelection.model_validate_json(reply.call.arguments)
-            if plan.metric not in registry.metrics:
-                raise ModelError(ModelErrorCode.RESPONSE)
-            end = _REFERENCE.replace(day=1)
+            plan = _validate_selection(reply.call.arguments, registry, record)
+            record(
+                {
+                    "event": "plan_validated",
+                    "source": source_id,
+                    "plan": plan.model_dump(mode="json"),
+                }
+            )
             study = Study(
                 plan=QueryPlan(
                     metric=plan.metric,
                     as_of=_REFERENCE,
                     window=Window(
-                        start=shift_month(end, -plan.months),
-                        end=end,
+                        start=plan.window_start,
+                        end=plan.window_end_exclusive,
                     ),
-                )
+                ),
+                breakdown=plan.dimension,
+                compare="none",
             )
             source = DEMO_SOURCES[source_id].load(
                 fixtures, Path(directory) / f"{source_id}.duckdb"
@@ -275,36 +365,64 @@ def run_decision_cases(model: Model, fixtures: Path) -> list[dict]:
                     limits=AgentLimits(max_model_retries=0),
                 )
             report = state["report"]
+            evidence = (
+                [result.raw.evidence for _, result in report.analysis.components]
+                if report
+                else []
+            )
+            claims_verified = bool(
+                report
+                and report.claims
+                and all(
+                    report.verify_claim(claim, claim.display) for claim in report.claims
+                )
+            )
+            end = _REFERENCE.replace(day=1)
             results.append(
                 {
                     "source": source_id,
                     "selected_metric": plan.metric,
-                    "selected_months": plan.months,
-                    "query_ids": [
-                        result.raw.evidence.query_id
-                        for _, result in report.analysis.components
-                    ]
-                    if report
-                    else [],
+                    "plan": plan.model_dump(mode="json"),
+                    "query_ids": [item.query_id for item in evidence],
+                    "query_evidence": [
+                        {
+                            "query_id": item.query_id,
+                            "snapshot_id": item.snapshot_id,
+                            "status": item.status,
+                            "sql_sha256": item.executed_sql_sha256,
+                        }
+                        for item in evidence
+                    ],
+                    "status": state["status"],
+                    "reason": state["termination_reason"],
+                    "claims_verified": claims_verified,
+                    "currency": registry.metrics[plan.metric].unit,
                     "actual": str(report.analysis.total) if report else None,
                     "passed": bool(
                         report
+                        and claims_verified
+                        and evidence
                         and plan.metric == expected_metric
-                        and plan.months == expected_months
+                        and plan.analysis_type == "total"
+                        and plan.window_start == shift_month(end, -expected_months)
+                        and plan.window_end_exclusive == end
                         and report.analysis.total == expected
-                        and all(
-                            report.verify_claim(claim, claim.display)
-                            for claim in report.claims
-                        )
                     ),
                 }
             )
+            record({"event": "decision_finished", **results[-1]})
             if not results[-1]["passed"]:
                 break
     return results
 
 
-def run_suite(settings: ModelSettings, audit: Path) -> bool:
+def run_suite(
+    settings: ModelSettings,
+    audit: Path,
+    *,
+    decisions_only: bool = False,
+    transport: BaseTransport | None = None,
+) -> bool:
     if settings.model != "deepseek-flash" or settings.provider != "deepseek":
         raise ModelError(ModelErrorCode.CONFIG)
     with os.fdopen(
@@ -318,19 +436,29 @@ def run_suite(settings: ModelSettings, audit: Path) -> bool:
             log.flush()
             os.fsync(log.fileno())
 
-        guard = VerificationBudget(record)
-        record({"event": "start", "provider": "deepseek", "model": settings.model})
+        guard = VerificationBudget(record, decisions_only=decisions_only)
+        record(
+            {
+                "event": "start",
+                "provider": "deepseek",
+                "model": settings.model,
+                "decisions_only": decisions_only,
+            }
+        )
         passed = False
         for phase, (count, output, _reserve, _cost) in PHASES.items():
-            if phase != "smoke":
+            if decisions_only and phase != "decisions":
+                continue
+            if not decisions_only and phase != "smoke":
                 guard.select(phase)
-            transport = DefaultHttpxClient(
+            http_client = DefaultHttpxClient(
                 follow_redirects=False,
                 trust_env=False,
+                transport=transport,
                 event_hooks={"request": [guard.before], "response": [guard.after]},
             )
             client = OpenAI(
-                api_key=settings.api_key, http_client=transport, max_retries=0
+                api_key=settings.api_key, http_client=http_client, max_retries=0
             )
             model = OpenAICompatibleModel(
                 replace(settings, max_output_tokens=output),
@@ -345,7 +473,7 @@ def run_suite(settings: ModelSettings, audit: Path) -> bool:
                     cases = (
                         run_agent_cases(model, Path("tests/fixtures/retail_gold"))
                         if phase == "agent"
-                        else run_decision_cases(model, Path("tests/fixtures"))
+                        else run_decision_cases(model, Path("tests/fixtures"), record)
                     )
                     result["cases"] = cases
                     passed = len(cases) == (3 if phase == "agent" else 2) and all(
@@ -385,7 +513,9 @@ def run_suite(settings: ModelSettings, audit: Path) -> bool:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("phase", choices=("smoke", "agent", "decisions", "suite"))
+    parser.add_argument(
+        "phase", choices=("smoke", "agent", "decisions", "suite", "decisions_retest")
+    )
     parser.add_argument("--allow-paid", action="store_true")
     parser.add_argument("--max-requests", type=int)
     parser.add_argument("--max-output-tokens", type=int)
@@ -393,7 +523,7 @@ def main() -> None:
     args = parser.parse_args()
     if not args.allow_paid:
         parser.error("Explicit approval is required before sending a paid request.")
-    if args.phase == "suite":
+    if args.phase in {"suite", "decisions_retest"}:
         if (
             args.audit is None
             or args.max_requests is not None
@@ -404,7 +534,9 @@ def main() -> None:
             )
         try:
             settings = ModelSettings.from_env(provider="deepseek")
-            passed = run_suite(settings, args.audit)
+            passed = run_suite(
+                settings, args.audit, decisions_only=args.phase == "decisions_retest"
+            )
         except ModelError:
             parser.error(
                 "Set DEEPSEEK_API_KEY and the approved Flash model and endpoint."
