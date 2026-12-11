@@ -138,6 +138,12 @@ def main() -> None:
     st.set_page_config(page_title="DataPilot · 商业分析", layout="wide")
     st.title("DataPilot 商业分析")
     service = ApplicationService.from_env()
+    page = st.sidebar.radio("工作区", ["AI Analyst", "Data Studio", "Metric Studio"])
+    if page in {"Data Studio", "Metric Studio"}:
+        from datapilot.studio.ui import data_studio, metric_studio
+
+        (data_studio if page == "Data Studio" else metric_studio)(service.studio())
+        return
     sources = service.sources()
     source = st.sidebar.selectbox(
         "数据源", list(sources), format_func=sources.__getitem__

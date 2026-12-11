@@ -153,5 +153,8 @@ def main() -> None:
     study.add_argument("--output", type=Path)
     study.add_argument("question")
     study.set_defaults(run=analyze)
+    from datapilot.studio.entrypoints import configure_cli
+
+    configure_cli(commands.add_parser("studio"), ApplicationService.from_env())
     args = parser.parse_args()
     raise SystemExit(args.run(args))

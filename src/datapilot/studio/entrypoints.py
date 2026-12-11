@@ -1,0 +1,116 @@
+"""Core workspace configuration for local CLI and typed REST calls."""
+
+import json
+import sys
+
+from datapilot.studio.metrics import metrics, save_metric
+from datapilot.studio.specs import MetricSpec, SourceSpec, StudioError
+
+
+def configure_cli(parser, service):
+    commands = parser.add_subparsers(dest="studio_action", required=True)
+    for name in ("stage", "inspect", "publish", "sources", "metrics", "metric"):
+        item = commands.add_parser(name)
+        if name == "stage":
+            item.add_argument("kind", choices=("csv", "parquet", "xlsx"))
+        if name == "inspect":
+            item.add_argument("file_id")
+            item.add_argument("--sheet")
+        if name in {"metrics", "metric"}:
+            item.add_argument("source")
+        if name in {"publish", "metric"}:
+            item.add_argument("--expected", type=int, default=0)
+    parser.set_defaults(run=lambda args: run_cli(service.studio(), args))
+
+
+def run_cli(store, args):
+    try:
+        match args.studio_action:
+            case "stage":
+                output = {"file_id": store.add(sys.stdin.buffer, args.kind)}
+            case "inspect":
+                output = store.inspect(args.file_id, args.sheet)
+            case "publish":
+                source = store.publish(
+                    SourceSpec.model_validate_json(sys.stdin.read(65537)), args.expected
+                )
+                output = {
+                    "snapshot_id": source.id,
+                    "revision": source.revision,
+                    "profile": source.profile,
+                }
+            case "sources":
+                output = store.sources()
+            case "metrics":
+                output = {
+                    key: {
+                        "version": item[0],
+                        "definition": item[1].model_dump(mode="json"),
+                    }
+                    for key, item in metrics(store, args.source).items()
+                }
+            case "metric":
+                spec = MetricSpec.model_validate_json(sys.stdin.read(65537))
+                output = {
+                    "version": save_metric(store, args.source, spec, args.expected)
+                }
+        print(json.dumps(output, ensure_ascii=False))
+        return 0
+    except (ValueError, OSError) as exc:
+        print(json.dumps({"error": getattr(exc, "code", "invalid_request")}))
+        return 2
+
+
+def configure_api(app, service):
+    from fastapi import HTTPException
+
+    def translate(exc):
+        code = getattr(exc, "code", "invalid_request")
+        raise HTTPException(
+            status_code={
+                "version_conflict": 409,
+                "permission_denied": 403,
+                "import_limit": 413,
+            }.get(code, 422),
+            detail=code,
+        ) from None
+
+    @app.get("/v1/studio/sources")
+    def sources():
+        return service.studio().sources()
+
+    @app.get("/v1/studio/sources/{source_id}")
+    def source(source_id: str):
+        try:
+            snapshot = service.studio().snapshot(source_id)
+            return {
+                "snapshot_id": snapshot.id,
+                "revision": snapshot.revision,
+                "definition": snapshot.definition,
+                "quality": snapshot.profile,
+            }
+        except StudioError as exc:
+            translate(exc)
+
+    @app.post("/v1/studio/sources")
+    def publish(definition: SourceSpec, expected_revision: int = 0):
+        try:
+            snapshot = service.studio().publish(definition, expected_revision)
+            return {
+                "snapshot_id": snapshot.id,
+                "revision": snapshot.revision,
+                "quality": snapshot.profile,
+            }
+        except StudioError as exc:
+            translate(exc)
+
+    @app.post("/v1/studio/sources/{source_id}/metrics")
+    def metric(source_id: str, definition: MetricSpec, expected_version: int = 0):
+        try:
+            return {
+                "version": save_metric(
+                    service.studio(), source_id, definition, expected_version
+                )
+            }
+        except StudioError as exc:
+            translate(exc)

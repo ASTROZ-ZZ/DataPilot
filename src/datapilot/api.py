@@ -320,6 +320,9 @@ def create_app(
             await run_in_threadpool(control.cancel)
             raise
 
+    from datapilot.studio.entrypoints import configure_api
+
+    configure_api(app, service)
     return app
 
 

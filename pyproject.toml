@@ -22,6 +22,7 @@ dependencies = [
 datapilot = "datapilot.cli:main"
 
 [project.optional-dependencies]
+xlsx = ["openpyxl==3.1.5", "defusedxml==0.7.1"]
 ui = [
     "plotly==6.9.0",
     "streamlit==1.68.0",

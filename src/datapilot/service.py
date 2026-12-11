@@ -152,6 +152,11 @@ class ApplicationService:
             enable_deepseek=os.getenv("DATAPILOT_ENABLE_DEEPSEEK") == "1",
         )
 
+    def studio(self):
+        from datapilot.studio.store import StudioStore
+
+        return StudioStore(Path(os.getenv("DATAPILOT_STUDIO_ROOT", "data/studio")))
+
     def sources(self):
         sources = {key: item.label for key, item in DEMO_SOURCES.items()}
         if self.engines(NYC_SOURCE):
