@@ -83,3 +83,7 @@ formal-02 将有效的跨月付费用户问题判成不可回答。formal-18 和
 在仓库根目录执行 uv sync --locked。uv run --no-sync python scripts/p5_gold.py 可独立重建合成题集与金标。测试入口为 uv run --no-sync pytest tests/test_p5_evaluation.py。
 uv run --no-sync python scripts/p5_report.py 从留存 JSON 和 SQLite 台账再生成报告及图表，复现过程不调用模型。重新采样需要有效授权和同一份预算台账，已完成槽位不会再次发送。
 预实验和正式主矩阵共 262 次请求，293392 输入 tokens（193280 缓存命中）、40333 输出 tokens，峰值费率估算 US$ 0.079592880。可选复跑与产品请求未执行。
+
+## 后续复验索引
+
+以上为 `b00477d` 的 Evaluation V1。原报告正文、题集、逐题结果、图表和统计保留。Evaluation V2 使用另一套独立金标，优化效果取自同一 V2 题集上的配对比较。[Evaluation V2](P5_EVALUATION_V2.md) · [R1 方案与复现](P5_OPTIMIZATION_PLAN.md)
