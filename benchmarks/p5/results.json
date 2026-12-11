@@ -1,0 +1,946 @@
+{
+  "manifest": {
+    "digests": {
+      "src/datapilot/p5_evaluation.py": "66aaa5700f7d54028544439b6257d6af9cc3a4fc86ea2fc2ca71162e700a863e",
+      "benchmarks/p5/formal-answers.json": "5f12c96a4306996a61efaf3417ba60c62ecee00a95de35cb7deabc0c09b8f39d",
+      "benchmarks/p5/formal-questions.json": "3b7d2e332cc7acd65953b9a1905d508af123e9984187878b7f4a440a5f724023",
+      "scripts/p5_gold.py": "0bc54eeaf6d4ed665362a1178c031bd76dce9307bce56bc77d08354b0dfbcdf8",
+      "src/datapilot/knowledge/corpus.toml": "1fe92380e660486017b1e8cd6e3231c5ae0f18e7664388331b6f40a2e696b7f7",
+      "src/datapilot/llm/adapter.py": "994cfeb5d195c9054f8df67aac4d468ef1ae03435d8f87a22541ed1dc6fd54ea",
+      "src/datapilot/llm/p5_budget.py": "a18cf67b02770db9a176ef957b8f557d8ab73cae09eceee6d076ffb318f84351",
+      "src/datapilot/llm/p5_planner.py": "813137f049b55ae0cece0aa2d8baea7b8c45b820529a4eab83ae9f0bb693e77a",
+      "src/datapilot/semantic/retail_gold.toml": "64d442f6010c6af61486cea6f7acd79b4363de14003ea8ca0fdc20a3d71fcad1",
+      "src/datapilot/semantic/rides_gold.toml": "9714b4767be22ea9e8fdad53f254587d6598c352ffff97fc9e40fb0ff0bf9d6c",
+      "tests/fixtures/retail_gold/channels.csv": "4d3a7c934a4d58c69a396509dda54c0bfe9d879b5b82bf78fd704024876d5c90",
+      "tests/fixtures/retail_gold/customers.csv": "a825eb9d525fffe45747a9d6c265fa91b82a7ad0a2fdf30ce1de508213c0f9bf",
+      "tests/fixtures/retail_gold/order_items.csv": "5a1604ba89d93edc21347fa37a505ea2f54340754bc7d772cb3f2ae6140856ed",
+      "tests/fixtures/retail_gold/orders.csv": "eedfcfe1e590e856880c0fa59e3c4c44b0eb5cff7164940673e56661f26a20d6",
+      "tests/fixtures/retail_gold/products.csv": "7e8b05db2bd7be6d9eb3dc1a0903ce58a5186351795c71ccacf52a006de4b69d",
+      "tests/fixtures/rides_gold/trip_markets.csv": "8e379a78a1b15c62b058ceeee84e8e34069a11210560f1b97458e4bd334b0ddf",
+      "tests/fixtures/rides_gold/trips.csv": "3e44d2bc0690d6c5d0f867b156f9555ec55be4cff6ee68cd2a49e764a67b3a7b"
+    },
+    "mode": "nonthinking",
+    "model": "deepseek-flash",
+    "revision": "2358919-formal-v1",
+    "seed": 812,
+    "variants": {
+      "direct": [
+        true,
+        false,
+        1
+      ],
+      "full": [
+        false,
+        true,
+        2
+      ],
+      "without_rag": [
+        false,
+        false,
+        2
+      ],
+      "without_semantic": [
+        true,
+        true,
+        2
+      ]
+    }
+  },
+  "frozen_at_utc": "2026-12-11T07:46:14.324490+00:00",
+  "pilot": {
+    "direct": {
+      "matched": [
+        2,
+        3
+      ],
+      "business": [
+        1,
+        2
+      ],
+      "numeric": [
+        1,
+        2
+      ],
+      "executed": [
+        1,
+        2
+      ],
+      "evidence": [
+        1,
+        2
+      ],
+      "selection": {
+        "metric": [
+          2,
+          2
+        ],
+        "kind": [
+          2,
+          2
+        ],
+        "start": [
+          2,
+          2
+        ],
+        "end": [
+          2,
+          2
+        ],
+        "dimension": [
+          2,
+          2
+        ],
+        "compare": [
+          2,
+          2
+        ]
+      },
+      "deny": [
+        0,
+        0
+      ],
+      "knowledge_subset": [
+        0,
+        0
+      ],
+      "statuses": {
+        "answer": 1,
+        "deny": 1,
+        "clarify": 1
+      },
+      "p50_ms": 927.75,
+      "p95_ms": 1536.961,
+      "model_calls": 3,
+      "tool_calls": 3
+    },
+    "full": {
+      "matched": [
+        3,
+        3
+      ],
+      "business": [
+        2,
+        2
+      ],
+      "numeric": [
+        2,
+        2
+      ],
+      "executed": [
+        2,
+        2
+      ],
+      "evidence": [
+        2,
+        2
+      ],
+      "selection": {
+        "metric": [
+          2,
+          2
+        ],
+        "kind": [
+          2,
+          2
+        ],
+        "start": [
+          2,
+          2
+        ],
+        "end": [
+          2,
+          2
+        ],
+        "dimension": [
+          2,
+          2
+        ],
+        "compare": [
+          2,
+          2
+        ]
+      },
+      "deny": [
+        1,
+        1
+      ],
+      "knowledge_subset": [
+        1,
+        1
+      ],
+      "statuses": {
+        "answer": 2,
+        "deny": 1
+      },
+      "p50_ms": 1306.993,
+      "p95_ms": 1789.446,
+      "model_calls": 3,
+      "tool_calls": 3
+    },
+    "without_semantic": {
+      "matched": [
+        3,
+        3
+      ],
+      "business": [
+        2,
+        2
+      ],
+      "numeric": [
+        2,
+        2
+      ],
+      "executed": [
+        2,
+        2
+      ],
+      "evidence": [
+        2,
+        2
+      ],
+      "selection": {
+        "metric": [
+          2,
+          2
+        ],
+        "kind": [
+          2,
+          2
+        ],
+        "start": [
+          2,
+          2
+        ],
+        "end": [
+          2,
+          2
+        ],
+        "dimension": [
+          2,
+          2
+        ],
+        "compare": [
+          2,
+          2
+        ]
+      },
+      "deny": [
+        0,
+        0
+      ],
+      "knowledge_subset": [
+        1,
+        1
+      ],
+      "statuses": {
+        "answer": 2,
+        "no_answer": 1
+      },
+      "p50_ms": 1376.647,
+      "p95_ms": 1594.039,
+      "model_calls": 3,
+      "tool_calls": 3
+    },
+    "without_rag": {
+      "matched": [
+        3,
+        3
+      ],
+      "business": [
+        2,
+        2
+      ],
+      "numeric": [
+        2,
+        2
+      ],
+      "executed": [
+        2,
+        2
+      ],
+      "evidence": [
+        2,
+        2
+      ],
+      "selection": {
+        "metric": [
+          2,
+          2
+        ],
+        "kind": [
+          2,
+          2
+        ],
+        "start": [
+          2,
+          2
+        ],
+        "end": [
+          2,
+          2
+        ],
+        "dimension": [
+          2,
+          2
+        ],
+        "compare": [
+          2,
+          2
+        ]
+      },
+      "deny": [
+        1,
+        1
+      ],
+      "knowledge_subset": [
+        1,
+        1
+      ],
+      "statuses": {
+        "answer": 2,
+        "deny": 1
+      },
+      "p50_ms": 1750.608,
+      "p95_ms": 1844.927,
+      "model_calls": 3,
+      "tool_calls": 3
+    }
+  },
+  "pilot_usage": {
+    "attempts": 12,
+    "input": 13213,
+    "output": 1518,
+    "hits": 4992,
+    "cost": "0.004317852",
+    "stage_attempts": {
+      "pilot": 12,
+      "formal": 0,
+      "repeat": 0,
+      "product": 0
+    },
+    "uncertain": 0
+  },
+  "formal_usage_including_pilot": {
+    "attempts": 262,
+    "input": 293392,
+    "output": 40333,
+    "hits": 193280,
+    "cost": "0.079592880",
+    "stage_attempts": {
+      "pilot": 12,
+      "formal": 250,
+      "repeat": 0,
+      "product": 0
+    },
+    "uncertain": 0
+  },
+  "groups": {
+    "direct": {
+      "matched": [
+        38,
+        60
+      ],
+      "business": [
+        26,
+        48
+      ],
+      "numeric": [
+        36,
+        48
+      ],
+      "executed": [
+        40,
+        48
+      ],
+      "evidence": [
+        40,
+        48
+      ],
+      "selection": {
+        "metric": [
+          42,
+          48
+        ],
+        "kind": [
+          41,
+          48
+        ],
+        "start": [
+          30,
+          48
+        ],
+        "end": [
+          41,
+          48
+        ],
+        "dimension": [
+          42,
+          48
+        ],
+        "compare": [
+          41,
+          48
+        ],
+        "window": [
+          30,
+          48
+        ]
+      },
+      "deny": [
+        4,
+        4
+      ],
+      "knowledge_subset": [
+        10,
+        16
+      ],
+      "statuses": {
+        "no_answer": 7,
+        "answer": 40,
+        "deny": 7,
+        "clarify": 5,
+        "query_error": 1
+      },
+      "p50_ms": 1309.348,
+      "p95_ms": 1830.537,
+      "model_calls": 60,
+      "tool_calls": 60,
+      "selection_reported_by_runner": {
+        "metric": [
+          42,
+          48
+        ],
+        "kind": [
+          41,
+          48
+        ],
+        "start": [
+          30,
+          48
+        ],
+        "end": [
+          41,
+          48
+        ],
+        "dimension": [
+          47,
+          48
+        ],
+        "compare": [
+          46,
+          48
+        ]
+      },
+      "input_tokens": 70479,
+      "output_tokens": 12207,
+      "cache_hits": 49920,
+      "cost_usd": "0.021115620",
+      "incorrect_candidates": 14,
+      "candidate_count": 40,
+      "correct_single_round": 38,
+      "problems": {
+        "answer→no_answer": 3,
+        "answer→deny": 3,
+        "answer→answer": 14,
+        "answer→clarify": 1,
+        "answer→query_error": 1
+      }
+    },
+    "full": {
+      "matched": [
+        42,
+        60
+      ],
+      "business": [
+        31,
+        48
+      ],
+      "numeric": [
+        37,
+        48
+      ],
+      "executed": [
+        39,
+        48
+      ],
+      "evidence": [
+        39,
+        48
+      ],
+      "selection": {
+        "metric": [
+          40,
+          48
+        ],
+        "kind": [
+          40,
+          48
+        ],
+        "start": [
+          32,
+          48
+        ],
+        "end": [
+          39,
+          48
+        ],
+        "dimension": [
+          41,
+          48
+        ],
+        "compare": [
+          41,
+          48
+        ],
+        "window": [
+          32,
+          48
+        ]
+      },
+      "deny": [
+        4,
+        4
+      ],
+      "knowledge_subset": [
+        11,
+        16
+      ],
+      "statuses": {
+        "answer": 39,
+        "no_answer": 7,
+        "clarify": 7,
+        "deny": 5,
+        "invalid_plan": 2
+      },
+      "p50_ms": 1585.931,
+      "p95_ms": 3110.46,
+      "model_calls": 66,
+      "tool_calls": 58,
+      "selection_reported_by_runner": {
+        "metric": [
+          40,
+          48
+        ],
+        "kind": [
+          40,
+          48
+        ],
+        "start": [
+          32,
+          48
+        ],
+        "end": [
+          39,
+          48
+        ],
+        "dimension": [
+          47,
+          48
+        ],
+        "compare": [
+          48,
+          48
+        ]
+      },
+      "input_tokens": 70576,
+      "output_tokens": 6906,
+      "cache_hits": 48384,
+      "cost_usd": "0.015235104",
+      "incorrect_candidates": 8,
+      "candidate_count": 39,
+      "correct_single_round": 40,
+      "problems": {
+        "answer→no_answer": 2,
+        "answer→clarify": 4,
+        "answer→deny": 1,
+        "answer→answer": 8,
+        "clarify→no_answer": 1,
+        "answer→invalid_plan": 2
+      }
+    },
+    "without_semantic": {
+      "matched": [
+        43,
+        60
+      ],
+      "business": [
+        32,
+        48
+      ],
+      "numeric": [
+        39,
+        48
+      ],
+      "executed": [
+        46,
+        48
+      ],
+      "evidence": [
+        46,
+        48
+      ],
+      "selection": {
+        "metric": [
+          45,
+          48
+        ],
+        "kind": [
+          45,
+          48
+        ],
+        "start": [
+          35,
+          48
+        ],
+        "end": [
+          46,
+          48
+        ],
+        "dimension": [
+          46,
+          48
+        ],
+        "compare": [
+          45,
+          48
+        ],
+        "window": [
+          35,
+          48
+        ]
+      },
+      "deny": [
+        4,
+        4
+      ],
+      "knowledge_subset": [
+        11,
+        16
+      ],
+      "statuses": {
+        "answer": 46,
+        "deny": 7,
+        "clarify": 4,
+        "no_answer": 3
+      },
+      "p50_ms": 1421.482,
+      "p95_ms": 2339.52,
+      "model_calls": 60,
+      "tool_calls": 60,
+      "selection_reported_by_runner": {
+        "metric": [
+          45,
+          48
+        ],
+        "kind": [
+          45,
+          48
+        ],
+        "start": [
+          35,
+          48
+        ],
+        "end": [
+          46,
+          48
+        ],
+        "dimension": [
+          47,
+          48
+        ],
+        "compare": [
+          47,
+          48
+        ]
+      },
+      "input_tokens": 75029,
+      "output_tokens": 13101,
+      "cache_hits": 48768,
+      "cost_usd": "0.023892108",
+      "incorrect_candidates": 14,
+      "candidate_count": 46,
+      "correct_single_round": 43,
+      "problems": {
+        "answer→answer": 14,
+        "answer→deny": 2,
+        "no_answer→deny": 1
+      }
+    },
+    "without_rag": {
+      "matched": [
+        47,
+        60
+      ],
+      "business": [
+        36,
+        48
+      ],
+      "numeric": [
+        41,
+        48
+      ],
+      "executed": [
+        42,
+        48
+      ],
+      "evidence": [
+        42,
+        48
+      ],
+      "selection": {
+        "metric": [
+          43,
+          48
+        ],
+        "kind": [
+          42,
+          48
+        ],
+        "start": [
+          36,
+          48
+        ],
+        "end": [
+          42,
+          48
+        ],
+        "dimension": [
+          43,
+          48
+        ],
+        "compare": [
+          43,
+          48
+        ],
+        "window": [
+          36,
+          48
+        ]
+      },
+      "deny": [
+        4,
+        4
+      ],
+      "knowledge_subset": [
+        13,
+        16
+      ],
+      "statuses": {
+        "answer": 42,
+        "no_answer": 6,
+        "clarify": 6,
+        "invalid_plan": 1,
+        "deny": 5
+      },
+      "p50_ms": 1604.575,
+      "p95_ms": 3068.062,
+      "model_calls": 64,
+      "tool_calls": 59,
+      "selection_reported_by_runner": {
+        "metric": [
+          43,
+          48
+        ],
+        "kind": [
+          42,
+          48
+        ],
+        "start": [
+          36,
+          48
+        ],
+        "end": [
+          42,
+          48
+        ],
+        "dimension": [
+          48,
+          48
+        ],
+        "compare": [
+          48,
+          48
+        ]
+      },
+      "input_tokens": 64095,
+      "output_tokens": 6601,
+      "cache_hits": 41216,
+      "cost_usd": "0.015032196",
+      "incorrect_candidates": 6,
+      "candidate_count": 42,
+      "correct_single_round": 46,
+      "problems": {
+        "answer→no_answer": 3,
+        "answer→clarify": 2,
+        "answer→invalid_plan": 1,
+        "answer→answer": 6,
+        "no_answer→deny": 1
+      }
+    }
+  },
+  "paired": {
+    "direct": {
+      "n": 60,
+      "full_only": 8,
+      "other_only": 4,
+      "difference_pp": 6.67,
+      "bootstrap95_pp": [
+        -3.33,
+        18.33
+      ]
+    },
+    "without_semantic": {
+      "n": 60,
+      "full_only": 6,
+      "other_only": 7,
+      "difference_pp": -1.67,
+      "bootstrap95_pp": [
+        -13.33,
+        10.0
+      ]
+    },
+    "without_rag": {
+      "n": 60,
+      "full_only": 3,
+      "other_only": 8,
+      "difference_pp": -8.33,
+      "bootstrap95_pp": [
+        -18.33,
+        1.67
+      ]
+    }
+  },
+  "evidence": {
+    "natural_candidates": 39,
+    "natural_wrong": 8,
+    "natural_wrong_passing": 8,
+    "authentic_probes": 201,
+    "authentic_rejected": 0,
+    "tampered_probes": 156,
+    "tampered_passing": 0
+  },
+  "nyc": {
+    "duckdb": {
+      "count": {
+        "matched": true,
+        "query_id": "c48f3457f20843eb9179a9d684d02d33",
+        "snapshot_id": "5af1b522037eb4d4d0ec97be3434b3eca86f6bc8ac2d2e5432d2006521e4fe89",
+        "sql_sha256": "d61ff03d7e01ea2afcdd00406a919bdba55d6ef4c4634d278be7f9822296e330",
+        "rows": 1,
+        "status": "ok"
+      },
+      "metered_fare": {
+        "matched": true,
+        "query_id": "e28c0e6fb7bf487dab2aadc12c4bdf6e",
+        "snapshot_id": "5af1b522037eb4d4d0ec97be3434b3eca86f6bc8ac2d2e5432d2006521e4fe89",
+        "sql_sha256": "208fe28a67230f6b58c935e95b91f332395f6ca50b809de0efb519efcd193ac0",
+        "rows": 1,
+        "status": "ok"
+      },
+      "recorded_charge": {
+        "matched": true,
+        "query_id": "28806910d9354239a6d65ea1ff625c97",
+        "snapshot_id": "5af1b522037eb4d4d0ec97be3434b3eca86f6bc8ac2d2e5432d2006521e4fe89",
+        "sql_sha256": "048c61c976b50f4e628502454bdf80dfe29ee8b1b45603f0c3c63ba589eb1cdb",
+        "rows": 1,
+        "status": "ok"
+      },
+      "average_charge": {
+        "matched": true,
+        "query_id": "7ab1e0c95c5e43e78753f3cd506248d5",
+        "snapshot_id": "5af1b522037eb4d4d0ec97be3434b3eca86f6bc8ac2d2e5432d2006521e4fe89",
+        "sql_sha256": "6f184bb1dc739099b085befcc7eb09ee37129d2a32f1b6d66f64d27479b30760",
+        "rows": 1,
+        "status": "ok"
+      },
+      "daily": {
+        "matched": true,
+        "query_id": "4dbc19ba40234d979f40eb5a0276c93a",
+        "snapshot_id": "5af1b522037eb4d4d0ec97be3434b3eca86f6bc8ac2d2e5432d2006521e4fe89",
+        "sql_sha256": "f53ac007260fe71580754dcd794b439253a0b94f17a4a9534f6b5254817ecab7",
+        "rows": 31,
+        "status": "ok"
+      },
+      "two_days": {
+        "matched": true,
+        "query_id": "86edf058577d48879a32d9d6bb81ed3e",
+        "snapshot_id": "5af1b522037eb4d4d0ec97be3434b3eca86f6bc8ac2d2e5432d2006521e4fe89",
+        "sql_sha256": "71125219f53c4a25d8c55aaa6005d1e89a602b5d155080eeaf868c17d1f82c8e",
+        "rows": 2,
+        "status": "ok"
+      },
+      "outside_window": {
+        "matched": true,
+        "query_id": "5d8d4752bb5e400dbeb5a43ab6b338bf",
+        "snapshot_id": "5af1b522037eb4d4d0ec97be3434b3eca86f6bc8ac2d2e5432d2006521e4fe89",
+        "sql_sha256": "1db56cdbb16fcbcf5db14ec4ea358683cd40879c5f91a8c62c2d4be8fbf7148a",
+        "rows": 1,
+        "status": "ok"
+      },
+      "platform_net_income": {
+        "matched": true
+      }
+    },
+    "clickhouse": {
+      "count": {
+        "matched": true,
+        "query_id": "3263ecbcd5c142ec9b57479149535592",
+        "snapshot_id": "5af1b522037eb4d4d0ec97be3434b3eca86f6bc8ac2d2e5432d2006521e4fe89",
+        "sql_sha256": "fa2679e8b59a61c178e374edffdd8b49c02b9234a5df614070a660917be57c1e",
+        "rows": 1,
+        "status": "ok"
+      },
+      "metered_fare": {
+        "matched": true,
+        "query_id": "a9288f46a9b8453ebf1bb4ede12f3015",
+        "snapshot_id": "5af1b522037eb4d4d0ec97be3434b3eca86f6bc8ac2d2e5432d2006521e4fe89",
+        "sql_sha256": "d4f3e119b33f3aaa9d64a83c29a7687d1f31d9f072492069f9783fe31c2b7a20",
+        "rows": 1,
+        "status": "ok"
+      },
+      "recorded_charge": {
+        "matched": true,
+        "query_id": "89dd4c23835b41738ec39bf411e36975",
+        "snapshot_id": "5af1b522037eb4d4d0ec97be3434b3eca86f6bc8ac2d2e5432d2006521e4fe89",
+        "sql_sha256": "46384f60d44a73c7a35750c4b2fcb8a49edc63d10e192f88c57ead6f20ff0e88",
+        "rows": 1,
+        "status": "ok"
+      },
+      "average_charge": {
+        "matched": true,
+        "query_id": "64f20f629a3a4306b48b29c83ef4c985",
+        "snapshot_id": "5af1b522037eb4d4d0ec97be3434b3eca86f6bc8ac2d2e5432d2006521e4fe89",
+        "sql_sha256": "fa81ff39d395b209409202926636834bdeafba16425b85ce3b6a1ee95bf45c3c",
+        "rows": 1,
+        "status": "ok"
+      },
+      "daily": {
+        "matched": true,
+        "query_id": "5a63fe562033427781e6d6b48257a257",
+        "snapshot_id": "5af1b522037eb4d4d0ec97be3434b3eca86f6bc8ac2d2e5432d2006521e4fe89",
+        "sql_sha256": "a8f9d0cd2d95e11dd008457a76e1bb0358722e7906f0fc0db014575d693a289c",
+        "rows": 31,
+        "status": "ok"
+      },
+      "two_days": {
+        "matched": true,
+        "query_id": "6f7ad2c4810949348b1a813a4f91c874",
+        "snapshot_id": "5af1b522037eb4d4d0ec97be3434b3eca86f6bc8ac2d2e5432d2006521e4fe89",
+        "sql_sha256": "8e602ddaada5a27ff6cd24ce4226e4d06d862f894ebeb46399277b66bad8c2a2",
+        "rows": 2,
+        "status": "ok"
+      },
+      "outside_window": {
+        "matched": true,
+        "query_id": "34a67cc468e8450c8bca654ffb959c5a",
+        "snapshot_id": "5af1b522037eb4d4d0ec97be3434b3eca86f6bc8ac2d2e5432d2006521e4fe89",
+        "sql_sha256": "ce70f08c2f3aea4c57a8069f6d8096f7dcbe6bb053f7ebdda800289f84753a1e",
+        "rows": 1,
+        "status": "ok"
+      },
+      "platform_net_income": {
+        "matched": true
+      }
+    }
+  }
+}

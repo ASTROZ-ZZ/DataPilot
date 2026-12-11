@@ -278,3 +278,15 @@ B2 已完成。最终专项 34 项通过（DeepSeek 30 项、NYC 4 项），新�
 负责人批准 P4.5 最终验收。P4.5-01、P4.5-02 为 `done`，Docker 运行保持 `deferred`。复用 HEAD `2252b1b` 的 B2 证据和 `3c9f689` 的 NYC 交付，已有 245 项测试和双引擎各 36/36。P5 是正式项目最后两个任务，当前 17/19，P5-01 与 P5-02 待方案审核。求职成果移出项目交付，路线图登记后续独立阶段。
 
 本轮仅整理规划文档：`PROGRESS.md`、`README.md`、`docs/TASKS.md`、`docs/ROADMAP.md`、`docs/PRD.md`、`docs/DECISIONS.md`、`docs/BENCHMARK.md`、`docs/P4_5_INTEGRATION.md`、`docs/DEEPSEEK.md`、`prompts/PROMPTS.md` 及新增 `docs/P5_EXECUTION_PLAN.md`。核对任务计数、预算计算、引用文件和 Git 差异。未修改代码，未重跑业务测试，正式实验与付费 API 调用 0 次，未启动临时服务。下一步等待负责人审批方案及独立费用授权。[执行方案](docs/P5_EXECUTION_PLAN.md)
+
+## P5-01 预实验断点 · 2026-12-11
+
+独立规划提交 `2358919`。复用了 P4.5 的 245 项与双引擎各 36/36 基线。新增 `scripts/p5_gold.py`、`benchmarks/p5/`、`llm/p5_budget.py`、`llm/p5_planner.py`、`p5_evaluation.py` 与专项测试。4 项离线专项通过，覆盖真实 DuckDB、权限拒绝、证据回放、使用量统计和台账续跑。未启动外部服务。
+
+12 道真实开发题已运行，每组三题，四组各有至少一个正确业务结果。全体 11/12。Direct 组的趋势 SQL 被引擎策略拒绝，失败记录完整保留。预实验共 12 次请求，13,213 输入 tokens（4,992 缓存命中）、1,518 输出 tokens，按官方峰值估算 US$0.004317852。保留 470 次，满足主矩阵 420 次和 8 次产品试用，即使保留 42 次可选复跑也在上限内。正式冻结前只在原受控 SQL 边界内改进月初表达式提示，并补充逐题用量。下一步冻结保留集、运行正式矩阵，另复核 NYC 8 项本地对账。[预实验记录](logs/p5/pilot.json)
+
+正式冻结断点。真实模型矩阵独立运行，冻结信息和每次发送前记录保存在 `logs/p5/budget.sqlite`，完成进度可查 `logs/p5/formal-console.log`。已在保留的 100,000 行 TLC 样本上通过 DuckDB 与 ClickHouse 各 8/8 项本地检查，独立对账复用 SQLite，临时库和回环进程退出。没有新增下载或向模型发送 NYC 数据。[NYC 逐项证据](logs/p5/nyc.json)
+
+正式评估断点。60 题四组共 240 槽位均完成。Direct、Full、无语义层、无 RAG 分别匹配 38/60、42/60、43/60、47/60。Full 可回答题严格匹配 31/48（64.6%），低于方案的 80% 目标，已请求负责人决定是否按实测验收。所有组权限题 4/4。固定候选中 156 个构造证据异常均未放行，201 个真实声明复验零误拒；真实证据门禁仍放行 8 个与独立金标不符的合法查询候选。P5 累计实际请求 262 次，293,392 输入及 40,333 输出 tokens，官方峰值费用估算 US$0.079592880。无可选复跑或产品请求。[评估报告](docs/P5_EVALUATION.md)
+
+P5-01 回归与交付断点。锁定同步及全量 pytest 249/249（91.78 秒），双引擎独立金标各 36/36，知识检索 24 题引用正确且 4/4 无答案预期，独立 Python 环境专项 41/41。NYC 快照绑定加强后双引擎复验仍各 8/8。Ruff、Git 差异、合成评估账目及图表 XML 检查通过。ClickHouse 已回收，未启动 FastAPI。Full 严格分数低于门槛，P5-01 的实际交付进入 review，P5-02 的入口开发和产品试用尚未开始。现有 HEAD 基线为 `2358919`。下一步等待负责人决定按实测验收或在新保留集验证改进。[全量回归](logs/p5/regression/pytest.log) · [逐题结果](benchmarks/p5/trial-evidence.json) · [NYC 最终复验](logs/p5/nyc-final.json)

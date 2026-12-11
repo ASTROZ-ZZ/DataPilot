@@ -56,3 +56,5 @@ P3-01 记录 10 万与 100 万订单的布局实测，区分可信宿主探针�
 P4 知识检索使用 [24 个独立预期](../benchmarks/p4_knowledge_cases.json)。20 个可回答问题的 Recall@3、Hit Rate@3 和 MRR 均为 1.0，4/4 无答案样本空返回。评估的是受控小语料中的检索表现。[结果与方法](KNOWLEDGE.md)
 
 P4 最终全量 230/230，DuckDB 与 ClickHouse 各 36/36。新增知识检索、回环 API、任务信号与报告证据回归。真实模型准确率与容器性能仍未测量。
+
+P5-01 已执行真实 DeepSeek 的 12 道开发题和 60 道保留题四组矩阵。完整组严格匹配 42/60，其中可回答题 31/48。真实 NYC 样本独立对账两个引擎各 8/8。[P5 实测报告](P5_EVALUATION.md) · [逐题记录](../benchmarks/p5/trial-evidence.json)

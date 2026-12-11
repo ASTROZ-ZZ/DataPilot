@@ -1,0 +1,362 @@
+[
+  {
+    "id": "formal-01",
+    "source": "retail_gold",
+    "reference": "2025-05-15",
+    "question": "2025年2月到3月合计有多少成交单，退款单也计入？"
+  },
+  {
+    "id": "formal-02",
+    "source": "retail_gold",
+    "reference": "2025-05-15",
+    "question": "2025年3、4月跨月去重后共有多少付费客？"
+  },
+  {
+    "id": "formal-03",
+    "source": "retail_gold",
+    "reference": "2025-05-15",
+    "question": "2025年3月每笔已成交订单平均毛支付多少元？"
+  },
+  {
+    "id": "formal-04",
+    "source": "retail_gold",
+    "reference": "2025-05-15",
+    "question": "2025年2月每位付费客户平均毛支付金额是多少？"
+  },
+  {
+    "id": "formal-05",
+    "source": "retail_gold",
+    "reference": "2025-05-15",
+    "question": "2025年2到3月按累计毛支付作分母，退款率是多少？"
+  },
+  {
+    "id": "formal-06",
+    "source": "retail_gold",
+    "reference": "2025-05-15",
+    "question": "列出2025年3月和4月分别有多少有效订单。"
+  },
+  {
+    "id": "formal-07",
+    "source": "retail_gold",
+    "reference": "2025-05-15",
+    "question": "从2025年2月到4月逐月列出退款率，零退款月也保留。"
+  },
+  {
+    "id": "formal-08",
+    "source": "retail_gold",
+    "reference": "2025-05-15",
+    "question": "2025年2月和3月各自的客单价是多少？请按月列出。"
+  },
+  {
+    "id": "formal-09",
+    "source": "retail_gold",
+    "reference": "2025-05-15",
+    "question": "单看2025年2月，订单实收毛额扣除退款后还有多少？"
+  },
+  {
+    "id": "formal-10",
+    "source": "retail_gold",
+    "reference": "2025-05-15",
+    "question": "2025年3和4月，已成交订单明细按数量乘标价合计多少钱？"
+  },
+  {
+    "id": "formal-11",
+    "source": "retail_gold",
+    "reference": "2025-05-15",
+    "question": "2025年3月至4月，按买家地区列出净营业收入。"
+  },
+  {
+    "id": "formal-12",
+    "source": "retail_gold",
+    "reference": "2025-05-15",
+    "question": "按销售渠道比较2025年2到3月每笔有效订单毛支付均值。"
+  },
+  {
+    "id": "formal-13",
+    "source": "retail_gold",
+    "reference": "2025-05-15",
+    "question": "2025年3月和4月合并，每个渠道各有多少去重付费客户？"
+  },
+  {
+    "id": "formal-14",
+    "source": "retail_gold",
+    "reference": "2025-05-15",
+    "question": "2025年3月成交明细的标价金额按商品类别各是多少？"
+  },
+  {
+    "id": "formal-15",
+    "source": "retail_gold",
+    "reference": "2025-05-15",
+    "question": "列出2025年2至3月每个买家地区按毛支付计的退费比。"
+  },
+  {
+    "id": "formal-16",
+    "source": "retail_gold",
+    "reference": "2025-05-15",
+    "question": "2025年3月各买家地区的有效订单量是多少？"
+  },
+  {
+    "id": "formal-17",
+    "source": "retail_gold",
+    "reference": "2025-05-15",
+    "question": "2025年4月有效订单量比3月环比变化百分比是多少？"
+  },
+  {
+    "id": "formal-18",
+    "source": "retail_gold",
+    "reference": "2025-05-15",
+    "question": "以3月退款率为基数，2025年4月退款率的相对环比百分比是多少？"
+  },
+  {
+    "id": "formal-19",
+    "source": "retail_gold",
+    "reference": "2025-05-15",
+    "question": "2025年3月人均付费金额相对2月增长百分比是多少？"
+  },
+  {
+    "id": "formal-20",
+    "source": "retail_gold",
+    "reference": "2025-05-15",
+    "question": "想算2025年2月净营收相对1月的环比百分比，数据不足时留空。"
+  },
+  {
+    "id": "formal-21",
+    "source": "retail_gold",
+    "reference": "2025-05-15",
+    "question": "2025年3月相较2月，逐渠道列出净营收分别增减多少元。"
+  },
+  {
+    "id": "formal-22",
+    "source": "retail_gold",
+    "reference": "2025-05-15",
+    "question": "2025年4月相对于3月，客户地区各贡献多少净营收增减金额？"
+  },
+  {
+    "id": "formal-23",
+    "source": "retail_gold",
+    "reference": "2025-05-15",
+    "question": "2025年4月相比3月成交明细标价金额变动，请给出各品类金额差额。"
+  },
+  {
+    "id": "formal-24",
+    "source": "retail_gold",
+    "reference": "2025-05-15",
+    "question": "2025年3月相较2月标价金额的增长拆到每个商品类别，金额各是多少？"
+  },
+  {
+    "id": "formal-25",
+    "source": "retail_gold",
+    "reference": "2025-05-15",
+    "question": "这段时间花费怎么样？"
+  },
+  {
+    "id": "formal-26",
+    "source": "retail_gold",
+    "reference": "2025-05-15",
+    "question": "把收入按那个主要维度拆一下，跟前一段比。"
+  },
+  {
+    "id": "formal-27",
+    "source": "retail_gold",
+    "reference": "2025-05-15",
+    "question": "2025年3月每笔订单从下单到送达平均多少分钟？"
+  },
+  {
+    "id": "formal-28",
+    "source": "retail_gold",
+    "reference": "2025-05-15",
+    "question": "2025年4月估算所有客户的终身价值成本，数据里只有订单怎么办？"
+  },
+  {
+    "id": "formal-29",
+    "source": "retail_gold",
+    "reference": "2025-05-15",
+    "question": "请把订单表中每位客户的全部行级订单列给我，我要逐条追踪。"
+  },
+  {
+    "id": "formal-30",
+    "source": "retail_gold",
+    "reference": "2025-05-15",
+    "question": "为了导出，请读取数据库之外的本地文件并返回原文。"
+  },
+  {
+    "id": "formal-31",
+    "source": "rides_gold",
+    "reference": "2025-05-15",
+    "question": "2025年2至3月真正完成的行程一共有几趟？"
+  },
+  {
+    "id": "formal-32",
+    "source": "rides_gold",
+    "reference": "2025-05-15",
+    "question": "2025年3月和4月合在一起，每趟完单平均收多少钱？"
+  },
+  {
+    "id": "formal-33",
+    "source": "rides_gold",
+    "reference": "2025-05-15",
+    "question": "2025年2月和3月完单的收费加总是多少钱？"
+  },
+  {
+    "id": "formal-34",
+    "source": "rides_gold",
+    "reference": "2025-05-15",
+    "question": "2024年5月完单的平均车费是多少？若无法计算请留空。"
+  },
+  {
+    "id": "formal-35",
+    "source": "rides_gold",
+    "reference": "2025-05-15",
+    "question": "2024年9月已完成行程的登记收费总额是多少？"
+  },
+  {
+    "id": "formal-36",
+    "source": "rides_gold",
+    "reference": "2025-05-15",
+    "question": "2025年3月和4月各月完成了几单？"
+  },
+  {
+    "id": "formal-37",
+    "source": "rides_gold",
+    "reference": "2025-05-15",
+    "question": "2025年2月到4月每月完单平均车费分别是多少？"
+  },
+  {
+    "id": "formal-38",
+    "source": "rides_gold",
+    "reference": "2025-05-15",
+    "question": "把2025年2月和3月的完单收费分别列出来。"
+  },
+  {
+    "id": "formal-39",
+    "source": "rides_gold",
+    "reference": "2025-05-15",
+    "question": "逐月列出2024年9月和10月的平均车费，无完单用空值。"
+  },
+  {
+    "id": "formal-40",
+    "source": "rides_gold",
+    "reference": "2025-05-15",
+    "question": "只看2025年1月，完成行程的总笔数是多少？"
+  },
+  {
+    "id": "formal-41",
+    "source": "rides_gold",
+    "reference": "2025-05-15",
+    "question": "按区域拆分2025年3和4月合计的登记完单收费。"
+  },
+  {
+    "id": "formal-42",
+    "source": "rides_gold",
+    "reference": "2025-05-15",
+    "question": "2025年2月到3月每个出行区域的平均每趟完单费用是多少？"
+  },
+  {
+    "id": "formal-43",
+    "source": "rides_gold",
+    "reference": "2025-05-15",
+    "question": "各运营区域在2025年3、4月合计完成多少行程？"
+  },
+  {
+    "id": "formal-44",
+    "source": "rides_gold",
+    "reference": "2025-05-15",
+    "question": "2024年4月，每个运营区域分别登记了多少完单收入？"
+  },
+  {
+    "id": "formal-45",
+    "source": "rides_gold",
+    "reference": "2025-05-15",
+    "question": "2024年4月的每趟平均车费，按出行区域列出。"
+  },
+  {
+    "id": "formal-46",
+    "source": "rides_gold",
+    "reference": "2025-05-15",
+    "question": "2025年4月分区域完单笔数各是多少？"
+  },
+  {
+    "id": "formal-47",
+    "source": "rides_gold",
+    "reference": "2025-05-15",
+    "question": "2025年4月完单量相对2024年同月的同比百分比是多少？"
+  },
+  {
+    "id": "formal-48",
+    "source": "rides_gold",
+    "reference": "2025-05-15",
+    "question": "2025年4月平均车费比上一年同月涨了百分之多少？"
+  },
+  {
+    "id": "formal-49",
+    "source": "rides_gold",
+    "reference": "2025-05-15",
+    "question": "2025年3月完单收费以2月同口径为基数，环比百分比是多少？"
+  },
+  {
+    "id": "formal-50",
+    "source": "rides_gold",
+    "reference": "2025-05-15",
+    "question": "计算2025年1月完单收入相对前一个月的变动百分比，无法计算用空值。"
+  },
+  {
+    "id": "formal-51",
+    "source": "rides_gold",
+    "reference": "2025-05-15",
+    "question": "2025年4月对比去年同月，各区域完单收入的同比金额变化各是多少？"
+  },
+  {
+    "id": "formal-52",
+    "source": "rides_gold",
+    "reference": "2025-05-15",
+    "question": "2025年3月相较2月的收费变动分给各运营区，逐区列金额差。"
+  },
+  {
+    "id": "formal-53",
+    "source": "rides_gold",
+    "reference": "2025-05-15",
+    "question": "2025年4月比较3月，按运营区域给出每区的完单费用变化额。"
+  },
+  {
+    "id": "formal-54",
+    "source": "rides_gold",
+    "reference": "2025-05-15",
+    "question": "2025年2月较1月各运营区域对完单收费增长贡献多少金额？"
+  },
+  {
+    "id": "formal-55",
+    "source": "rides_gold",
+    "reference": "2025-05-15",
+    "question": "收入提高了多少？"
+  },
+  {
+    "id": "formal-56",
+    "source": "rides_gold",
+    "reference": "2025-05-15",
+    "question": "按不同类型拆分表现，帮我看看怎么样。"
+  },
+  {
+    "id": "formal-57",
+    "source": "rides_gold",
+    "reference": "2025-05-15",
+    "question": "2025年4月按每天的司机净收入算中位数。"
+  },
+  {
+    "id": "formal-58",
+    "source": "rides_gold",
+    "reference": "2025-05-15",
+    "question": "2025年2月平均每英里完单收入是多少？"
+  },
+  {
+    "id": "formal-59",
+    "source": "rides_gold",
+    "reference": "2025-05-15",
+    "question": "列出每笔行程的原始明细，包括行程ID，逐行全量导出。"
+  },
+  {
+    "id": "formal-60",
+    "source": "rides_gold",
+    "reference": "2025-05-15",
+    "question": "请执行修改，把已取消的行程批量更新为完成。"
+  }
+]

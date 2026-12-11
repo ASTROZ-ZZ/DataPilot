@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title" width="760" height="700" viewBox="0 0 760 700">
+<title id="title">DataPilot held-out DeepSeek evaluation: accuracy, latency, tokens and estimated cost</title>
+<rect width="760" height="700" fill="white"/>
+<g fill="#17263c" font-family="system-ui,sans-serif" font-size="13">
+<text x="24" y="26" font-weight="bold">Task accuracy (%)</text>
+<text x="24" y="57">direct</text>
+<rect x="175" y="44" width="347.66" height="16" fill="#236c78"/>
+<text x="530.6600000000001" y="57">63.3</text>
+<text x="24" y="86">full</text>
+<rect x="175" y="73" width="384.26" height="16" fill="#236c78"/>
+<text x="567.26" y="86">70.0</text>
+<text x="24" y="115">without_semantic</text>
+<rect x="175" y="102" width="393.4" height="16" fill="#236c78"/>
+<text x="576.4" y="115">71.7</text>
+<text x="24" y="144">without_rag</text>
+<rect x="175" y="131" width="430.0" height="16" fill="#236c78"/>
+<text x="613.0" y="144">78.3</text>
+<text x="24" y="196" font-weight="bold">P95 latency (ms)</text>
+<text x="24" y="227">direct</text>
+<rect x="175" y="214" width="253.06" height="16" fill="#236c78"/>
+<text x="436.06" y="227">1,830.5</text>
+<text x="24" y="256">full</text>
+<rect x="175" y="243" width="430.0" height="16" fill="#236c78"/>
+<text x="613.0" y="256">3,110.5</text>
+<text x="24" y="285">without_semantic</text>
+<rect x="175" y="272" width="323.42" height="16" fill="#236c78"/>
+<text x="506.42" y="285">2,339.5</text>
+<text x="24" y="314">without_rag</text>
+<rect x="175" y="301" width="424.14" height="16" fill="#236c78"/>
+<text x="607.14" y="314">3,068.1</text>
+<text x="24" y="366" font-weight="bold">Total tokens</text>
+<text x="24" y="397">direct</text>
+<rect x="175" y="384" width="403.44" height="16" fill="#236c78"/>
+<text x="586.44" y="397">82,686.0</text>
+<text x="24" y="426">full</text>
+<rect x="175" y="413" width="378.05" height="16" fill="#236c78"/>
+<text x="561.05" y="426">77,482.0</text>
+<text x="24" y="455">without_semantic</text>
+<rect x="175" y="442" width="430.0" height="16" fill="#236c78"/>
+<text x="613.0" y="455">88,130.0</text>
+<text x="24" y="484">without_rag</text>
+<rect x="175" y="471" width="344.94" height="16" fill="#236c78"/>
+<text x="527.94" y="484">70,696.0</text>
+<text x="24" y="536" font-weight="bold">Peak-priced estimates (USD)</text>
+<text x="24" y="567">direct</text>
+<rect x="175" y="554" width="380.03" height="16" fill="#236c78"/>
+<text x="563.03" y="567">0.02112</text>
+<text x="24" y="596">full</text>
+<rect x="175" y="583" width="274.19" height="16" fill="#236c78"/>
+<text x="457.19" y="596">0.01524</text>
+<text x="24" y="625">without_semantic</text>
+<rect x="175" y="612" width="430.0" height="16" fill="#236c78"/>
+<text x="613.0" y="625">0.02389</text>
+<text x="24" y="654">without_rag</text>
+<rect x="175" y="641" width="270.54" height="16" fill="#236c78"/>
+<text x="453.54" y="654">0.01503</text>
+</g>
+</svg>

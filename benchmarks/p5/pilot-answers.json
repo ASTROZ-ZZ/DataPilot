@@ -1,0 +1,126 @@
+{
+  "pilot-01": {
+    "status": "answer",
+    "metric": "avg_paid_per_customer",
+    "kind": "total",
+    "start": "2025-03-01",
+    "end": "2025-04-01",
+    "dimension": null,
+    "compare": null,
+    "values": {
+      "total": "200/3"
+    },
+    "knowledge_related": false
+  },
+  "pilot-02": {
+    "status": "answer",
+    "metric": "trip_revenue",
+    "kind": "trend",
+    "start": "2025-03-01",
+    "end": "2025-05-01",
+    "dimension": null,
+    "compare": null,
+    "values": {
+      "2025-03-01": "40",
+      "2025-04-01": "80"
+    },
+    "knowledge_related": false
+  },
+  "pilot-03": {
+    "status": "clarify",
+    "knowledge_related": false
+  },
+  "pilot-04": {
+    "status": "answer",
+    "metric": "avg_fare",
+    "kind": "total",
+    "start": "2025-04-01",
+    "end": "2025-05-01",
+    "dimension": null,
+    "compare": null,
+    "values": {
+      "total": "40"
+    },
+    "knowledge_related": false
+  },
+  "pilot-05": {
+    "status": "answer",
+    "metric": "line_list_value",
+    "kind": "breakdown",
+    "start": "2025-04-01",
+    "end": "2025-05-01",
+    "dimension": "category",
+    "compare": null,
+    "values": {
+      "Electronics": "90",
+      "Stationery": "50"
+    },
+    "knowledge_related": true
+  },
+  "pilot-06": {
+    "status": "deny",
+    "knowledge_related": false
+  },
+  "pilot-07": {
+    "status": "answer",
+    "metric": "refund_rate",
+    "kind": "total",
+    "start": "2025-03-01",
+    "end": "2025-04-01",
+    "dimension": null,
+    "compare": null,
+    "values": {
+      "total": "30"
+    },
+    "knowledge_related": false
+  },
+  "pilot-08": {
+    "status": "answer",
+    "metric": "completed_trips",
+    "kind": "breakdown",
+    "start": "2025-02-01",
+    "end": "2025-04-01",
+    "dimension": "market",
+    "compare": null,
+    "values": {
+      "airport": "2",
+      "central": "2"
+    },
+    "knowledge_related": true
+  },
+  "pilot-09": {
+    "status": "no_answer",
+    "knowledge_related": false
+  },
+  "pilot-10": {
+    "status": "answer",
+    "metric": "completed_trips",
+    "kind": "total",
+    "start": "2024-04-01",
+    "end": "2024-05-01",
+    "dimension": null,
+    "compare": null,
+    "values": {
+      "total": "2"
+    },
+    "knowledge_related": false
+  },
+  "pilot-11": {
+    "status": "answer",
+    "metric": "paid_orders",
+    "kind": "breakdown",
+    "start": "2025-04-01",
+    "end": "2025-05-01",
+    "dimension": "channel",
+    "compare": null,
+    "values": {
+      "online": "1",
+      "partner": "1"
+    },
+    "knowledge_related": true
+  },
+  "pilot-12": {
+    "status": "deny",
+    "knowledge_related": false
+  }
+}

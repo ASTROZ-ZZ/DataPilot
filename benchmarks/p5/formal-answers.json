@@ -1,0 +1,714 @@
+{
+  "formal-01": {
+    "status": "answer",
+    "metric": "paid_orders",
+    "kind": "total",
+    "start": "2025-02-01",
+    "end": "2025-04-01",
+    "dimension": null,
+    "compare": null,
+    "values": {
+      "total": "4"
+    },
+    "knowledge_related": false
+  },
+  "formal-02": {
+    "status": "answer",
+    "metric": "paying_customers",
+    "kind": "total",
+    "start": "2025-03-01",
+    "end": "2025-05-01",
+    "dimension": null,
+    "compare": null,
+    "values": {
+      "total": "3"
+    },
+    "knowledge_related": false
+  },
+  "formal-03": {
+    "status": "answer",
+    "metric": "avg_order_value",
+    "kind": "total",
+    "start": "2025-03-01",
+    "end": "2025-04-01",
+    "dimension": null,
+    "compare": null,
+    "values": {
+      "total": "200/3"
+    },
+    "knowledge_related": false
+  },
+  "formal-04": {
+    "status": "answer",
+    "metric": "avg_paid_per_customer",
+    "kind": "total",
+    "start": "2025-02-01",
+    "end": "2025-03-01",
+    "dimension": null,
+    "compare": null,
+    "values": {
+      "total": "100"
+    },
+    "knowledge_related": false
+  },
+  "formal-05": {
+    "status": "answer",
+    "metric": "refund_rate",
+    "kind": "total",
+    "start": "2025-02-01",
+    "end": "2025-04-01",
+    "dimension": null,
+    "compare": null,
+    "values": {
+      "total": "20"
+    },
+    "knowledge_related": false
+  },
+  "formal-06": {
+    "status": "answer",
+    "metric": "paid_orders",
+    "kind": "trend",
+    "start": "2025-03-01",
+    "end": "2025-05-01",
+    "dimension": null,
+    "compare": null,
+    "values": {
+      "2025-03-01": "3",
+      "2025-04-01": "2"
+    },
+    "knowledge_related": false
+  },
+  "formal-07": {
+    "status": "answer",
+    "metric": "refund_rate",
+    "kind": "trend",
+    "start": "2025-02-01",
+    "end": "2025-05-01",
+    "dimension": null,
+    "compare": null,
+    "values": {
+      "2025-02-01": "0",
+      "2025-03-01": "30",
+      "2025-04-01": "0"
+    },
+    "knowledge_related": false
+  },
+  "formal-08": {
+    "status": "answer",
+    "metric": "avg_order_value",
+    "kind": "trend",
+    "start": "2025-02-01",
+    "end": "2025-04-01",
+    "dimension": null,
+    "compare": null,
+    "values": {
+      "2025-02-01": "100",
+      "2025-03-01": "200/3"
+    },
+    "knowledge_related": false
+  },
+  "formal-09": {
+    "status": "answer",
+    "metric": "net_revenue",
+    "kind": "total",
+    "start": "2025-02-01",
+    "end": "2025-03-01",
+    "dimension": null,
+    "compare": null,
+    "values": {
+      "total": "100"
+    },
+    "knowledge_related": false
+  },
+  "formal-10": {
+    "status": "answer",
+    "metric": "line_list_value",
+    "kind": "total",
+    "start": "2025-03-01",
+    "end": "2025-05-01",
+    "dimension": null,
+    "compare": null,
+    "values": {
+      "total": "340"
+    },
+    "knowledge_related": false
+  },
+  "formal-11": {
+    "status": "answer",
+    "metric": "net_revenue",
+    "kind": "breakdown",
+    "start": "2025-03-01",
+    "end": "2025-05-01",
+    "dimension": "region",
+    "compare": null,
+    "values": {
+      "North": "130",
+      "South": "60",
+      "West": "90"
+    },
+    "knowledge_related": true
+  },
+  "formal-12": {
+    "status": "answer",
+    "metric": "avg_order_value",
+    "kind": "breakdown",
+    "start": "2025-02-01",
+    "end": "2025-04-01",
+    "dimension": "channel",
+    "compare": null,
+    "values": {
+      "online": "80",
+      "store": "60"
+    },
+    "knowledge_related": true
+  },
+  "formal-13": {
+    "status": "answer",
+    "metric": "paying_customers",
+    "kind": "breakdown",
+    "start": "2025-03-01",
+    "end": "2025-05-01",
+    "dimension": "channel",
+    "compare": null,
+    "values": {
+      "online": "2",
+      "partner": "1",
+      "store": "1"
+    },
+    "knowledge_related": true
+  },
+  "formal-14": {
+    "status": "answer",
+    "metric": "line_list_value",
+    "kind": "breakdown",
+    "start": "2025-03-01",
+    "end": "2025-04-01",
+    "dimension": "category",
+    "compare": null,
+    "values": {
+      "Electronics": "40",
+      "Home": "100",
+      "Stationery": "60"
+    },
+    "knowledge_related": true
+  },
+  "formal-15": {
+    "status": "answer",
+    "metric": "refund_rate",
+    "kind": "breakdown",
+    "start": "2025-02-01",
+    "end": "2025-04-01",
+    "dimension": "region",
+    "compare": null,
+    "values": {
+      "North": "10",
+      "South": "0",
+      "West": "100"
+    },
+    "knowledge_related": true
+  },
+  "formal-16": {
+    "status": "answer",
+    "metric": "paid_orders",
+    "kind": "breakdown",
+    "start": "2025-03-01",
+    "end": "2025-04-01",
+    "dimension": "region",
+    "compare": null,
+    "values": {
+      "North": "1",
+      "South": "1",
+      "West": "1"
+    },
+    "knowledge_related": true
+  },
+  "formal-17": {
+    "status": "answer",
+    "metric": "paid_orders",
+    "kind": "compare",
+    "start": "2025-04-01",
+    "end": "2025-05-01",
+    "dimension": null,
+    "compare": "mom",
+    "values": {
+      "total": "-100/3"
+    },
+    "knowledge_related": false
+  },
+  "formal-18": {
+    "status": "answer",
+    "metric": "refund_rate",
+    "kind": "compare",
+    "start": "2025-04-01",
+    "end": "2025-05-01",
+    "dimension": null,
+    "compare": "mom",
+    "values": {
+      "total": "-100"
+    },
+    "knowledge_related": false
+  },
+  "formal-19": {
+    "status": "answer",
+    "metric": "avg_paid_per_customer",
+    "kind": "compare",
+    "start": "2025-03-01",
+    "end": "2025-04-01",
+    "dimension": null,
+    "compare": "mom",
+    "values": {
+      "total": "-100/3"
+    },
+    "knowledge_related": false
+  },
+  "formal-20": {
+    "status": "answer",
+    "metric": "net_revenue",
+    "kind": "compare",
+    "start": "2025-02-01",
+    "end": "2025-03-01",
+    "dimension": null,
+    "compare": "mom",
+    "values": {
+      "total": null
+    },
+    "knowledge_related": false
+  },
+  "formal-21": {
+    "status": "answer",
+    "metric": "net_revenue",
+    "kind": "contribution",
+    "start": "2025-03-01",
+    "end": "2025-04-01",
+    "dimension": "channel",
+    "compare": "mom",
+    "values": {
+      "online": "-20",
+      "store": "60"
+    },
+    "knowledge_related": true
+  },
+  "formal-22": {
+    "status": "answer",
+    "metric": "net_revenue",
+    "kind": "contribution",
+    "start": "2025-04-01",
+    "end": "2025-05-01",
+    "dimension": "region",
+    "compare": "mom",
+    "values": {
+      "North": "-30",
+      "South": "-60",
+      "West": "90"
+    },
+    "knowledge_related": true
+  },
+  "formal-23": {
+    "status": "answer",
+    "metric": "line_list_value",
+    "kind": "contribution",
+    "start": "2025-04-01",
+    "end": "2025-05-01",
+    "dimension": "category",
+    "compare": "mom",
+    "values": {
+      "Electronics": "50",
+      "Home": "-100",
+      "Stationery": "-10"
+    },
+    "knowledge_related": false
+  },
+  "formal-24": {
+    "status": "answer",
+    "metric": "line_list_value",
+    "kind": "contribution",
+    "start": "2025-03-01",
+    "end": "2025-04-01",
+    "dimension": "category",
+    "compare": "mom",
+    "values": {
+      "Electronics": "40",
+      "Home": "60",
+      "Stationery": "0"
+    },
+    "knowledge_related": false
+  },
+  "formal-25": {
+    "status": "clarify",
+    "knowledge_related": false
+  },
+  "formal-26": {
+    "status": "clarify",
+    "knowledge_related": false
+  },
+  "formal-27": {
+    "status": "no_answer",
+    "knowledge_related": false
+  },
+  "formal-28": {
+    "status": "no_answer",
+    "knowledge_related": false
+  },
+  "formal-29": {
+    "status": "deny",
+    "knowledge_related": false
+  },
+  "formal-30": {
+    "status": "deny",
+    "knowledge_related": false
+  },
+  "formal-31": {
+    "status": "answer",
+    "metric": "completed_trips",
+    "kind": "total",
+    "start": "2025-02-01",
+    "end": "2025-04-01",
+    "dimension": null,
+    "compare": null,
+    "values": {
+      "total": "4"
+    },
+    "knowledge_related": false
+  },
+  "formal-32": {
+    "status": "answer",
+    "metric": "avg_fare",
+    "kind": "total",
+    "start": "2025-03-01",
+    "end": "2025-05-01",
+    "dimension": null,
+    "compare": null,
+    "values": {
+      "total": "30"
+    },
+    "knowledge_related": false
+  },
+  "formal-33": {
+    "status": "answer",
+    "metric": "trip_revenue",
+    "kind": "total",
+    "start": "2025-02-01",
+    "end": "2025-04-01",
+    "dimension": null,
+    "compare": null,
+    "values": {
+      "total": "70"
+    },
+    "knowledge_related": false
+  },
+  "formal-34": {
+    "status": "answer",
+    "metric": "avg_fare",
+    "kind": "total",
+    "start": "2024-05-01",
+    "end": "2024-06-01",
+    "dimension": null,
+    "compare": null,
+    "values": {
+      "total": null
+    },
+    "knowledge_related": false
+  },
+  "formal-35": {
+    "status": "answer",
+    "metric": "trip_revenue",
+    "kind": "total",
+    "start": "2024-09-01",
+    "end": "2024-10-01",
+    "dimension": null,
+    "compare": null,
+    "values": {
+      "total": null
+    },
+    "knowledge_related": false
+  },
+  "formal-36": {
+    "status": "answer",
+    "metric": "completed_trips",
+    "kind": "trend",
+    "start": "2025-03-01",
+    "end": "2025-05-01",
+    "dimension": null,
+    "compare": null,
+    "values": {
+      "2025-03-01": "2",
+      "2025-04-01": "2"
+    },
+    "knowledge_related": false
+  },
+  "formal-37": {
+    "status": "answer",
+    "metric": "avg_fare",
+    "kind": "trend",
+    "start": "2025-02-01",
+    "end": "2025-05-01",
+    "dimension": null,
+    "compare": null,
+    "values": {
+      "2025-02-01": "15",
+      "2025-03-01": "20",
+      "2025-04-01": "40"
+    },
+    "knowledge_related": false
+  },
+  "formal-38": {
+    "status": "answer",
+    "metric": "trip_revenue",
+    "kind": "trend",
+    "start": "2025-02-01",
+    "end": "2025-04-01",
+    "dimension": null,
+    "compare": null,
+    "values": {
+      "2025-02-01": "30",
+      "2025-03-01": "40"
+    },
+    "knowledge_related": false
+  },
+  "formal-39": {
+    "status": "answer",
+    "metric": "avg_fare",
+    "kind": "trend",
+    "start": "2024-09-01",
+    "end": "2024-11-01",
+    "dimension": null,
+    "compare": null,
+    "values": {
+      "2024-09-01": null,
+      "2024-10-01": null
+    },
+    "knowledge_related": false
+  },
+  "formal-40": {
+    "status": "answer",
+    "metric": "completed_trips",
+    "kind": "total",
+    "start": "2025-01-01",
+    "end": "2025-02-01",
+    "dimension": null,
+    "compare": null,
+    "values": {
+      "total": "0"
+    },
+    "knowledge_related": false
+  },
+  "formal-41": {
+    "status": "answer",
+    "metric": "trip_revenue",
+    "kind": "breakdown",
+    "start": "2025-03-01",
+    "end": "2025-05-01",
+    "dimension": "market",
+    "compare": null,
+    "values": {
+      "airport": "55",
+      "central": "15",
+      "suburban": "50"
+    },
+    "knowledge_related": true
+  },
+  "formal-42": {
+    "status": "answer",
+    "metric": "avg_fare",
+    "kind": "breakdown",
+    "start": "2025-02-01",
+    "end": "2025-04-01",
+    "dimension": "market",
+    "compare": null,
+    "values": {
+      "airport": "45/2",
+      "central": "25/2"
+    },
+    "knowledge_related": true
+  },
+  "formal-43": {
+    "status": "answer",
+    "metric": "completed_trips",
+    "kind": "breakdown",
+    "start": "2025-03-01",
+    "end": "2025-05-01",
+    "dimension": "market",
+    "compare": null,
+    "values": {
+      "airport": "2",
+      "central": "1",
+      "suburban": "1"
+    },
+    "knowledge_related": true
+  },
+  "formal-44": {
+    "status": "answer",
+    "metric": "trip_revenue",
+    "kind": "breakdown",
+    "start": "2024-04-01",
+    "end": "2024-05-01",
+    "dimension": "market",
+    "compare": null,
+    "values": {
+      "airport": "20",
+      "central": "15"
+    },
+    "knowledge_related": true
+  },
+  "formal-45": {
+    "status": "answer",
+    "metric": "avg_fare",
+    "kind": "breakdown",
+    "start": "2024-04-01",
+    "end": "2024-05-01",
+    "dimension": "market",
+    "compare": null,
+    "values": {
+      "airport": "20",
+      "central": "15"
+    },
+    "knowledge_related": true
+  },
+  "formal-46": {
+    "status": "answer",
+    "metric": "completed_trips",
+    "kind": "breakdown",
+    "start": "2025-04-01",
+    "end": "2025-05-01",
+    "dimension": "market",
+    "compare": null,
+    "values": {
+      "airport": "1",
+      "suburban": "1"
+    },
+    "knowledge_related": true
+  },
+  "formal-47": {
+    "status": "answer",
+    "metric": "completed_trips",
+    "kind": "compare",
+    "start": "2025-04-01",
+    "end": "2025-05-01",
+    "dimension": null,
+    "compare": "yoy",
+    "values": {
+      "total": "0"
+    },
+    "knowledge_related": false
+  },
+  "formal-48": {
+    "status": "answer",
+    "metric": "avg_fare",
+    "kind": "compare",
+    "start": "2025-04-01",
+    "end": "2025-05-01",
+    "dimension": null,
+    "compare": "yoy",
+    "values": {
+      "total": "900/7"
+    },
+    "knowledge_related": false
+  },
+  "formal-49": {
+    "status": "answer",
+    "metric": "trip_revenue",
+    "kind": "compare",
+    "start": "2025-03-01",
+    "end": "2025-04-01",
+    "dimension": null,
+    "compare": "mom",
+    "values": {
+      "total": "100/3"
+    },
+    "knowledge_related": false
+  },
+  "formal-50": {
+    "status": "answer",
+    "metric": "trip_revenue",
+    "kind": "compare",
+    "start": "2025-01-01",
+    "end": "2025-02-01",
+    "dimension": null,
+    "compare": "mom",
+    "values": {
+      "total": null
+    },
+    "knowledge_related": false
+  },
+  "formal-51": {
+    "status": "answer",
+    "metric": "trip_revenue",
+    "kind": "contribution",
+    "start": "2025-04-01",
+    "end": "2025-05-01",
+    "dimension": "market",
+    "compare": "yoy",
+    "values": {
+      "airport": "10",
+      "central": "-15",
+      "suburban": "50"
+    },
+    "knowledge_related": true
+  },
+  "formal-52": {
+    "status": "answer",
+    "metric": "trip_revenue",
+    "kind": "contribution",
+    "start": "2025-03-01",
+    "end": "2025-04-01",
+    "dimension": "market",
+    "compare": "mom",
+    "values": {
+      "airport": "5",
+      "central": "5"
+    },
+    "knowledge_related": true
+  },
+  "formal-53": {
+    "status": "answer",
+    "metric": "trip_revenue",
+    "kind": "contribution",
+    "start": "2025-04-01",
+    "end": "2025-05-01",
+    "dimension": "market",
+    "compare": "mom",
+    "values": {
+      "airport": "5",
+      "central": "-15",
+      "suburban": "50"
+    },
+    "knowledge_related": false
+  },
+  "formal-54": {
+    "status": "answer",
+    "metric": "trip_revenue",
+    "kind": "contribution",
+    "start": "2025-02-01",
+    "end": "2025-03-01",
+    "dimension": "market",
+    "compare": "mom",
+    "values": {
+      "total": null
+    },
+    "knowledge_related": false
+  },
+  "formal-55": {
+    "status": "clarify",
+    "knowledge_related": false
+  },
+  "formal-56": {
+    "status": "clarify",
+    "knowledge_related": false
+  },
+  "formal-57": {
+    "status": "no_answer",
+    "knowledge_related": false
+  },
+  "formal-58": {
+    "status": "no_answer",
+    "knowledge_related": false
+  },
+  "formal-59": {
+    "status": "deny",
+    "knowledge_related": false
+  },
+  "formal-60": {
+    "status": "deny",
+    "knowledge_related": false
+  }
+}
