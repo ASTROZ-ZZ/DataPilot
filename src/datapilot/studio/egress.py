@@ -9,10 +9,17 @@ from decimal import Decimal
 from hashlib import sha256
 from pathlib import Path
 
+from openai import DefaultHttpxClient, OpenAI
 from pydantic import Field
 
-from datapilot.llm.adapter import ModelSettings
-from datapilot.llm.models import ModelError, ModelErrorCode, ToolDefinition
+from datapilot.llm.adapter import ModelSettings, OpenAICompatibleModel
+from datapilot.llm.models import (
+    ModelError,
+    ModelErrorCode,
+    ModelReply,
+    ToolCall,
+    ToolDefinition,
+)
 from datapilot.llm.p5_budget import (
     COST_CAP,
     INPUT_RESERVE,
@@ -22,7 +29,6 @@ from datapilot.llm.p5_budget import (
 )
 from datapilot.llm.product_budget import ProductLedger
 from datapilot.llm.r1_budget import ACTUAL_INPUT_CAP, NOMINAL_INPUT_CAP, REQUEST_CAP
-from datapilot.p5_evaluation import adapter
 from datapilot.semantic.registry import Definition
 from datapilot.studio.metrics import metrics
 from datapilot.studio.specs import FieldRef, Key, SourceId, StudioError, Text
@@ -39,6 +45,72 @@ CAPS = {
     "retry": 8,
 }
 LEDGER = Path("logs/p5/budget.sqlite")
+
+
+class SingleDecisionAdapter(OpenAICompatibleModel):
+    """Expansion-only decoder with one named function and no partial batch execution."""
+
+    def __init__(self, settings, *, client, ledger):
+        super().__init__(settings, client=client)
+        self.ledger = ledger
+
+    def complete(self, context, tools):
+        self.ledger.require_capacity(STAGE, 1)
+        if len(tools) != 1:
+            raise ModelError(ModelErrorCode.RESPONSE)
+        tool = tools[0]
+        response, usage = self._create(
+            self._messages(context),
+            tools=[
+                {
+                    "type": "function",
+                    "function": {
+                        "name": tool.name,
+                        "description": tool.description,
+                        "parameters": tool.parameters,
+                    },
+                }
+            ],
+            tool_choice={"type": "function", "function": {"name": tool.name}},
+        )
+        try:
+            [choice] = response.choices
+            [call] = (
+                choice.message.tool_calls
+                if choice.finish_reason == "tool_calls"
+                else ()
+            )
+            if (
+                call.type != "function"
+                or call.function.name != tool.name
+                or not isinstance(call.id, str)
+                or not 1 <= len(call.id) <= 256
+                or not isinstance(json.loads(call.function.arguments), dict)
+            ):
+                raise ValueError
+        except (ValueError, TypeError, AttributeError):
+            raise ModelError(ModelErrorCode.RESPONSE) from None
+        return ModelReply(
+            ToolCall(call.function.name, call.function.arguments, call.id), usage
+        )
+
+
+def expansion_adapter(settings, ledger, transport=None):
+    if settings.provider != "deepseek" or settings.model != "deepseek-flash":
+        raise ModelError(ModelErrorCode.CONFIG)
+    client = OpenAI(
+        api_key=settings.api_key,
+        max_retries=0,
+        http_client=DefaultHttpxClient(
+            follow_redirects=False,
+            trust_env=False,
+            transport=transport,
+            event_hooks={"request": [ledger.before], "response": [ledger.after]},
+        ),
+    )
+    return SingleDecisionAdapter(
+        replace(settings, max_output_tokens=512), client=client, ledger=ledger
+    )
 
 
 class ExpansionLedger(ProductLedger):
@@ -248,6 +320,38 @@ class GovernedModel:
                 )
             elif item.get("task_id") in self.approved_observations:
                 sanitized.append(self.approved_observations[item["task_id"]])
+        folded = len(tools) == 2 and {tool.name for tool in tools} == {
+            "analyze",
+            "finish",
+        }
+        if folded:
+            options = {}
+            definitions = {}
+            for option in tools:
+                schema = dict(option.parameters)
+                definitions.update(schema.pop("$defs", {}))
+                options[option.name] = schema
+            tools = (
+                ToolDefinition(
+                    "choose_next",
+                    "Choose exactly one action and supply only its corresponding object.",
+                    {
+                        "type": "object",
+                        "additionalProperties": False,
+                        "required": ["choice"],
+                        "properties": {
+                            "choice": {"type": "string", "enum": ["analyze", "finish"]},
+                            **options,
+                        },
+                        "$defs": definitions,
+                    },
+                ),
+            )
+            context = replace(
+                context,
+                system_prompt=(context.system_prompt or "")
+                + " Use choose_next once, with choice equal to analyze or finish and only the matching arguments. Never call tools in parallel.",
+            )
         name = f"{self.purpose}:{self.run_id}:{self.counter}"
         existing = self.ledger.begin(STAGE, name, 1)
         if existing is not None:
@@ -257,7 +361,28 @@ class GovernedModel:
                 replace(context, observations=tuple(sanitized), last_tool_call=None),
                 tools,
             )
-            return reply
+            if not folded:
+                return reply
+            try:
+                if reply.call.name != "choose_next":
+                    raise ValueError
+                proposal = json.loads(reply.call.arguments)
+                selected = proposal["choice"]
+                if selected not in {"analyze", "finish"} or set(proposal) != {
+                    "choice",
+                    selected,
+                }:
+                    raise ValueError
+            except (ValueError, TypeError, KeyError):
+                raise ModelError(ModelErrorCode.RESPONSE) from None
+            return ModelReply(
+                ToolCall(
+                    selected,
+                    json.dumps(proposal[selected], ensure_ascii=False),
+                    reply.call.call_id,
+                ),
+                reply.usage,
+            )
         finally:
             if self.ledger.attempts():
                 self.ledger.complete(
@@ -286,7 +411,7 @@ def paid_model(store, source, question, purpose, key, limit):
         ledger.check_history()
         ledger.trace = (STAGE, f"{purpose}:{key}:estimate", 1)
         ledger.require_capacity(STAGE, limit)
-        client = adapter(settings, ledger)
+        client = expansion_adapter(settings, ledger)
         try:
             yield GovernedModel(store, permit, ledger, client, purpose, key, limit)
         finally:

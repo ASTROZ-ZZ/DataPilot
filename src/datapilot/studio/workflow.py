@@ -395,6 +395,11 @@ def run_analysis(
                 OperatorRequest.model_validate(task["request"]),
                 query_hook=charge,
             )
+            if not result.get("evidence"):
+                raise StudioError(
+                    "unverified_evidence",
+                    "The task returned no verified query evidence.",
+                )
         except StudioError as exc:
             return {
                 "query_calls": counter,

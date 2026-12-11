@@ -13,7 +13,12 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 from openpyxl import Workbook
 
-from datapilot.studio.analyst_service import analyze, draft_board, metric_draft
+from datapilot.studio.analyst_service import (
+    analyze,
+    draft_board,
+    metric_draft,
+    strategy_review,
+)
 from datapilot.studio.dashboard import load_dashboard, render_dashboard, save_dashboard
 from datapilot.studio.egress import signature
 from datapilot.studio.metrics import save_metric
@@ -421,10 +426,36 @@ def live(root, store, scenario, kind):
     if (root / f"{identity}.json").is_file():
         print(f"{identity}: existing audit retained")
         return
-    question = SCENARIOS[scenario][kind]
+    purpose = (
+        "holdout" if kind in {"holdout-recheck", "review", "review-bounded"} else kind
+    )
+    question = SCENARIOS[scenario][purpose]
     source = config["source"]
     window = MARCH
-    if kind == "metric":
+    if kind in {"review", "review-bounded"}:
+        definition = AnalysisInput.model_validate(
+            {
+                "source": source,
+                "snapshot": config["snapshot"],
+                "question": question,
+                "window": window,
+            }
+        )
+        heading = SCENARIOS[scenario]["keys"][0 if scenario == "service" else 1]
+        dim = SCENARIOS[scenario]["fields"][0]
+        result = strategy_review(
+            store,
+            definition,
+            (
+                _request(config, kind="compare", metric=heading),
+                _request(
+                    config, kind="dimension_compare", metric=heading, dimensions=[dim]
+                ),
+            ),
+            key=identity,
+            bounded=kind == "review-bounded",
+        )
+    elif kind == "metric":
         result = metric_draft(store, source, question, key=identity)
     elif kind == "board":
         draft = draft_board(
@@ -453,7 +484,8 @@ def live(root, store, scenario, kind):
                 }
             ),
             mode="deepseek",
-            purpose="acceptance" if kind == "holdout" else "analysis",
+            purpose="acceptance" if purpose == "holdout" else "analysis",
+            request_cap=4 if kind == "holdout-recheck" else 6,
             run_id=sha256(identity.encode()).hexdigest()[:32],
         )
     emit(root, identity, result)
@@ -476,7 +508,18 @@ def main():
     parser.add_argument("root", type=Path)
     parser.add_argument("action", choices=("setup", "gold", "live"))
     parser.add_argument("--scenario", choices=("cart", "service"))
-    parser.add_argument("--kind", choices=("dev", "holdout", "board", "metric"))
+    parser.add_argument(
+        "--kind",
+        choices=(
+            "dev",
+            "holdout",
+            "holdout-recheck",
+            "board",
+            "metric",
+            "review",
+            "review-bounded",
+        ),
+    )
     args = parser.parse_args()
     args.root.mkdir(mode=0o700, parents=True, exist_ok=True)
     store = StudioStore(args.root / "workspace")

@@ -170,3 +170,36 @@ def test_ordered_funnel_and_right_censor(workspace):
         (2, 1, "50"),
         (1, 0, None),
     ]
+
+
+def test_year_over_year_reports_missing_basis(workspace):
+    candidate = request(workspace, "compare", comparison="yoy")
+    assert candidate["comparison_window"] == {
+        "start": "2024-02-01",
+        "end": "2024-03-01",
+    }
+    assert candidate["status"] == "insufficient_data"
+    assert candidate["rows"][0]["value"] == "20"
+    assert candidate["rows"][0]["baseline"] is None
+    assert len(candidate["evidence"]) == 2
+
+
+def test_dense_ties_are_stable():
+    from fractions import Fraction
+
+    from datapilot.studio.operators import _rank
+
+    observed = _rank(
+        [
+            (("z",), Fraction(8)),
+            (("lower",), Fraction(1)),
+            (("a",), Fraction(8)),
+        ],
+        "rank",
+        3,
+    )
+    assert [(item["key"][0], item["rank"]) for item in observed] == [
+        ("a", 1),
+        ("z", 1),
+        ("lower", 2),
+    ]
