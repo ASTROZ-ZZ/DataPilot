@@ -305,7 +305,7 @@ def _funnel_display(raw, stages):
 def run_operator(store, request, *, engine=None, query_hook=None):
     snapshot = store.snapshot(request.source, request.snapshot)
     if engine is None:
-        with DuckDBEngine([snapshot.registered]) as local:
+        with store.query_slot(), DuckDBEngine([snapshot.registered]) as local:
             return run_operator(
                 store,
                 request.model_copy(update={"snapshot": snapshot.id}),
@@ -491,7 +491,10 @@ def run_operator(store, request, *, engine=None, query_hook=None):
                 ]
     if not result:
         status = "no_data"
-    store.snapshot(request.source, snapshot.id)
+    if store.snapshot(request.source, snapshot.id).revision != snapshot.revision:
+        raise StudioError(
+            "version_conflict", "Source permissions changed during the query."
+        )
     return {
         "status": status,
         "kind": request.kind,

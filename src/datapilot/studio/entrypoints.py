@@ -3,6 +3,12 @@
 import json
 import sys
 
+from datapilot.studio.dashboard import (
+    DashboardSpec,
+    load_dashboard,
+    render_dashboard,
+    save_dashboard,
+)
 from datapilot.studio.metrics import metrics, save_metric
 from datapilot.studio.operators import OperatorRequest, run_operator
 from datapilot.studio.specs import MetricSpec, SourceSpec, StudioError
@@ -10,7 +16,17 @@ from datapilot.studio.specs import MetricSpec, SourceSpec, StudioError
 
 def configure_cli(parser, service):
     commands = parser.add_subparsers(dest="studio_action", required=True)
-    for name in ("stage", "inspect", "publish", "sources", "metrics", "metric", "run"):
+    for name in (
+        "stage",
+        "inspect",
+        "publish",
+        "sources",
+        "metrics",
+        "metric",
+        "run",
+        "save-board",
+        "run-board",
+    ):
         item = commands.add_parser(name)
         if name == "stage":
             item.add_argument("kind", choices=("csv", "parquet", "xlsx"))
@@ -19,7 +35,9 @@ def configure_cli(parser, service):
             item.add_argument("--sheet")
         if name in {"metrics", "metric"}:
             item.add_argument("source")
-        if name in {"publish", "metric"}:
+        if name == "run-board":
+            item.add_argument("board")
+        if name in {"publish", "metric", "save-board"}:
             item.add_argument("--expected", type=int, default=0)
     parser.set_defaults(run=lambda args: run_cli(service.studio(), args))
 
@@ -50,6 +68,15 @@ def run_cli(store, args):
                     }
                     for key, item in metrics(store, args.source).items()
                 }
+            case "save-board":
+                spec = DashboardSpec.model_validate_json(sys.stdin.read(65537))
+                output = {
+                    "id": spec.id,
+                    "version": save_dashboard(store, spec, args.expected),
+                }
+            case "run-board":
+                _, spec = load_dashboard(store, args.board)
+                output = render_dashboard(store, spec)
             case "run":
                 output = run_operator(
                     store, OperatorRequest.model_validate_json(sys.stdin.read(65537))
@@ -79,6 +106,31 @@ def configure_api(app, service):
             }.get(code, 422),
             detail=code,
         ) from None
+
+    @app.post("/v1/studio/dashboards")
+    def save(spec: DashboardSpec, expected_version: int = 0):
+        try:
+            return {
+                "id": spec.id,
+                "version": save_dashboard(service.studio(), spec, expected_version),
+            }
+        except StudioError as exc:
+            translate(exc)
+
+    @app.get("/v1/studio/dashboards/{board_id}")
+    def board(board_id: str, version: int | None = None):
+        try:
+            revision, spec = load_dashboard(service.studio(), board_id, version)
+            return {"version": revision, "spec": spec}
+        except StudioError as exc:
+            translate(exc)
+
+    @app.post("/v1/studio/dashboards/render")
+    def render(spec: DashboardSpec):
+        try:
+            return service.dashboard(spec)
+        except StudioError as exc:
+            translate(exc)
 
     @app.post("/v1/studio/analysis")
     def analyze(request: OperatorRequest):

@@ -138,7 +138,14 @@ def main() -> None:
     st.set_page_config(page_title="DataPilot · 商业分析", layout="wide")
     st.title("DataPilot 商业分析")
     service = ApplicationService.from_env()
-    page = st.sidebar.radio("工作区", ["AI Analyst", "Data Studio", "Metric Studio"])
+    page = st.sidebar.radio(
+        "工作区", ["AI Analyst", "Data Studio", "Metric Studio", "Dashboard Studio"]
+    )
+    if page == "Dashboard Studio":
+        from datapilot.studio.ui import dashboard_studio
+
+        dashboard_studio(service)
+        return
     if page in {"Data Studio", "Metric Studio"}:
         from datapilot.studio.ui import data_studio, metric_studio
 

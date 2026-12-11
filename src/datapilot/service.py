@@ -162,6 +162,11 @@ class ApplicationService:
 
         return run_operator(self.studio(), request)
 
+    def dashboard(self, spec, **controls):
+        from datapilot.studio.dashboard import render_dashboard
+
+        return render_dashboard(self.studio(), spec, **controls)
+
     def sources(self):
         sources = {key: item.label for key, item in DEMO_SOURCES.items()}
         if self.engines(NYC_SOURCE):

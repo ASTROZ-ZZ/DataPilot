@@ -70,6 +70,27 @@ class StudioStore:
                 )
             yield
 
+    @contextmanager
+    def query_slot(self):
+        with (self.root / "query_0.lock").open("a") as first:
+            try:
+                fcntl.flock(first, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                with (
+                    (self.root / "import.lock").open("a") as importing,
+                    (self.root / "query_1.lock").open("a") as second,
+                ):
+                    try:
+                        fcntl.flock(importing, fcntl.LOCK_SH | fcntl.LOCK_NB)
+                        fcntl.flock(second, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    except BlockingIOError:
+                        raise StudioError(
+                            "busy", "Workspace query concurrency limit reached."
+                        ) from None
+                    yield
+            else:
+                yield
+
     def _storage(self, directory):
         return sum(
             path.stat().st_size for path in directory.iterdir() if path.is_file()
