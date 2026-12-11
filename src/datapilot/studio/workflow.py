@@ -68,7 +68,7 @@ class ProposedRequirement(RequiredAnalysis):
         )
 
 
-class InitialPlan(TaskProposal):
+class InitialPlan(Definition):
     requirements: tuple[ProposedRequirement, ...] = Field(min_length=1, max_length=4)
 
 
@@ -122,7 +122,7 @@ _STRATEGY = ToolDefinition(
 
 _PLAN = ToolDefinition(
     "plan",
-    "Declare required tasks and choose the first task",
+    "Declare ordered required tasks; the first one is executed first",
     InitialPlan.model_json_schema(),
 )
 _COMPLETE = ToolDefinition(
@@ -377,13 +377,12 @@ def run_analysis(
         elif initial:
             tool = _PLAN
             prompt = (
-                "Plan only the indispensable analyses for the question. Declare them in requirements, then choose the first overall task. "
-                "Explicit month changes need compare, not trend. Use dimension_compare for segment changes; breakdown is one period. "
-                "For result-dependent follow-up declare its intent now and choose the actual task after seeing results. "
-                "Use when=decline only for a decline-conditioned analysis of the same compared metric. "
-                "Use registered metric IDs and dimensions. Requirements describe the task only. "
-                "Optional reason/title inside a requirement are display metadata. "
-                "Declare no measurements or answers. Prefer the fewest tasks that fulfill the question."
+                "Return only an ordered requirements array with the indispensable analyses. "
+                "Put the overall task first with its registered metric ID; that exact first task runs. "
+                "Use compare for month changes; dimension_compare for segment changes. "
+                "For a result-dependent follow-up, declare its purpose here and choose it after actual results. "
+                "Use when=decline only for a decline-conditioned follow-up of the same compared metric. "
+                "Use registered IDs and dimensions. Do not add a separate first-task object."
             )
             feedback = state_["report_feedback"]
         else:
@@ -430,6 +429,16 @@ def run_analysis(
                 requirements = [item.executable() for item in plan.requirements]
                 for item in requirements:
                     validate_capability(item)
+                first = requirements[0]
+                if (
+                    first.dimensions
+                    or first.when != "always"
+                    or first.kind
+                    not in {"kpi", "compare", "trend", "anomaly", "funnel", "retention"}
+                ):
+                    raise StudioError(
+                        "model_contract", "Put the unconditional overall task first."
+                    )
                 task_keys = {
                     (
                         item.kind,
@@ -465,8 +474,13 @@ def run_analysis(
                 state_["requirements"] = [
                     item.model_dump(mode="json") for item in requirements
                 ]
-                proposal = TaskProposal.model_validate(
-                    plan.model_dump(exclude={"requirements"})
+                proposal = TaskProposal(
+                    kind=first.kind,
+                    metric=first.metric,
+                    dimensions=first.dimensions,
+                    grain=first.grain,
+                    comparison=first.comparison,
+                    reason="执行模型排序的首项必要总体分析",
                 )
             else:
                 proposal = TaskProposal.model_validate_json(reply.arguments)

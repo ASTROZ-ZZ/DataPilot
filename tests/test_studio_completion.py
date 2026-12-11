@@ -41,10 +41,6 @@ def report(
 def plan(*, comparison="mom", next_kind="dimension_compare"):
     return call(
         "plan",
-        kind="compare",
-        metric="total",
-        comparison=comparison,
-        reason="核对总体",
         requirements=[
             {"kind": "compare", "metric": "total", "comparison": comparison},
             {
