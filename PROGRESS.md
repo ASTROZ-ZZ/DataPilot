@@ -272,3 +272,9 @@ P4.5-02 真实样本验收断点。P4.5-01 独立提交 e3740be。复核 NYC 官
 B2 已完成。最终专项 34 项通过（DeepSeek 30 项、NYC 4 项），新增独立预算测试锁定第五次拒绝、费用预留及认证失败后停止。真实 B2 仅执行一次，四次请求均 HTTP 200。两场景的计划参数均合规，真实 DuckDB 查询和证据均成功，结果分别为 380 CNY 和 80 USD。本轮 1,903 输入、267 输出 tokens，估算 US$0.000778404，历次合计 13 次。同步 `DEEPSEEK`、`NYC_TAXI`、`P4_5_INTEGRATION`、`DECISIONS` 及 `TASKS`。P4.5-01 进入 review，P4.5-02 已验收为 done。此断点仍在全量回归，ClickHouse 仅作为临时回环服务启动，回归结束后查验回收。当前 HEAD 仍为 `3c9f689`，下一步保存全量结果、核对暂存范围并独立提交。[补测台账](logs/p45/b2-retest.jsonl)
 
 最终回归断点。`uv sync --locked --offline --extra ui --extra api` 成功。`uv run --no-sync pytest` 245 项收集、245 通过、0 失败、0 跳过，耗时 92.56 秒。独立金标脚本真实验证 DuckDB、ClickHouse 各 36/36。`ruff check .`、`ruff format --check .` 和 `git diff --check` 通过。临时 ClickHouse 进程已退出并回收。待提交范围为上述文档、`PROGRESS.md`、两个 DeepSeek 运行模块及两个专项测试文件。下一步等待负责人对 P4.5-01 的最终验收，P5 保持暂停。Docker 运行未验证，未重做 NYC 下载与抽样。[全量日志](logs/p45/b2-final/pytest.log) · [双引擎金标](logs/p45/b2-final/gold.log)
+
+## P4.5 最终验收与 P5 规划断点 · 2026-12-11
+
+负责人批准 P4.5 最终验收。P4.5-01、P4.5-02 为 `done`，Docker 运行保持 `deferred`。复用 HEAD `2252b1b` 的 B2 证据和 `3c9f689` 的 NYC 交付，已有 245 项测试和双引擎各 36/36。P5 是正式项目最后两个任务，当前 17/19，P5-01 与 P5-02 待方案审核。求职成果移出项目交付，路线图登记后续独立阶段。
+
+本轮仅整理规划文档：`PROGRESS.md`、`README.md`、`docs/TASKS.md`、`docs/ROADMAP.md`、`docs/PRD.md`、`docs/DECISIONS.md`、`docs/BENCHMARK.md`、`docs/P4_5_INTEGRATION.md`、`docs/DEEPSEEK.md`、`prompts/PROMPTS.md` 及新增 `docs/P5_EXECUTION_PLAN.md`。核对任务计数、预算计算、引用文件和 Git 差异。未修改代码，未重跑业务测试，正式实验与付费 API 调用 0 次，未启动临时服务。下一步等待负责人审批方案及独立费用授权。[执行方案](docs/P5_EXECUTION_PLAN.md)

@@ -1,5 +1,5 @@
 # DataPilot — 通用商业数据分析 Agent
-状态：已建立 Python 工程骨架、零售测试数据、DuckDB 受限查询引擎、离线单 Agent 和有限零售问题的分析 CLI，包版本 0.1.0。
+包版本 0.1.0。已验收 17/19 项正式任务，覆盖受控查询、零售与出行分析、双引擎、知识检索、FastAPI 和自动报告。补充阶段 P4.5 的 DeepSeek 和 NYC Taxi 验证已验收。项目当前等待 P5 综合评估和最终技术交付方案审批。[P5 执行方案](docs/P5_EXECUTION_PLAN.md)
 
 面向数据分析、商业分析与 AI 应用开发，提供自然语言取数、可信指标计算、分析报告和大规模数据查询。参考 JetBrains Databao Agent 与 WrenAI，独立实现，不宣称已达到企业生产标准。
 
