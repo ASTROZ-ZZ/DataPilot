@@ -43,6 +43,10 @@ CAPS = {
     "strategy": 8,
     "acceptance": 12,
     "retry": 8,
+    "closeout_dev": 6,
+    "closeout_recheck": 20,
+    "closeout_holdout": 12,
+    "closeout_retry": 2,
 }
 LEDGER = Path("logs/p5/budget.sqlite")
 
@@ -127,6 +131,7 @@ class ExpansionLedger(ProductLedger):
         ).fetchall()
         lane = self.trace[1].split(":", 1)[0] if self.trace else ""
         count_with_reserve = len(records) + count
+        closeout = sum(row["trial"].startswith("closeout_") for row in records)
         current_attempts = sum(row["trial"].startswith(lane + ":") for row in records)
         phase_cost = sum((Decimal(row["cost"] or "0") for row in records), Decimal(0))
         if (
@@ -136,6 +141,10 @@ class ExpansionLedger(ProductLedger):
             or lane not in CAPS
             or count_with_reserve > 76
             or current_attempts + count > CAPS[lane]
+            or (
+                lane.startswith("closeout_")
+                and (closeout + count > 40 or count_with_reserve > 60)
+            )
             or usage["attempts"] + count > REQUEST_CAP
             or (usage["attempts"] + count) * INPUT_RESERVE > NOMINAL_INPUT_CAP
             or usage["input"] + count * INPUT_RESERVE > ACTUAL_INPUT_CAP
@@ -247,6 +256,12 @@ class GovernedModel:
             "kind": task["request"]["kind"],
             "metric": task["request"]["metric"],
             "status": result["status"],
+            "dimensions": [
+                name
+                for name in task["request"].get("dimensions", [])
+                if name in self.permit.fields
+            ],
+            "comparison_window": result.get("comparison_window"),
         }
         if self.permit.tool_results and result["evidence"]:
             rows = []
@@ -400,7 +415,7 @@ class GovernedModel:
 
 
 @contextmanager
-def paid_model(store, source, question, purpose, key, limit):
+def paid_model(store, source, question, purpose, key, limit, *, completed_calls=0):
     if purpose not in CAPS or not LEDGER.is_file():
         raise StudioError(
             "model_configuration", "The authorized expansion ledger is unavailable."
@@ -410,10 +425,12 @@ def paid_model(store, source, question, purpose, key, limit):
     with ExpansionLedger(LEDGER) as ledger:
         ledger.check_history()
         ledger.trace = (STAGE, f"{purpose}:{key}:estimate", 1)
-        ledger.require_capacity(STAGE, limit)
+        ledger.require_capacity(STAGE, limit - completed_calls)
         client = expansion_adapter(settings, ledger)
         try:
-            yield GovernedModel(store, permit, ledger, client, purpose, key, limit)
+            model = GovernedModel(store, permit, ledger, client, purpose, key, limit)
+            model.counter = completed_calls
+            yield model
         finally:
             with suppress(Exception):
                 client.close()

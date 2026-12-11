@@ -1,0 +1,23 @@
+{
+  "design": "Two same-question rechecks followed by two independent, previously unused questions. Gold is read only by scoring and never by the analysis runner.",
+  "baseline": "e5714dba9133bd1b5e531f472cb330a8871a3caf",
+  "fixtures": "frozen.json",
+  "window": {"start": "2025-03-01", "end": "2025-04-01"},
+  "metric_version": 1,
+  "snapshots": {
+    "custom_storefront": "ba1bdf59202c43d6acdcb31be603ac6a",
+    "custom_applications": "4b62ea17779a440a945b57f693b351a9"
+  },
+  "independent": [
+    {
+      "id": "cart-traffic",
+      "source": "custom_storefront",
+      "question": "三月购买转化率是多少？看完结果后再比较访客数和上月，判断应优先核查流量还是转化，并给出监控指标。"
+    },
+    {
+      "id": "service-quality",
+      "source": "custom_applications",
+      "question": "三月的申请完成率适合作为运营基准吗？先核对整体完成率，再依据结果按申请类别找薄弱环节，给出优先行动和监控。"
+    }
+  ]
+}

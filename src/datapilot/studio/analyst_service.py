@@ -6,6 +6,7 @@ from uuid import uuid4
 from pydantic import Field
 
 from datapilot.semantic.registry import Definition
+from datapilot.studio.completion import CompletionBudget
 from datapilot.studio.dashboard import propose_dashboard
 from datapilot.studio.egress import paid_model, recommend_metric
 from datapilot.studio.specs import StudioError, Text
@@ -85,8 +86,17 @@ def analyze(
     if existing and existing["status"] != "running":
         # Read back the local result without placing another paid reservation.
         return run_analysis(store, request, run_id=key)
+    budget = CompletionBudget(request_cap)
+    if existing and existing["reason"] == "model_inflight":
+        return run_analysis(store, request, run_id=key, completion_budget=budget)
     with paid_model(
-        store, request.source, request.question, purpose, key, min(request_cap, 6)
+        store,
+        request.source,
+        request.question,
+        purpose,
+        key,
+        budget.model_requests,
+        completed_calls=existing["model_calls"] if existing else 0,
     ) as model:
         _event_permitted(request.event, model.permit)
         return run_analysis(
@@ -97,6 +107,7 @@ def analyze(
             allowed_metrics=set(model.permit.metrics),
             allowed_fields=set(model.permit.fields),
             model_view=model.observations,
+            completion_budget=budget,
         )
 
 

@@ -555,8 +555,25 @@ def strategy_studio(service):
                 st.write(task["basis"])
                 st.dataframe(task["result"]["rows"])
                 st.json(task["result"]["evidence"])
-        st.subheader("人工审核的行动建议")
-        st.json(report["strategy"])
+        if report.get("report_status"):
+            labels = {
+                "complete": "完整报告",
+                "partial": "部分报告",
+                "failed": "报告失败",
+            }
+            st.write(labels.get(report["report_status"], report["report_status"]))
+            completion = report["completion"]
+            if completion["missing"]:
+                st.warning("仍缺少必要分析或证据")
+                st.json(
+                    {
+                        "缺失项": completion["missing"],
+                        "已声明分析": report["requirements"],
+                    }
+                )
+        if report["strategy"]:
+            st.subheader("人工审核的行动建议")
+            st.json(report["strategy"])
         st.download_button(
             "下载策略报告",
             json.dumps(report, ensure_ascii=False, indent=2),

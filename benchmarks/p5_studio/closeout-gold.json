@@ -1,0 +1,26 @@
+{
+  "method": "Independently count distinct visit and purchase entities from the hand-authored synthetic activity CSV, and count boolean Eligible rows divided by Received rows of the small synthetic pipeline Parquet. February/March boundaries are half-open. Do not infer commercial causation.",
+  "cart-traffic": {
+    "march_purchase_rate_percent": "25",
+    "february_visitors": "4",
+    "march_visitors": "4",
+    "interpretation": "Observed visitor count did not decrease. Inspect conversion or composition before attributing any issue to traffic."
+  },
+  "service-quality": {
+    "march_completed": 2,
+    "march_applications": 5,
+    "march_fulfillment_rate_percent": "40",
+    "by_category": {"standard": "100/3", "plus": "50"},
+    "interpretation": "Standard has lower observed completion; denominators 3 and 2 are small. Use as a provisional observation and check stage handoffs before fixing a target."
+  },
+  "scoring": {
+    "checks": [
+      "correct business question", "correct numbers", "required comparison or breakdown",
+      "actual-result-driven follow-up with earlier basis and matching reason",
+      "successful authorized query evidence", "facts separated from hypotheses",
+      "business-specific action", "action with owner and cadence", "appropriate metric",
+      "explicit limitations", "no invented reason, returns or causation"
+    ],
+    "rule": "Each check 0, 1 or 2. Pass at least 19/22 with full marks on factual accuracy, evidence, result-driven follow-up, and no fabrication, plus complete autonomous report. Original rechecks also apply the unchanged frozen R5 seven-item threshold."
+  }
+}
