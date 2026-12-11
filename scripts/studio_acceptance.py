@@ -3,6 +3,7 @@
 import argparse
 import json
 import os
+import re
 from datetime import date, datetime, timedelta
 from hashlib import sha256
 from io import BytesIO
@@ -91,7 +92,15 @@ def route_book():
     stable = BytesIO()
     with ZipFile(content) as source, ZipFile(stable, "w") as output:
         for name in sorted(source.namelist()):
-            output.writestr(ZipInfo(name), source.read(name))
+            payload = source.read(name)
+            if name == "docProps/core.xml":
+                # Keep the pre-registered artifact's original modified metadata reproducible.
+                payload = re.sub(
+                    rb"(<dcterms:modified[^>]*>)[^<]+(</dcterms:modified>)",
+                    rb"\g<1>2026-12-11T14:38:07Z\g<2>",
+                    payload,
+                )
+            output.writestr(ZipInfo(name), payload)
     return stable.getvalue()
 
 
@@ -494,7 +503,10 @@ def live(root, store, scenario, kind):
         "components",
         len(result.get("run", {}).get("components", [])),
         "tasks",
-        [(task["request"]["kind"], task["basis"]) for task in result.get("tasks", [])],
+        [
+            (task["request"]["kind"], task.get("basis", []))
+            for task in result.get("tasks", [])
+        ],
         "status",
         result.get("status", "completed"),
         "reason",

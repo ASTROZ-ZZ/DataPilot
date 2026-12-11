@@ -7,7 +7,7 @@
 ```bash
 uv python install 3.12.14 --no-bin
 export UV_PROJECT_ENVIRONMENT="$PWD/data/repro-env"
-uv sync --locked --extra ui --extra api
+uv sync --locked --extra ui --extra api --extra xlsx
 uv run --no-sync python -V
 uv run --no-sync python -c 'import datapilot'
 ```
@@ -85,6 +85,38 @@ uv run --no-sync python -m datapilot.jobs status --store data/reports/demo
 ```
 
 `tick` 是单次受控时钟检查，可交给宿主调度。报告目录以 Run ID 命名，包含 JSON、Markdown 和条件触发的 `alerts.json`。同周期相同配置返回同一 ID。终态失败保留，恢复宿主设置后可在新周期或新任务 ID 执行。NYC 本地任务支持固定样本描述，比较及异常检测返回数据不足。[配置与例子](JOBS.md)
+
+## 自定义数据与看板
+
+启动工作台前可为宿主设置 `DATAPILOT_STUDIO_ROOT=data/studio`。不同入口要共用同一路径才能访问相同来源、指标和看板。停止工作台后重启仍能恢复已发布版本。
+
+1. 在 **Data Studio** 上传 CSV、Parquet 或 XLSX。XLSX 需启用 `xlsx` extra，上传后选择工作表。检查类型和质量结果，确认日期覆盖、业务时区、主键及授权字段。单表选择事实表，多表还需声明事实表与维表的键和多对一关系。发布后记录快照版本。检测到孤儿外键或重复主键时先修源文件，再发布新快照。
+2. 在 **Metric Studio** 基于已授权列发布计数、去重、合计、平均或比率。配置筛选条件、单位、可用维度和日期字段。比率需明确分子分母，空分母保留未定义。AI 推荐功能需有效出站授权，确认草稿后才能发布。
+3. 在 **AI Analyst** 输入问题并选择来源、模式及窗口。内置来源可执行支持的本地自然语言模板。自定义来源默认使用结构化算子和已发布指标。通过 **Strategy Advisor** 可执行单来源多步骤分析。达到预算或缺证据时查看部分结果、停止原因及已验证任务。
+4. 在 **Dashboard Studio** 配置字段、指标版本、图表类型、日期范围与联动维度。授权的 AI 生成仅提交可审核草稿。点击重算后检查筛选窗口、组件状态和 Query ID；已保存看板可恢复旧版设置。筛选触发新的 SQL，去重和比率按新范围重新计算。
+5. 在 **Strategy Advisor** 查看事实、待验证假设和行动建议，确认后再用于业务决策。用工作台下载看板或策略报告的 JSON。自动报告另提供 Markdown。在 **Automation & Reports** 选择保存的看板，手动生成报告或配置定时任务，成功报告可下载。对相同任务和周期重复请求会复用已有运行记录。
+
+以下命令只做本地合成复现。首次使用一个新目录；生成脚本会保留已有验收记录。
+
+```bash
+uv run --no-sync python scripts/studio_acceptance.py data/studio-demo setup
+uv run --no-sync python scripts/studio_acceptance.py data/studio-demo gold
+export DATAPILOT_STUDIO_ROOT=data/studio-demo/workspace
+uv run --no-sync datapilot studio sources
+uv run --no-sync datapilot studio metrics custom_storefront
+uv run --no-sync streamlit run app/streamlit_app.py --server.address 127.0.0.1 --browser.gatherUsageStats false
+```
+
+试用已审批的扩展真实模式前，由宿主使用 600 权限的本地策略文件。设置 `DATAPILOT_STUDIO_POLICY` 为该文件路径，并从忽略的 `.env` 注入 `DEEPSEEK_API_KEY`，设置 `DATAPILOT_ENABLE_DEEPSEEK=1`。实际出站要求策略中的来源、快照、指标与授权字段、配置签名、获批问题和失效日全部一致。策略子目录与预算台账仅在本机；应用沿用 `logs/p5/budget.sqlite`、已审批的分区硬限及单次模型、工具和查询限额。测试所生成的本地策略不能代替真实外发审批。没有有效审批、已过期或预算不足时关闭真实模式，使用本地算子即可。NYC 与用户实际数据属于本地场景。
+
+| 现象 | 处理 |
+| --- | --- |
+| XLSX 未被识别 | 同步 `--extra xlsx`，上传后手工选择实际工作表。 |
+| 看板恢复后部分组件失效 | 查看快照、指标版本、缺列及最新授权。若需要刷新口径，从新快照保存新版本。 |
+| 留存无分母或日期不足 | 确认事件键和回访日期覆盖，未满观察窗口的周期继续保留缺失。 |
+| 自主分析部分完成 | 查看单题预算或证据诊断。已有证据可供人工复核，辅助建议单独导出。 |
+
+[实际产品复验与证据](P5_PRODUCT_EXPANSION_ACCEPTANCE.md)
 
 ## 真实模型的本机开启
 

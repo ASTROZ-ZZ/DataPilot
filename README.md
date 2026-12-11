@@ -1,9 +1,9 @@
 # DataPilot · 可复核的商业分析 Agent
 
-DataPilot 将自然语言问题转成受控 SQL、可核对的商业指标和报告。它提供 Streamlit 工作台、CLI、FastAPI 与定时报告，默认离线运行。已最终验收 18/19 项正式任务，P5-02 等待产品验收。[任务状态](docs/TASKS.md) · [最终技术报告](docs/TECHNICAL_REPORT.md) · [P5-02 实测交付](docs/P5_DELIVERY.md)
+DataPilot 将自然语言问题转成受控 SQL、可核对的商业指标和报告。它提供 Streamlit 工作台、CLI、FastAPI 与定时报告，默认离线运行。已最终验收 18/19 项正式任务，P5-02 等待产品验收。[任务状态](docs/TASKS.md) · [最终技术报告](docs/TECHNICAL_REPORT.md) · [P5-02 原交付](docs/P5_DELIVERY.md) · [产品扩展复验](docs/P5_PRODUCT_EXPANSION_ACCEPTANCE.md)
 
 - **分析。** KPI、趋势、同比／环比、维度拆解及变化贡献。输出包含指标、口径版本、数据快照、查询指纹和 Query ID。
-- **数据。** 内置零售和出行合成金标。已有本地公开样本可选注册 2025 年 1 月 NYC Yellow Taxi，用于样本统计。
+- **数据与工作台。** 自助导入 CSV、XLSX 和 Parquet，配置单表或多表关系和版本化指标，创建可联动重算的看板，输出带证据的策略草稿和定时报告。内置零售和出行金标，支持本地 NYC Yellow Taxi 公开样本。
 - **架构。** Python、LangGraph、TOML 语义注册表、SQLite FTS5、SQLGlot、DuckDB 与可配置 ClickHouse。展示层使用 Streamlit、Plotly、FastAPI。查询层负责授权和预算，证据层复核数字和数据来源。
 
 ## 快速启动
@@ -12,7 +12,7 @@ DataPilot 将自然语言问题转成受控 SQL、可核对的商业指标和报
 
 ```bash
 uv python install 3.12.14 --no-bin
-uv sync --locked --extra ui --extra api
+uv sync --locked --extra ui --extra api --extra xlsx
 uv run --no-sync streamlit run app/streamlit_app.py \
   --server.address 127.0.0.1 --browser.gatherUsageStats false
 ```
@@ -28,6 +28,8 @@ uv run --no-sync streamlit run app/streamlit_app.py \
 | DeepSeek 真机试用 | 宿主设置 `DATAPILOT_ENABLE_DEEPSEEK=1`，从本机环境加载 `DEEPSEEK_API_KEY`。使用同一 P5 预算台账与两个获准合成问题。 |
 
 真实模型和 NYC 样本权限分开。密钥通过本机环境读取。对 NYC 或未获准问题启用外发会被拒绝。合成源可绑定回环 ClickHouse。安装、四种入口、配置、合成数据生成、金标验证、历史实验离线复算详见同一个使用指南。[使用与复现](docs/PROJECT_GUIDE.md) · [环境变量示例](.env.example)
+
+扩展工作台默认本地运行。打开 Data Studio 上传自有文件，进入 Metric Studio 发布指标，再使用分析、看板和报告页面。两套新场景的本地分析、看板与辅助策略已复验；两道冻结题的全自主闭环仍未达标。[扩展使用指南](docs/PROJECT_GUIDE.md#自定义数据与看板) · [结果及限制](docs/P5_PRODUCT_EXPANSION_ACCEPTANCE.md)
 
 ## 实验结果
 

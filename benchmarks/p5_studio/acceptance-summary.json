@@ -1,0 +1,1751 @@
+{
+  "scope": "Approved synthetic expansion data, business aggregates and redacted evidence only.",
+  "frozen_manifest_sha256": "176db1c59682232a57c55e28ad30ec7287f91b1b1246d76a43133b35c22668eb",
+  "frozen_fixtures_verified": true,
+  "first_runs_preserved": true,
+  "strict_autonomous_completed": {
+    "passed": 0,
+    "total": 2
+  },
+  "runs": {
+    "r4_autonomous_development": {
+      "run_id": "7f2a22f5c8369e3838bdc8c3572a4c0b",
+      "status": "completed",
+      "stop_reason": null,
+      "source": "custom_storefront",
+      "snapshot": "ba1bdf59202c43d6acdcb31be603ac6a",
+      "window": {
+        "start": "2025-03-01",
+        "end": "2025-04-01"
+      },
+      "mode": "deepseek",
+      "query_calls": 6,
+      "strategy": {
+        "actions": [
+          {
+            "action": "对渠道分组购买用户数做一次复核分析，确认渠道层面的变化是否持续",
+            "rationale": "总体购买用户数下降主要由 web 渠道的下降构成，partner 渠道持平",
+            "monitoring": "按渠道跟踪购买用户数与购买转化率的月度变化",
+            "priority": "medium",
+            "basis": [
+              "task_2"
+            ],
+            "hypothesis": "购买用户数下降与 web 渠道的减少相关联，但无法确认因果"
+          }
+        ],
+        "missing_data": [
+          "缺乏活跃访客与购买转化率的同渠道对比，无法判断下降来自流量还是转化"
+        ],
+        "hypothesis_status": "association_only"
+      },
+      "wire_requests": 3,
+      "tasks": [
+        {
+          "id": "task_1",
+          "basis": [],
+          "reason": "先比较三月与二月购买用户数整体变化",
+          "dimensions": [],
+          "status": "ok",
+          "kind": "compare",
+          "source": "custom_storefront",
+          "snapshot": "ba1bdf59202c43d6acdcb31be603ac6a",
+          "metric": "payers",
+          "metric_version": 1,
+          "unit": "count",
+          "window": {
+            "start": "2025-03-01",
+            "end": "2025-04-01"
+          },
+          "comparison_window": {
+            "start": "2025-02-01",
+            "end": "2025-03-01"
+          },
+          "rows": [
+            {
+              "key": [
+                "total"
+              ],
+              "value": "1",
+              "baseline": "3",
+              "change": "-2",
+              "change_percent": "-200/3",
+              "anomaly": null
+            }
+          ],
+          "queries": [
+            {
+              "query_id": "2019b16fb6d243879a1d15406756471a",
+              "sql_sha256": "7205f930a93b0720edf9b30740c367cc55699ae6663fa268de5b32d7b7e795aa",
+              "role": "baseline",
+              "rows": 1
+            },
+            {
+              "query_id": "6eeff0c9d5f841868ab5279ab0557119",
+              "sql_sha256": "cf5530f78301c592e1947bee977799eb6c5ef6781eb3784c6d7543b3bbe53520",
+              "role": "target",
+              "rows": 1
+            }
+          ]
+        },
+        {
+          "id": "task_2",
+          "basis": [
+            "task_1"
+          ],
+          "reason": "Compare payer counts by channel across March vs February",
+          "dimensions": [
+            "routes.channel"
+          ],
+          "status": "ok",
+          "kind": "dimension_compare",
+          "source": "custom_storefront",
+          "snapshot": "ba1bdf59202c43d6acdcb31be603ac6a",
+          "metric": "payers",
+          "metric_version": 1,
+          "unit": "count",
+          "window": {
+            "start": "2025-03-01",
+            "end": "2025-04-01"
+          },
+          "comparison_window": {
+            "start": "2025-02-01",
+            "end": "2025-03-01"
+          },
+          "rows": [
+            {
+              "key": [
+                "partner"
+              ],
+              "value": "1",
+              "baseline": "1",
+              "change": "0",
+              "presence": "both"
+            },
+            {
+              "key": [
+                "web"
+              ],
+              "value": "0",
+              "baseline": "2",
+              "change": "-2",
+              "presence": "both"
+            }
+          ],
+          "queries": [
+            {
+              "query_id": "527b1d4f84f84a7d8070670a3676e09b",
+              "sql_sha256": "7205f930a93b0720edf9b30740c367cc55699ae6663fa268de5b32d7b7e795aa",
+              "role": "baseline",
+              "rows": 1
+            },
+            {
+              "query_id": "72445d1899844e1cb2e08149e4d137d3",
+              "sql_sha256": "cf5530f78301c592e1947bee977799eb6c5ef6781eb3784c6d7543b3bbe53520",
+              "role": "target",
+              "rows": 1
+            },
+            {
+              "query_id": "ed068735b1624c3b9cc20ede5ccbd2fd",
+              "sql_sha256": "3c3b54c74f1c02090b13f9ed912f5fb159e98273aff4675ef41b42db893b1b3c",
+              "role": "baseline_dimensions",
+              "rows": 2
+            },
+            {
+              "query_id": "f2351e69094f45ef990afee539270777",
+              "sql_sha256": "c5d34788c6c92f82324de6cf02c19a6e59a8c4f6b89111d1c1c9d06dfd00c8be",
+              "role": "target_dimensions",
+              "rows": 2
+            }
+          ]
+        }
+      ]
+    },
+    "cart_first": {
+      "run_id": "02c84da7c84141a80ca6fba463b6d96d",
+      "status": "partial",
+      "stop_reason": "model_invalid_response",
+      "source": "custom_storefront",
+      "snapshot": "ba1bdf59202c43d6acdcb31be603ac6a",
+      "window": {
+        "start": "2025-03-01",
+        "end": "2025-04-01"
+      },
+      "mode": "deepseek",
+      "query_calls": 2,
+      "strategy": {},
+      "wire_requests": 2,
+      "tasks": [
+        {
+          "id": "task_1",
+          "basis": [],
+          "reason": "March vs Feb purchase users overall",
+          "dimensions": [],
+          "status": "ok",
+          "kind": "compare",
+          "source": "custom_storefront",
+          "snapshot": "ba1bdf59202c43d6acdcb31be603ac6a",
+          "metric": "payers",
+          "metric_version": 1,
+          "unit": "count",
+          "window": {
+            "start": "2025-03-01",
+            "end": "2025-04-01"
+          },
+          "comparison_window": {
+            "start": "2025-02-01",
+            "end": "2025-03-01"
+          },
+          "rows": [
+            {
+              "key": [
+                "total"
+              ],
+              "value": "1",
+              "baseline": "3",
+              "change": "-2",
+              "change_percent": "-200/3",
+              "anomaly": null
+            }
+          ],
+          "queries": [
+            {
+              "query_id": "542e8bd8b2514ff79ff89231121036c4",
+              "sql_sha256": "7205f930a93b0720edf9b30740c367cc55699ae6663fa268de5b32d7b7e795aa",
+              "role": "baseline",
+              "rows": 1
+            },
+            {
+              "query_id": "94d52df1142a4700a8d1b86b97f11cc5",
+              "sql_sha256": "cf5530f78301c592e1947bee977799eb6c5ef6781eb3784c6d7543b3bbe53520",
+              "role": "target",
+              "rows": 1
+            }
+          ]
+        }
+      ],
+      "rejected_response": {
+        "http_status": 200,
+        "finish_reason": "tool_calls",
+        "tool_count": 2,
+        "batch_executed": false
+      }
+    },
+    "service_first": {
+      "run_id": "02644311d76da86a35a14cc874db6374",
+      "status": "partial",
+      "stop_reason": "model_invalid_response",
+      "source": "custom_applications",
+      "snapshot": "4b62ea17779a440a945b57f693b351a9",
+      "window": {
+        "start": "2025-03-01",
+        "end": "2025-04-01"
+      },
+      "mode": "deepseek",
+      "query_calls": 1,
+      "strategy": {},
+      "wire_requests": 2,
+      "tasks": [
+        {
+          "id": "task_1",
+          "basis": [],
+          "reason": "核对整体申请量近一个月的变化",
+          "dimensions": [],
+          "status": "ok",
+          "kind": "trend",
+          "source": "custom_applications",
+          "snapshot": "4b62ea17779a440a945b57f693b351a9",
+          "metric": "applications",
+          "metric_version": 1,
+          "unit": "count",
+          "window": {
+            "start": "2025-03-01",
+            "end": "2025-04-01"
+          },
+          "comparison_window": null,
+          "rows": [
+            {
+              "key": [
+                "2025-03-01"
+              ],
+              "value": "5"
+            }
+          ],
+          "queries": [
+            {
+              "query_id": "2129a45bc1494813b784cc78bcd062ca",
+              "sql_sha256": "d902137acd0985d4bc1c1cd58171e6a1d2716d2cbf93ec2a12cb4ca3d5cf98ef",
+              "role": "aggregate",
+              "rows": 1
+            }
+          ]
+        }
+      ],
+      "rejected_response": {
+        "http_status": 200,
+        "finish_reason": "tool_calls",
+        "tool_count": 2,
+        "batch_executed": false
+      }
+    },
+    "cart_recheck": {
+      "run_id": "3b37569075a44783fb82533a6a8cd450",
+      "status": "partial",
+      "stop_reason": "model_budget_exhausted",
+      "source": "custom_storefront",
+      "snapshot": "ba1bdf59202c43d6acdcb31be603ac6a",
+      "window": {
+        "start": "2025-03-01",
+        "end": "2025-04-01"
+      },
+      "mode": "deepseek",
+      "query_calls": 8,
+      "strategy": {},
+      "wire_requests": 4,
+      "tasks": [
+        {
+          "id": "task_1",
+          "basis": [],
+          "reason": "先看三月购买用户数相较上月的整体变动",
+          "dimensions": [],
+          "status": "ok",
+          "kind": "compare",
+          "source": "custom_storefront",
+          "snapshot": "ba1bdf59202c43d6acdcb31be603ac6a",
+          "metric": "payers",
+          "metric_version": 1,
+          "unit": "count",
+          "window": {
+            "start": "2025-03-01",
+            "end": "2025-04-01"
+          },
+          "comparison_window": {
+            "start": "2025-02-01",
+            "end": "2025-03-01"
+          },
+          "rows": [
+            {
+              "key": [
+                "total"
+              ],
+              "value": "1",
+              "baseline": "3",
+              "change": "-2",
+              "change_percent": "-200/3",
+              "anomaly": null
+            }
+          ],
+          "queries": [
+            {
+              "query_id": "5947ebfb373141aaa738cf07bb5e6eab",
+              "sql_sha256": "7205f930a93b0720edf9b30740c367cc55699ae6663fa268de5b32d7b7e795aa",
+              "role": "baseline",
+              "rows": 1
+            },
+            {
+              "query_id": "e0cb8f2c5c9f4fffab4e54a5c8655086",
+              "sql_sha256": "cf5530f78301c592e1947bee977799eb6c5ef6781eb3784c6d7543b3bbe53520",
+              "role": "target",
+              "rows": 1
+            }
+          ]
+        },
+        {
+          "id": "task_2",
+          "basis": [
+            "task_1"
+          ],
+          "reason": "购买用户数环比下降，按渠道比较定位下滑来源",
+          "dimensions": [
+            "routes.channel"
+          ],
+          "status": "ok",
+          "kind": "dimension_compare",
+          "source": "custom_storefront",
+          "snapshot": "ba1bdf59202c43d6acdcb31be603ac6a",
+          "metric": "payers",
+          "metric_version": 1,
+          "unit": "count",
+          "window": {
+            "start": "2025-03-01",
+            "end": "2025-04-01"
+          },
+          "comparison_window": {
+            "start": "2025-02-01",
+            "end": "2025-03-01"
+          },
+          "rows": [
+            {
+              "key": [
+                "partner"
+              ],
+              "value": "1",
+              "baseline": "1",
+              "change": "0",
+              "presence": "both"
+            },
+            {
+              "key": [
+                "web"
+              ],
+              "value": "0",
+              "baseline": "2",
+              "change": "-2",
+              "presence": "both"
+            }
+          ],
+          "queries": [
+            {
+              "query_id": "c2c4273e02204c6895e76299c8debca0",
+              "sql_sha256": "7205f930a93b0720edf9b30740c367cc55699ae6663fa268de5b32d7b7e795aa",
+              "role": "baseline",
+              "rows": 1
+            },
+            {
+              "query_id": "a9d5e25eea2849f283a51d08abdbe6eb",
+              "sql_sha256": "cf5530f78301c592e1947bee977799eb6c5ef6781eb3784c6d7543b3bbe53520",
+              "role": "target",
+              "rows": 1
+            },
+            {
+              "query_id": "7f6db866e5da4578a757647b08b3bdee",
+              "sql_sha256": "3c3b54c74f1c02090b13f9ed912f5fb159e98273aff4675ef41b42db893b1b3c",
+              "role": "baseline_dimensions",
+              "rows": 2
+            },
+            {
+              "query_id": "6c5e158383ce4d5bb15ead1a3c412ec7",
+              "sql_sha256": "c5d34788c6c92f82324de6cf02c19a6e59a8c4f6b89111d1c1c9d06dfd00c8be",
+              "role": "target_dimensions",
+              "rows": 2
+            }
+          ]
+        },
+        {
+          "id": "task_3",
+          "basis": [
+            "task_2"
+          ],
+          "reason": "Purchases fell entirely on web channel; check whether conversion rate or traffic drove it",
+          "dimensions": [
+            "activity.kind"
+          ],
+          "status": "ok",
+          "kind": "breakdown",
+          "source": "custom_storefront",
+          "snapshot": "ba1bdf59202c43d6acdcb31be603ac6a",
+          "metric": "purchase_rate",
+          "metric_version": 1,
+          "unit": "%",
+          "window": {
+            "start": "2025-03-01",
+            "end": "2025-04-01"
+          },
+          "comparison_window": null,
+          "rows": [
+            {
+              "key": [
+                "buy"
+              ],
+              "value": null
+            },
+            {
+              "key": [
+                "return"
+              ],
+              "value": null
+            },
+            {
+              "key": [
+                "visit"
+              ],
+              "value": "0"
+            }
+          ],
+          "queries": [
+            {
+              "query_id": "19de1a4a161b484cb1f7021f8f153057",
+              "sql_sha256": "168ede05e5eef2048e610f409ac94828a506501f71efcde923bb5f8e0d535e8b",
+              "role": "aggregate",
+              "rows": 3
+            }
+          ]
+        },
+        {
+          "id": "task_4",
+          "basis": [
+            "task_2"
+          ],
+          "reason": "购买用户下滑集中在 web 渠道，查看该渠道活跃访客量以判断是否为流量基数变化",
+          "dimensions": [
+            "routes.channel"
+          ],
+          "status": "ok",
+          "kind": "breakdown",
+          "source": "custom_storefront",
+          "snapshot": "ba1bdf59202c43d6acdcb31be603ac6a",
+          "metric": "active_shoppers",
+          "metric_version": 1,
+          "unit": "count",
+          "window": {
+            "start": "2025-03-01",
+            "end": "2025-04-01"
+          },
+          "comparison_window": null,
+          "rows": [
+            {
+              "key": [
+                "partner"
+              ],
+              "value": "2"
+            },
+            {
+              "key": [
+                "web"
+              ],
+              "value": "2"
+            }
+          ],
+          "queries": [
+            {
+              "query_id": "8180faa69e604c7183ec79fb54284ea9",
+              "sql_sha256": "945a809efd4d2c32461a47150cc360fb6e7a0af9b977c88dda92cc306057a647",
+              "role": "aggregate",
+              "rows": 2
+            }
+          ]
+        }
+      ]
+    },
+    "service_recheck": {
+      "run_id": "c6ba8e09d4fa470fe05d8dd73a5b9bfd",
+      "status": "partial",
+      "stop_reason": "unverified_evidence",
+      "source": "custom_applications",
+      "snapshot": "4b62ea17779a440a945b57f693b351a9",
+      "window": {
+        "start": "2025-03-01",
+        "end": "2025-04-01"
+      },
+      "mode": "deepseek",
+      "query_calls": 2,
+      "strategy": {},
+      "wire_requests": 3,
+      "tasks": [
+        {
+          "id": "task_1",
+          "basis": [],
+          "reason": "核对整体申请量近一个月变化",
+          "dimensions": [],
+          "status": "ok",
+          "kind": "trend",
+          "source": "custom_applications",
+          "snapshot": "4b62ea17779a440a945b57f693b351a9",
+          "metric": "applications",
+          "metric_version": 1,
+          "unit": "count",
+          "window": {
+            "start": "2025-03-01",
+            "end": "2025-04-01"
+          },
+          "comparison_window": null,
+          "rows": [
+            {
+              "key": [
+                "2025-03-01"
+              ],
+              "value": "5"
+            }
+          ],
+          "queries": [
+            {
+              "query_id": "b710adf2639a4e25bc21f2e4460f8631",
+              "sql_sha256": "d902137acd0985d4bc1c1cd58171e6a1d2716d2cbf93ec2a12cb4ca3d5cf98ef",
+              "role": "aggregate",
+              "rows": 1
+            }
+          ]
+        },
+        {
+          "id": "task_2",
+          "basis": [
+            "task_1"
+          ],
+          "reason": "整体申请量趋势不足，需按申请类别拆分以定位变化来源",
+          "dimensions": [
+            "pipeline.category"
+          ],
+          "status": "ok",
+          "kind": "breakdown",
+          "source": "custom_applications",
+          "snapshot": "4b62ea17779a440a945b57f693b351a9",
+          "metric": "applications",
+          "metric_version": 1,
+          "unit": "count",
+          "window": {
+            "start": "2025-03-01",
+            "end": "2025-04-01"
+          },
+          "comparison_window": null,
+          "rows": [
+            {
+              "key": [
+                "plus"
+              ],
+              "value": "2"
+            },
+            {
+              "key": [
+                "standard"
+              ],
+              "value": "3"
+            }
+          ],
+          "queries": [
+            {
+              "query_id": "c32c690d9f2b44ba882b6d6d5fe8db3c",
+              "sql_sha256": "bae4edc2492a1ffe6e7af1ad6514b2c3fede47d1dc9f1cdf30d944b045279aee",
+              "role": "aggregate",
+              "rows": 2
+            }
+          ]
+        }
+      ]
+    },
+    "cart_assisted": {
+      "status": "draft",
+      "source": "custom_storefront",
+      "snapshot": "ba1bdf59202c43d6acdcb31be603ac6a",
+      "mode": "bounded_assisted_review",
+      "strategy": {
+        "actions": [
+          {
+            "action": "由运营分析师逐类复核本期与基期的业务变化，优先调查变化较大的类别。",
+            "rationale": "分组变化可以用于确定复核优先级。",
+            "priority": "high",
+            "basis": [
+              "task_2",
+              "task_1"
+            ],
+            "monitoring": "每周复核登记指标 payers 及其分组变化。"
+          },
+          {
+            "action": "请流程负责人抽样复核状态流转和未完成记录，再核查各阶段的处理能力。",
+            "rationale": "当前结果可定位应复查的范围，缺少流程信息时无法确认原因。",
+            "priority": "medium",
+            "basis": [
+              "task_2"
+            ],
+            "monitoring": "每周复核登记指标 payers 及其分组变化。"
+          }
+        ],
+        "hypothesis_status": "unresolved",
+        "missing_data": [
+          "需补充流程日志、数据覆盖或运营记录以验证原因。"
+        ]
+      },
+      "wire_requests": 1,
+      "tasks": [
+        {
+          "id": "task_1",
+          "dimensions": [],
+          "status": "ok",
+          "kind": "compare",
+          "source": "custom_storefront",
+          "snapshot": "ba1bdf59202c43d6acdcb31be603ac6a",
+          "metric": "payers",
+          "metric_version": 1,
+          "unit": "count",
+          "window": {
+            "start": "2025-03-01",
+            "end": "2025-04-01"
+          },
+          "comparison_window": {
+            "start": "2025-02-01",
+            "end": "2025-03-01"
+          },
+          "rows": [
+            {
+              "key": [
+                "total"
+              ],
+              "value": "1",
+              "baseline": "3",
+              "change": "-2",
+              "change_percent": "-200/3",
+              "anomaly": null
+            }
+          ],
+          "queries": [
+            {
+              "query_id": "bfdea4aba379446eb2260087246c6bcb",
+              "sql_sha256": "7205f930a93b0720edf9b30740c367cc55699ae6663fa268de5b32d7b7e795aa",
+              "role": "baseline",
+              "rows": 1
+            },
+            {
+              "query_id": "a456764509284fddbbdb32de953f1e3f",
+              "sql_sha256": "cf5530f78301c592e1947bee977799eb6c5ef6781eb3784c6d7543b3bbe53520",
+              "role": "target",
+              "rows": 1
+            }
+          ]
+        },
+        {
+          "id": "task_2",
+          "dimensions": [
+            "routes.channel"
+          ],
+          "status": "ok",
+          "kind": "dimension_compare",
+          "source": "custom_storefront",
+          "snapshot": "ba1bdf59202c43d6acdcb31be603ac6a",
+          "metric": "payers",
+          "metric_version": 1,
+          "unit": "count",
+          "window": {
+            "start": "2025-03-01",
+            "end": "2025-04-01"
+          },
+          "comparison_window": {
+            "start": "2025-02-01",
+            "end": "2025-03-01"
+          },
+          "rows": [
+            {
+              "key": [
+                "partner"
+              ],
+              "value": "1",
+              "baseline": "1",
+              "change": "0",
+              "presence": "both"
+            },
+            {
+              "key": [
+                "web"
+              ],
+              "value": "0",
+              "baseline": "2",
+              "change": "-2",
+              "presence": "both"
+            }
+          ],
+          "queries": [
+            {
+              "query_id": "04e0278eae8140c3a00128fd6e87fbb7",
+              "sql_sha256": "7205f930a93b0720edf9b30740c367cc55699ae6663fa268de5b32d7b7e795aa",
+              "role": "baseline",
+              "rows": 1
+            },
+            {
+              "query_id": "3a3ff3fcfc0b4073b74a2147f994192e",
+              "sql_sha256": "cf5530f78301c592e1947bee977799eb6c5ef6781eb3784c6d7543b3bbe53520",
+              "role": "target",
+              "rows": 1
+            },
+            {
+              "query_id": "a54ad025ed8b4008b0d5ff1223e1a40a",
+              "sql_sha256": "3c3b54c74f1c02090b13f9ed912f5fb159e98273aff4675ef41b42db893b1b3c",
+              "role": "baseline_dimensions",
+              "rows": 2
+            },
+            {
+              "query_id": "12739d29efd847ee8b2d813ff995c58e",
+              "sql_sha256": "c5d34788c6c92f82324de6cf02c19a6e59a8c4f6b89111d1c1c9d06dfd00c8be",
+              "role": "target_dimensions",
+              "rows": 2
+            }
+          ]
+        }
+      ]
+    },
+    "service_assisted": {
+      "status": "draft",
+      "source": "custom_applications",
+      "snapshot": "4b62ea17779a440a945b57f693b351a9",
+      "mode": "bounded_assisted_review",
+      "strategy": {
+        "actions": [
+          {
+            "action": "由运营分析师逐类复核本期与基期的业务变化，优先调查变化较大的类别。",
+            "rationale": "分组变化可以用于确定复核优先级。",
+            "priority": "high",
+            "basis": [
+              "task_1",
+              "task_2"
+            ],
+            "monitoring": "每周复核登记指标 applications 及其分组变化。"
+          },
+          {
+            "action": "请流程负责人抽样复核状态流转和未完成记录，再核查各阶段的处理能力。",
+            "rationale": "当前结果可定位应复查的范围，缺少流程信息时无法确认原因。",
+            "priority": "medium",
+            "basis": [
+              "task_2"
+            ],
+            "monitoring": "每周复核登记指标 applications 及其分组变化。"
+          }
+        ],
+        "hypothesis_status": "unresolved",
+        "missing_data": [
+          "需补充流程日志、数据覆盖或运营记录以验证原因。"
+        ]
+      },
+      "wire_requests": 1,
+      "tasks": [
+        {
+          "id": "task_1",
+          "dimensions": [],
+          "status": "ok",
+          "kind": "compare",
+          "source": "custom_applications",
+          "snapshot": "4b62ea17779a440a945b57f693b351a9",
+          "metric": "applications",
+          "metric_version": 1,
+          "unit": "count",
+          "window": {
+            "start": "2025-03-01",
+            "end": "2025-04-01"
+          },
+          "comparison_window": {
+            "start": "2025-02-01",
+            "end": "2025-03-01"
+          },
+          "rows": [
+            {
+              "key": [
+                "total"
+              ],
+              "value": "5",
+              "baseline": "2",
+              "change": "3",
+              "change_percent": "150",
+              "anomaly": null
+            }
+          ],
+          "queries": [
+            {
+              "query_id": "bc65a6d79a60460da041498cd87ab86d",
+              "sql_sha256": "ba63a0079404db7af024d6c322dbb362616b329aeb65b751b6db739e3eb929a7",
+              "role": "baseline",
+              "rows": 1
+            },
+            {
+              "query_id": "ca252ea7b9f04f8facf69cd972234566",
+              "sql_sha256": "096297a43328f788deaf1137ab1acc3be1711dd6a9f2884cf6d53d3bb747dcd8",
+              "role": "target",
+              "rows": 1
+            }
+          ]
+        },
+        {
+          "id": "task_2",
+          "dimensions": [
+            "pipeline.category"
+          ],
+          "status": "ok",
+          "kind": "dimension_compare",
+          "source": "custom_applications",
+          "snapshot": "4b62ea17779a440a945b57f693b351a9",
+          "metric": "applications",
+          "metric_version": 1,
+          "unit": "count",
+          "window": {
+            "start": "2025-03-01",
+            "end": "2025-04-01"
+          },
+          "comparison_window": {
+            "start": "2025-02-01",
+            "end": "2025-03-01"
+          },
+          "rows": [
+            {
+              "key": [
+                "plus"
+              ],
+              "value": "2",
+              "baseline": "1",
+              "change": "1",
+              "presence": "both"
+            },
+            {
+              "key": [
+                "standard"
+              ],
+              "value": "3",
+              "baseline": "1",
+              "change": "2",
+              "presence": "both"
+            }
+          ],
+          "queries": [
+            {
+              "query_id": "b652c03f50a8460a913a546ac64d8673",
+              "sql_sha256": "ba63a0079404db7af024d6c322dbb362616b329aeb65b751b6db739e3eb929a7",
+              "role": "baseline",
+              "rows": 1
+            },
+            {
+              "query_id": "e92a22bf5d2749adb49db17e2f428f22",
+              "sql_sha256": "096297a43328f788deaf1137ab1acc3be1711dd6a9f2884cf6d53d3bb747dcd8",
+              "role": "target",
+              "rows": 1
+            },
+            {
+              "query_id": "babd9a52d8724ffd8f8ee96314b7b4b5",
+              "sql_sha256": "1a49d032fb7500fdc2c97ca14d91a78c64c5d5e8309b4a085b303f6dd46ea41d",
+              "role": "baseline_dimensions",
+              "rows": 2
+            },
+            {
+              "query_id": "2cb8d476a594463aaf2839c64dcf0214",
+              "sql_sha256": "bae4edc2492a1ffe6e7af1ad6514b2c3fede47d1dc9f1cdf30d944b045279aee",
+              "role": "target_dimensions",
+              "rows": 2
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "boards": {
+    "cart": {
+      "dashboard": "board_ba1bdf59",
+      "source": "custom_storefront",
+      "snapshot": "ba1bdf59202c43d6acdcb31be603ac6a",
+      "window": {
+        "start": "2025-03-01",
+        "end": "2025-04-01"
+      },
+      "version": 1,
+      "components": [
+        {
+          "id": "view_1",
+          "title": "活跃访客数",
+          "chart": "kpi",
+          "status": "ok",
+          "kind": "kpi",
+          "source": "custom_storefront",
+          "snapshot": "ba1bdf59202c43d6acdcb31be603ac6a",
+          "metric": "active_shoppers",
+          "metric_version": 1,
+          "unit": "count",
+          "window": {
+            "start": "2025-03-01",
+            "end": "2025-04-01"
+          },
+          "comparison_window": null,
+          "rows": [
+            {
+              "key": [
+                "total"
+              ],
+              "value": "4"
+            }
+          ],
+          "queries": [
+            {
+              "query_id": "c0b4feb3e6bd4e86b2f32df017a84df4",
+              "sql_sha256": "32ce34c3ac11f0e372e547eb070934b80cca9a61b4644eb29bb8abd1d67d6669",
+              "role": "aggregate",
+              "rows": 1
+            }
+          ]
+        },
+        {
+          "id": "view_2",
+          "title": "购买用户数",
+          "chart": "kpi",
+          "status": "ok",
+          "kind": "kpi",
+          "source": "custom_storefront",
+          "snapshot": "ba1bdf59202c43d6acdcb31be603ac6a",
+          "metric": "payers",
+          "metric_version": 1,
+          "unit": "count",
+          "window": {
+            "start": "2025-03-01",
+            "end": "2025-04-01"
+          },
+          "comparison_window": null,
+          "rows": [
+            {
+              "key": [
+                "total"
+              ],
+              "value": "1"
+            }
+          ],
+          "queries": [
+            {
+              "query_id": "bbe0a82c98af46fc96c6a5f0bf408c9d",
+              "sql_sha256": "cf5530f78301c592e1947bee977799eb6c5ef6781eb3784c6d7543b3bbe53520",
+              "role": "aggregate",
+              "rows": 1
+            }
+          ]
+        },
+        {
+          "id": "view_3",
+          "title": "购买转化率趋势",
+          "chart": "line",
+          "status": "ok",
+          "kind": "trend",
+          "source": "custom_storefront",
+          "snapshot": "ba1bdf59202c43d6acdcb31be603ac6a",
+          "metric": "purchase_rate",
+          "metric_version": 1,
+          "unit": "%",
+          "window": {
+            "start": "2025-03-01",
+            "end": "2025-04-01"
+          },
+          "comparison_window": null,
+          "rows": [
+            {
+              "key": [
+                "2025-03-01"
+              ],
+              "value": "25"
+            }
+          ],
+          "queries": [
+            {
+              "query_id": "773576e089c8472997a42056f0acc384",
+              "sql_sha256": "84ce0749355e371733fea24d7bcda72429b1fd5ddca02e85e72959e170539157",
+              "role": "aggregate",
+              "rows": 1
+            }
+          ]
+        },
+        {
+          "id": "view_4",
+          "title": "各渠道访客与购买用户结构",
+          "chart": "bar",
+          "status": "ok",
+          "kind": "breakdown",
+          "source": "custom_storefront",
+          "snapshot": "ba1bdf59202c43d6acdcb31be603ac6a",
+          "metric": "active_shoppers",
+          "metric_version": 1,
+          "unit": "count",
+          "window": {
+            "start": "2025-03-01",
+            "end": "2025-04-01"
+          },
+          "comparison_window": null,
+          "rows": [
+            {
+              "key": [
+                "partner"
+              ],
+              "value": "2"
+            },
+            {
+              "key": [
+                "web"
+              ],
+              "value": "2"
+            }
+          ],
+          "queries": [
+            {
+              "query_id": "8852a22441954799be9303328873506b",
+              "sql_sha256": "945a809efd4d2c32461a47150cc360fb6e7a0af9b977c88dda92cc306057a647",
+              "role": "aggregate",
+              "rows": 2
+            }
+          ]
+        },
+        {
+          "id": "view_5",
+          "title": "渠道转化率对比",
+          "chart": "rank",
+          "status": "ok",
+          "kind": "rank",
+          "source": "custom_storefront",
+          "snapshot": "ba1bdf59202c43d6acdcb31be603ac6a",
+          "metric": "purchase_rate",
+          "metric_version": 1,
+          "unit": "%",
+          "window": {
+            "start": "2025-03-01",
+            "end": "2025-04-01"
+          },
+          "comparison_window": null,
+          "rows": [
+            {
+              "key": [
+                "partner"
+              ],
+              "value": "50",
+              "rank": 1
+            },
+            {
+              "key": [
+                "web"
+              ],
+              "value": "0",
+              "rank": 2
+            }
+          ],
+          "queries": [
+            {
+              "query_id": "57ff56eed76c4d6fba308a17b6e81f90",
+              "sql_sha256": "db0e776b07222aef9ee3da6b0b52d4ae3dc5127b0635847a06a22d254b0a44d3",
+              "role": "aggregate",
+              "rows": 2
+            }
+          ]
+        }
+      ]
+    },
+    "service": {
+      "dashboard": "board_4b62ea17",
+      "source": "custom_applications",
+      "snapshot": "4b62ea17779a440a945b57f693b351a9",
+      "window": {
+        "start": "2025-03-01",
+        "end": "2025-04-01"
+      },
+      "version": 1,
+      "components": [
+        {
+          "id": "view_1",
+          "title": "申请量",
+          "chart": "kpi",
+          "status": "ok",
+          "kind": "kpi",
+          "source": "custom_applications",
+          "snapshot": "4b62ea17779a440a945b57f693b351a9",
+          "metric": "applications",
+          "metric_version": 1,
+          "unit": "count",
+          "window": {
+            "start": "2025-03-01",
+            "end": "2025-04-01"
+          },
+          "comparison_window": null,
+          "rows": [
+            {
+              "key": [
+                "total"
+              ],
+              "value": "5"
+            }
+          ],
+          "queries": [
+            {
+              "query_id": "2498cd268d33482aaab4b1eb7cb38fbd",
+              "sql_sha256": "096297a43328f788deaf1137ab1acc3be1711dd6a9f2884cf6d53d3bb747dcd8",
+              "role": "aggregate",
+              "rows": 1
+            }
+          ]
+        },
+        {
+          "id": "view_2",
+          "title": "申请完成率",
+          "chart": "kpi",
+          "status": "ok",
+          "kind": "kpi",
+          "source": "custom_applications",
+          "snapshot": "4b62ea17779a440a945b57f693b351a9",
+          "metric": "fulfillment_rate",
+          "metric_version": 1,
+          "unit": "%",
+          "window": {
+            "start": "2025-03-01",
+            "end": "2025-04-01"
+          },
+          "comparison_window": null,
+          "rows": [
+            {
+              "key": [
+                "total"
+              ],
+              "value": "40"
+            }
+          ],
+          "queries": [
+            {
+              "query_id": "c256d4afa1814e8d851849b63b28018a",
+              "sql_sha256": "1c707b1ecb79caac99101fe82fae8bea417073c147b034d9ee430fdbd69c4efb",
+              "role": "aggregate",
+              "rows": 1
+            }
+          ]
+        },
+        {
+          "id": "view_3",
+          "title": "申请量按月趋势",
+          "chart": "line",
+          "status": "ok",
+          "kind": "trend",
+          "source": "custom_applications",
+          "snapshot": "4b62ea17779a440a945b57f693b351a9",
+          "metric": "applications",
+          "metric_version": 1,
+          "unit": "count",
+          "window": {
+            "start": "2025-03-01",
+            "end": "2025-04-01"
+          },
+          "comparison_window": null,
+          "rows": [
+            {
+              "key": [
+                "2025-03-01"
+              ],
+              "value": "5"
+            }
+          ],
+          "queries": [
+            {
+              "query_id": "054d41ecc62c4b53b627f4339f807d06",
+              "sql_sha256": "d902137acd0985d4bc1c1cd58171e6a1d2716d2cbf93ec2a12cb4ca3d5cf98ef",
+              "role": "aggregate",
+              "rows": 1
+            }
+          ]
+        },
+        {
+          "id": "view_4",
+          "title": "各申请类别申请量排名",
+          "chart": "rank",
+          "status": "ok",
+          "kind": "rank",
+          "source": "custom_applications",
+          "snapshot": "4b62ea17779a440a945b57f693b351a9",
+          "metric": "applications",
+          "metric_version": 1,
+          "unit": "count",
+          "window": {
+            "start": "2025-03-01",
+            "end": "2025-04-01"
+          },
+          "comparison_window": null,
+          "rows": [
+            {
+              "key": [
+                "standard"
+              ],
+              "value": "3",
+              "rank": 1
+            },
+            {
+              "key": [
+                "plus"
+              ],
+              "value": "2",
+              "rank": 2
+            }
+          ],
+          "queries": [
+            {
+              "query_id": "0d813cd6c002431ea871eff421861dbc",
+              "sql_sha256": "bae4edc2492a1ffe6e7af1ad6514b2c3fede47d1dc9f1cdf30d944b045279aee",
+              "role": "aggregate",
+              "rows": 2
+            }
+          ]
+        },
+        {
+          "id": "view_5",
+          "title": "各类别申请完成率",
+          "chart": "bar",
+          "status": "ok",
+          "kind": "breakdown",
+          "source": "custom_applications",
+          "snapshot": "4b62ea17779a440a945b57f693b351a9",
+          "metric": "fulfillment_rate",
+          "metric_version": 1,
+          "unit": "%",
+          "window": {
+            "start": "2025-03-01",
+            "end": "2025-04-01"
+          },
+          "comparison_window": null,
+          "rows": [
+            {
+              "key": [
+                "plus"
+              ],
+              "value": "50"
+            },
+            {
+              "key": [
+                "standard"
+              ],
+              "value": "100/3"
+            }
+          ],
+          "queries": [
+            {
+              "query_id": "f62a527a37eb4b18b0f868a6bddbf69b",
+              "sql_sha256": "008183d0b23eae142572439906cf81b69eaaedb7f733e5eaa74846b81ec7eb9b",
+              "role": "aggregate",
+              "rows": 2
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "independent_local": {
+    "cart": {
+      "kpi": {
+        "status": "ok",
+        "kind": "kpi",
+        "source": "custom_storefront",
+        "snapshot": "ba1bdf59202c43d6acdcb31be603ac6a",
+        "metric": "purchase_rate",
+        "metric_version": 1,
+        "unit": "%",
+        "window": {
+          "start": "2025-03-01",
+          "end": "2025-04-01"
+        },
+        "comparison_window": null,
+        "rows": [
+          {
+            "key": [
+              "total"
+            ],
+            "value": "25"
+          }
+        ],
+        "queries": [
+          {
+            "query_id": "f4dda30c4f0843629f6e9d9cc24cbc51",
+            "sql_sha256": "d3766f4a65697af5f8e912fbeae75f2fd74425b59f6d792813e7eab7daac188f",
+            "role": "aggregate",
+            "rows": 1
+          }
+        ]
+      },
+      "funnel": {
+        "status": "ok",
+        "kind": "funnel",
+        "source": "custom_storefront",
+        "snapshot": "ba1bdf59202c43d6acdcb31be603ac6a",
+        "metric": null,
+        "metric_version": null,
+        "unit": "%",
+        "window": {
+          "start": "2025-03-01",
+          "end": "2025-04-01"
+        },
+        "comparison_window": null,
+        "rows": [
+          {
+            "key": [
+              "all",
+              "visit"
+            ],
+            "count": 4,
+            "entered": 4,
+            "value": "100"
+          },
+          {
+            "key": [
+              "all",
+              "buy"
+            ],
+            "count": 1,
+            "entered": 4,
+            "value": "25"
+          }
+        ],
+        "queries": [
+          {
+            "query_id": "7ebb29a0c3d3442db29d2d53af449bcf",
+            "sql_sha256": "0f0f27ac8841298a91c1cc5d19f79f8112d2eee0bad2275cc0aca77449773737",
+            "role": "ordered_funnel",
+            "rows": 1
+          }
+        ]
+      },
+      "retention": {
+        "status": "ok",
+        "kind": "retention",
+        "source": "custom_storefront",
+        "snapshot": "ba1bdf59202c43d6acdcb31be603ac6a",
+        "metric": null,
+        "metric_version": null,
+        "unit": "%",
+        "window": {
+          "start": "2025-02-01",
+          "end": "2025-04-01"
+        },
+        "comparison_window": null,
+        "rows": [
+          {
+            "key": [
+              "2025-02-01"
+            ],
+            "entered": 4,
+            "observed": 4,
+            "retained": 2,
+            "censored": 0,
+            "value": "50"
+          },
+          {
+            "key": [
+              "2025-03-01"
+            ],
+            "entered": 4,
+            "observed": 4,
+            "retained": 1,
+            "censored": 0,
+            "value": "25"
+          }
+        ],
+        "queries": [
+          {
+            "query_id": "4dce2ad574b246098941a4a3f7f88fe5",
+            "sql_sha256": "a1276bac07575d34251183bcda8514a8eef6c8f44ee8a9ed449067e2df2402c2",
+            "role": "cohort_retention",
+            "rows": 2
+          }
+        ]
+      },
+      "contribution": {
+        "status": "ok",
+        "kind": "dimension_compare",
+        "source": "custom_storefront",
+        "snapshot": "ba1bdf59202c43d6acdcb31be603ac6a",
+        "metric": "payers",
+        "metric_version": 1,
+        "unit": "count",
+        "window": {
+          "start": "2025-03-01",
+          "end": "2025-04-01"
+        },
+        "comparison_window": {
+          "start": "2025-02-01",
+          "end": "2025-03-01"
+        },
+        "rows": [
+          {
+            "key": [
+              "partner"
+            ],
+            "value": "1",
+            "baseline": "1",
+            "change": "0",
+            "presence": "both"
+          },
+          {
+            "key": [
+              "web"
+            ],
+            "value": "0",
+            "baseline": "2",
+            "change": "-2",
+            "presence": "both"
+          }
+        ],
+        "queries": [
+          {
+            "query_id": "ff5167c94e024d4f8c6f1f10d7e17328",
+            "sql_sha256": "7205f930a93b0720edf9b30740c367cc55699ae6663fa268de5b32d7b7e795aa",
+            "role": "baseline",
+            "rows": 1
+          },
+          {
+            "query_id": "ef9599adc2e0446f82cdbb5d6cb84d47",
+            "sql_sha256": "cf5530f78301c592e1947bee977799eb6c5ef6781eb3784c6d7543b3bbe53520",
+            "role": "target",
+            "rows": 1
+          },
+          {
+            "query_id": "7e0303ee85dd47e89bef6f35bd8d6fdd",
+            "sql_sha256": "3c3b54c74f1c02090b13f9ed912f5fb159e98273aff4675ef41b42db893b1b3c",
+            "role": "baseline_dimensions",
+            "rows": 2
+          },
+          {
+            "query_id": "035c7e79a99e492d8f9332ddc0691f0f",
+            "sql_sha256": "c5d34788c6c92f82324de6cf02c19a6e59a8c4f6b89111d1c1c9d06dfd00c8be",
+            "role": "target_dimensions",
+            "rows": 2
+          }
+        ]
+      }
+    },
+    "service": {
+      "kpi": {
+        "status": "ok",
+        "kind": "kpi",
+        "source": "custom_applications",
+        "snapshot": "4b62ea17779a440a945b57f693b351a9",
+        "metric": "fulfillment_rate",
+        "metric_version": 1,
+        "unit": "%",
+        "window": {
+          "start": "2025-03-01",
+          "end": "2025-04-01"
+        },
+        "comparison_window": null,
+        "rows": [
+          {
+            "key": [
+              "total"
+            ],
+            "value": "40"
+          }
+        ],
+        "queries": [
+          {
+            "query_id": "dc71dcd8107f4bcf89a40e1c998aaab3",
+            "sql_sha256": "1c707b1ecb79caac99101fe82fae8bea417073c147b034d9ee430fdbd69c4efb",
+            "role": "aggregate",
+            "rows": 1
+          }
+        ]
+      },
+      "funnel": {
+        "status": "ok",
+        "kind": "funnel",
+        "source": "custom_applications",
+        "snapshot": "4b62ea17779a440a945b57f693b351a9",
+        "metric": null,
+        "metric_version": null,
+        "unit": "%",
+        "window": {
+          "start": "2025-03-01",
+          "end": "2025-04-01"
+        },
+        "comparison_window": null,
+        "rows": [
+          {
+            "key": [
+              "all",
+              "pipeline.submitted"
+            ],
+            "count": 5,
+            "entered": 5,
+            "value": "100"
+          },
+          {
+            "key": [
+              "all",
+              "pipeline.checked"
+            ],
+            "count": 3,
+            "entered": 5,
+            "value": "60"
+          },
+          {
+            "key": [
+              "all",
+              "pipeline.activated"
+            ],
+            "count": 2,
+            "entered": 5,
+            "value": "40"
+          }
+        ],
+        "queries": [
+          {
+            "query_id": "c67c29195a71436486f908bcdde48c40",
+            "sql_sha256": "6bffd2c50ca1672665b947c3517690e205f521e4e2b2326b25bbcfef79fae887",
+            "role": "milestone_funnel",
+            "rows": 1
+          }
+        ]
+      },
+      "rank": {
+        "status": "ok",
+        "kind": "rank",
+        "source": "custom_applications",
+        "snapshot": "4b62ea17779a440a945b57f693b351a9",
+        "metric": "applications",
+        "metric_version": 1,
+        "unit": "count",
+        "window": {
+          "start": "2025-03-01",
+          "end": "2025-04-01"
+        },
+        "comparison_window": null,
+        "rows": [
+          {
+            "key": [
+              "standard"
+            ],
+            "value": "3",
+            "rank": 1
+          },
+          {
+            "key": [
+              "plus"
+            ],
+            "value": "2",
+            "rank": 2
+          }
+        ],
+        "queries": [
+          {
+            "query_id": "223417bcafc34d46811354f506cf58f6",
+            "sql_sha256": "bae4edc2492a1ffe6e7af1ad6514b2c3fede47d1dc9f1cdf30d944b045279aee",
+            "role": "aggregate",
+            "rows": 2
+          }
+        ]
+      },
+      "anomaly": {
+        "status": "ok",
+        "kind": "anomaly",
+        "source": "custom_applications",
+        "snapshot": "4b62ea17779a440a945b57f693b351a9",
+        "metric": "applications",
+        "metric_version": 1,
+        "unit": "count",
+        "window": {
+          "start": "2025-03-01",
+          "end": "2025-04-01"
+        },
+        "comparison_window": {
+          "start": "2025-02-01",
+          "end": "2025-03-01"
+        },
+        "rows": [
+          {
+            "key": [
+              "total"
+            ],
+            "value": "5",
+            "baseline": "2",
+            "change": "3",
+            "change_percent": "150",
+            "anomaly": true
+          }
+        ],
+        "limitations": [],
+        "queries": [
+          {
+            "query_id": "b77ff83b0fcc439c9be3c66af4dc5f98",
+            "sql_sha256": "ba63a0079404db7af024d6c322dbb362616b329aeb65b751b6db739e3eb929a7",
+            "role": "baseline",
+            "rows": 1
+          },
+          {
+            "query_id": "533f02d011a94acdb1256e74eb427117",
+            "sql_sha256": "096297a43328f788deaf1137ab1acc3be1711dd6a9f2884cf6d53d3bb747dcd8",
+            "role": "target",
+            "rows": 1
+          },
+          {
+            "query_id": "30a093cc7bf44487b08804958b2a0d7c",
+            "sql_sha256": "b7182ef95f729dc25e66acc7a5056320141657b3eb2bcee38ea693d376e57423",
+            "role": "anomaly_observations",
+            "rows": 1
+          }
+        ]
+      }
+    }
+  },
+  "observability": {
+    "api_cart_query_id": "6022676876d64f29a3743afb41ccb439",
+    "api_service_query_id": "cf95f5517f764c509bbee067fee8754c",
+    "restored_components": 5,
+    "scheduled_report_run_id": "e25ff2dd0c054ec1b3f605b761345f14"
+  },
+  "usage": {
+    "acceptance": {
+      "requests": 11,
+      "reported": 11,
+      "input_tokens": 12922,
+      "output_tokens": 1229,
+      "input_cache_hit_tokens": 8320,
+      "estimated_cost_usd": "0.002905320"
+    },
+    "analysis": {
+      "requests": 3,
+      "reported": 3,
+      "input_tokens": 3553,
+      "output_tokens": 393,
+      "input_cache_hit_tokens": 1280,
+      "estimated_cost_usd": "0.00116118"
+    },
+    "dashboard": {
+      "requests": 2,
+      "reported": 2,
+      "input_tokens": 1659,
+      "output_tokens": 511,
+      "input_cache_hit_tokens": 512,
+      "estimated_cost_usd": "0.000960372"
+    },
+    "expansion": {
+      "requests": 20,
+      "reported": 20,
+      "input_tokens": 21032,
+      "output_tokens": 2805,
+      "input_cache_hit_tokens": 10496,
+      "estimated_cost_usd": "0.006589776"
+    },
+    "metric": {
+      "requests": 1,
+      "reported": 1,
+      "input_tokens": 526,
+      "output_tokens": 83,
+      "input_cache_hit_tokens": 0,
+      "estimated_cost_usd": "0.0002574"
+    },
+    "p5_cumulative": {
+      "requests": 507,
+      "reported": 507,
+      "input_tokens": 580608,
+      "output_tokens": 72187,
+      "input_cache_hit_tokens": 348288,
+      "estimated_cost_usd": "0.158410128"
+    },
+    "strategy": {
+      "requests": 3,
+      "reported": 3,
+      "input_tokens": 2372,
+      "output_tokens": 589,
+      "input_cache_hit_tokens": 384,
+      "estimated_cost_usd": "0.001305504"
+    }
+  },
+  "expansion_remaining": {
+    "requests": 56,
+    "input_tokens_from_allocated_reserve": 601560,
+    "output_tokens": 36107,
+    "estimated_cost_capacity_usd": "0.233410224",
+    "independent_acceptance_requests": 1
+  },
+  "regression": {
+    "collected": 302,
+    "passed": 302,
+    "failed": 0,
+    "skipped": 0,
+    "seconds": 176.93,
+    "duckdb_gold": [
+      36,
+      36
+    ],
+    "clickhouse_gold": [
+      36,
+      36
+    ],
+    "duckdb_nyc": [
+      8,
+      8
+    ],
+    "clickhouse_nyc": [
+      8,
+      8
+    ],
+    "knowledge_citation": [
+      24,
+      24
+    ],
+    "knowledge_no_answer": [
+      4,
+      4
+    ]
+  }
+}
