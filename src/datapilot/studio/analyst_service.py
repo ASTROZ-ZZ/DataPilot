@@ -88,7 +88,9 @@ def analyze(
         return run_analysis(store, request, run_id=key)
     budget = CompletionBudget(request_cap)
     if existing and existing["reason"] == "model_inflight":
-        return run_analysis(store, request, run_id=key, completion_budget=budget)
+        return run_analysis(
+            store, request, run_id=key, completion_budget=budget, fact_references=True
+        )
     with paid_model(
         store,
         request.source,
@@ -108,6 +110,7 @@ def analyze(
             allowed_fields=set(model.permit.fields),
             model_view=model.observations,
             completion_budget=budget,
+            fact_references=True,
         )
 
 

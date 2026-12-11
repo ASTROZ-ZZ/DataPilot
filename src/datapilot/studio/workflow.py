@@ -24,6 +24,14 @@ from datapilot.studio.completion import (
     validate_strategy,
 )
 from datapilot.studio.contract_feedback import validation_feedback
+from datapilot.studio.facts import (
+    ReportFieldError,
+    reference_tool,
+    register_fact,
+    render_strategy,
+    resolve_facts,
+    scoped_facts,
+)
 from datapilot.studio.metrics import metrics
 from datapilot.studio.operators import EventSpec, OperatorRequest, run_operator
 from datapilot.studio.specs import (
@@ -107,6 +115,7 @@ class AnalystState(TypedDict):
     report_attempts: int
     report_feedback: str | None
     deadline: float
+    fact_basis: list[str]
     analysis_repair_used: bool
 
 
@@ -191,6 +200,7 @@ def run_analysis(
     allowed_fields=None,
     model_view=None,
     completion_budget: CompletionBudget | None = None,
+    fact_references: bool = False,
 ):
     deadline = time() + 90
     source = store.snapshot(request.source, request.snapshot)
@@ -217,7 +227,8 @@ def run_analysis(
     goal = goal_checks(request.question)
     signature = request.model_dump_json()
     if completion_budget:
-        signature += f":completion-v1:{completion_budget.model_requests}"
+        version = "v2" if fact_references else "v1"
+        signature += f":completion-{version}:{completion_budget.model_requests}"
     identity = sha256(signature.encode()).hexdigest()
     run_id = run_id or uuid4().hex
     state = checkpoint(store, run_id) or {
@@ -248,9 +259,10 @@ def run_analysis(
     if model is None and state["status"] != "running" and "completion" in state:
         if state["input_hash"] in {
             sha256(
-                f"{request.model_dump_json()}:completion-v1:{cap}".encode()
+                f"{request.model_dump_json()}:completion-{version}:{cap}".encode()
             ).hexdigest()
             for cap in range(6, 11)
+            for version in ("v1", "v2")
         }:
             return _report(state, request, state.get("mode", "offline"))
     if state["input_hash"] != identity:
@@ -289,13 +301,14 @@ def run_analysis(
         _checkpoint(store, state_ | changes)
         return state_ | changes if completion_budget else changes
 
-    def evidence(task):
+    def evidence(task, fact=None):
         if model_view:
-            return model_view(task)
+            return model_view(task, fact) if fact_references else model_view(task)
         return {
             "task_id": task["id"],
             "kind": task["request"]["kind"],
             "rows": task["result"]["rows"][:5],
+            **({"fact_id": fact["fact_id"]} if fact else {}),
         }
 
     def known_tasks(completed):
@@ -342,6 +355,37 @@ def run_analysis(
         elif state_["query_calls"] >= 20:
             return None, finish(state_, "query_budget")
 
+        visible_tasks = completed[-4:]
+        available = {}
+        if fact_references:
+            registry = scoped_facts(
+                state_["facts"],
+                run_id=run_id,
+                source=request.source,
+                snapshot=request.snapshot,
+            )
+            by_task = {item["task_id"]: item for item in registry.values()}
+            if reporting:
+                visible_tasks = [
+                    task for task in completed if task["id"] in current["task_ids"]
+                ]
+            results = [
+                evidence(task, by_task.get(task["id"])) for task in visible_tasks
+            ]
+            available = {
+                datum["fact_id"]: registry[datum["fact_id"]]
+                for datum in results
+                if datum.get("fact_id") in registry
+            }
+            if (not initial and not available) or (
+                reporting
+                and {fact["task_id"] for fact in available.values()}
+                != set(current["task_ids"])
+            ):
+                return None, finish(state_, "unverified_evidence")
+        else:
+            results = [evidence(task) for task in visible_tasks]
+
         history = [
             *state_["turns"],
             {
@@ -364,7 +408,7 @@ def run_analysis(
             "metrics": permitted,
             "event_mapping_available": request.event is not None,
         }
-        observations = (catalog, *(evidence(task) for task in completed[-4:]))
+        observations = (catalog, *results)
         if reporting:
             tool = _COMPLETE
             prompt = (
@@ -402,6 +446,27 @@ def run_analysis(
                 ensure_ascii=False,
                 separators=(",", ":"),
             )
+        if fact_references and reporting:
+            tool = reference_tool(tool, available, metric_ids=permitted)
+            prompt = (
+                "Write in the user's language. Use only fact_id values accepted by basis; together cite all supplied facts. "
+                "The host prints numeric evidence and query IDs. Use qualitative action and rationale text, without written "
+                "numbers or dates. To include a value, use {{fact_id}} replacing fact_id with a cited ID. "
+                "Give a specific uncertain hypothesis, missing data, prioritized action, owner, cadence and registered monitoring metric. "
+                "No asserted causes or promised outcomes."
+            )
+        elif fact_references and not initial:
+            singleton = len(available) == 1
+            tool = reference_tool(tool, available, single_followup=singleton)
+            prompt = (
+                "Choose the next missing analysis after inspecting the actual result. "
+                + (
+                    "The host binds the only observed fact; omit basis. "
+                    if singleton
+                    else "In basis choose only observed fact_id values from its enum, never metric or task names. "
+                )
+                + "Explain why the observed result motivates this choice. Use registered metric and dimension IDs."
+            )
         try:
             reply = model.complete(
                 ModelInput(
@@ -421,7 +486,15 @@ def run_analysis(
                 )
             if reporting:
                 strategy = CompletedStrategy.model_validate_json(reply.arguments)
-                state_["actions"] = validate_strategy(strategy, current, permitted)
+                state_["actions"] = (
+                    render_strategy(
+                        strategy,
+                        available,
+                        {key: val["label"] for key, val in permitted.items()},
+                    )
+                    if fact_references
+                    else validate_strategy(strategy, current, permitted)
+                )
                 history[-1]["decision"] = "strategy_verified"
                 return None, finish(state_, None)
             if initial:
@@ -484,6 +557,13 @@ def run_analysis(
                 )
             else:
                 proposal = TaskProposal.model_validate_json(reply.arguments)
+                if fact_references:
+                    refs = proposal.basis or (
+                        tuple(available) if len(available) == 1 else ()
+                    )
+                    tasks = resolve_facts(refs, available)
+                    state_["fact_basis"] = list(refs)
+                    proposal = proposal.model_copy(update={"basis": tuple(tasks)})
             state_["report_feedback"] = None
             history[-1]["decision"] = reply.name
             history[-1]["tool"] = proposal.model_dump(
@@ -500,6 +580,18 @@ def run_analysis(
                 if protected:
                     code = "permission_denied"
                 history[-1]["invalid_fields"] = details
+            if fact_references and code in {"unverified_evidence", "report_references"}:
+                details = [
+                    {
+                        "field": "basis",
+                        "type": "unknown_reference",
+                        "values": list(available),
+                    }
+                ]
+                history[-1]["invalid_fields"] = details
+            if isinstance(exc, ReportFieldError):
+                details = [{"field": exc.field, "type": str(code)}]
+                history[-1]["invalid_fields"] = details
             history[-1]["decision"] = str(code)
             feedback = json.dumps(
                 {
@@ -507,7 +599,9 @@ def run_analysis(
                     "tool": tool.name,
                     "errors": details,
                     "correction": (
-                        "Use only observed task IDs and an authorized monitoring metric."
+                        "Cite observed fact IDs, omit raw figures or use a cited {{fact_id}} placeholder."
+                        if reporting and fact_references
+                        else "Use only observed task IDs and an authorized monitoring metric."
                         if reporting
                         else "Provide all required fields, use the declared types, and remove unlisted keys."
                     ),
@@ -538,8 +632,13 @@ def run_analysis(
                     "missing_followup_plan",
                     "premature_finish",
                     "model_contract",
+                    "unverified_evidence",
                 }
-                and (initial or isinstance(exc, ValidationError))
+                and (
+                    initial
+                    or isinstance(exc, ValidationError)
+                    or (fact_references and code == "unverified_evidence")
+                )
             )
             if not isinstance(exc, ModelError) and (report_repair or analysis_repair):
                 state_.update(reason=None, report_feedback=feedback)
@@ -689,6 +788,11 @@ def run_analysis(
                 "pending": {
                     "id": f"task_{len(completed) + 1}",
                     "basis": list(proposal.basis),
+                    **(
+                        {"fact_basis": state_.get("fact_basis", [])}
+                        if fact_references
+                        else {}
+                    ),
                     "reason": proposal.reason,
                     "request": query,
                 },
@@ -730,6 +834,11 @@ def run_analysis(
                     "unverified_evidence",
                     "The task returned no verified query evidence.",
                 )
+            fact = (
+                register_fact(run_id, task, result)
+                if fact_references and result["status"] == "ok" and result["rows"]
+                else None
+            )
         except StudioError as exc:
             return {
                 "query_calls": counter,
@@ -742,7 +851,8 @@ def run_analysis(
             and (not completion_budget or result["status"] == "ok")
         ):
             facts.append(
-                {
+                fact
+                or {
                     "fact_id": "fact_" + task["id"].removeprefix("task_"),
                     "task_id": task["id"],
                     "metric": result["metric"],

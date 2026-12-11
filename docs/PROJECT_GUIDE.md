@@ -184,3 +184,9 @@ Strategy Advisor 显示完整、部分及失败报告，保留实际 Query ID、
 uv sync --locked --extra ui --extra api --extra xlsx
 uv run --no-sync streamlit run app/streamlit_app.py --server.address 127.0.0.1 --browser.gatherUsageStats false
 ```
+
+### 策略报告中的事实与证据
+
+在 Strategy Advisor 选择已发布来源和日期窗口，输入业务目标并启动。展开 `task_` 行查看实际结果与 Query ID。完整报告会把数字、比较期和查询引用渲染成可读内容，可以分别下载 Markdown 和 JSON。报告里的事实、模型判断、待验证假设和人工行动分节显示。部分报告仅保留已经验证的任务和事实，配合停止原因查看缺少的证据。
+
+自有数据先在 Data Studio 核对字段授权及表关系，再在 Metric Studio 发布指标。在 Dashboard Studio 通过全局日期和维度重新计算，保存并加载指定版本。真实模型需要宿主提供当前快照、指标与问题的专用出站许可。仅有本机查询权限时，应选离线模式；真实自有数据不继承合成演示权限。

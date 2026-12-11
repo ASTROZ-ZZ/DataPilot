@@ -573,7 +573,13 @@ def strategy_studio(service):
                 )
         if report["strategy"]:
             st.subheader("人工审核的行动建议")
-            st.json(report["strategy"])
+            if rendered := report["strategy"].get("markdown"):
+                st.markdown(rendered)
+                st.download_button(
+                    "下载策略 Markdown", rendered, "strategy-report.md", "text/markdown"
+                )
+            else:
+                st.json(report["strategy"])
         st.download_button(
             "下载策略报告",
             json.dumps(report, ensure_ascii=False, indent=2),

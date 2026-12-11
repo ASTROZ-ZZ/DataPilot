@@ -49,6 +49,7 @@ CAPS = {
     "closeout_retry": 2,
     "product_final_dev": 8,
     "product_final_live": 24,
+    "strategy_evidence": 24,
 }
 LEDGER = Path("logs/p5/budget.sqlite")
 
@@ -144,6 +145,7 @@ class ExpansionLedger(ProductLedger):
             or lane not in CAPS
             or count_with_reserve > 76
             or current_attempts + count > CAPS[lane]
+            or (lane == "strategy_evidence" and count_with_reserve > 63)
             or (
                 lane.startswith("closeout_")
                 and (closeout + count > 40 or count_with_reserve > 60)
@@ -256,7 +258,7 @@ class GovernedModel:
         ).fetchone()[0]
         self.approved_observations = {}
 
-    def observations(self, task):
+    def observations(self, task, fact=None):
         result = task["result"]
         output = {
             "task_id": task["id"],
@@ -295,6 +297,19 @@ class GovernedModel:
                 rows.append(clean)
             if len(json.dumps(rows, ensure_ascii=False).encode()) <= 2048:
                 output["rows"] = rows
+                if (
+                    fact is not None
+                    and fact["run_id"] == self.run_id
+                    and fact["source"] == self.permit.source
+                    and fact["snapshot"] == self.permit.snapshot
+                    and (
+                        fact["metric"] is None or fact["metric"] in self.permit.metrics
+                    )
+                    and set(fact["dimensions"]) <= set(self.permit.fields)
+                    and len(rows) == len(fact["rows"])
+                    and all("key" in row for row in rows)
+                ):
+                    output["fact_id"] = fact["fact_id"]
         self.approved_observations[task["id"]] = output
         return output
 
@@ -423,6 +438,8 @@ class GovernedModel:
 
 @contextmanager
 def paid_model(store, source, question, purpose, key, limit, *, completed_calls=0):
+    if os.getenv("DATAPILOT_STUDIO_EVIDENCE_LANE") == "1" and purpose == "analysis":
+        purpose = "strategy_evidence"
     if os.getenv("DATAPILOT_STUDIO_FINAL_LANE") == "1" and purpose in {
         "analysis",
         "dashboard",
