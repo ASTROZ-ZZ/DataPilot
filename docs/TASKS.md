@@ -27,7 +27,7 @@ P5 是正式项目的最后一个开发及验收阶段。当前已验收 17/19 �
 
 ### P5-01-R1 · Agent Accuracy Optimization and Independent Re-evaluation
 
-P5-01 下的优化子任务，状态为 `todo`，诊断和方案已完成并待审核。冻结 Evaluation V1，后续只用开发集和已见 V1 优化；以独立 V2 60 题复验，保持严格可回答准确率 80% 和既有安全、证据、双引擎及 NYC 验收要求。正式开发及额外付费研究需另行批准。[逐题诊断与优化方案](P5_OPTIMIZATION_PLAN.md)
+P5-01 下的优化子任务，状态为 `doing`，负责人已批准推荐矩阵和分阶段 API 额度。冻结 Evaluation V1，优化仅用原开发集和已见 V1。以独立 V2 60 题复验，保持严格可回答准确率 80% 和既有安全、证据、双引擎及 NYC 验收要求。[逐题诊断与优化方案](P5_OPTIMIZATION_PLAN.md)
 
 ## 补充阶段 P4.5
 

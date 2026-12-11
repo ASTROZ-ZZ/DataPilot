@@ -1,6 +1,6 @@
 # P5-01-R1 · Agent Accuracy Optimization and Independent Re-evaluation
 
-2026-12-11，诊断和实施方案待负责人审核。P5-01 维持 `review`，R1 是其优化子任务，原 19 项正式任务编号保持不变。P5-02 和 P6 继续暂停，Docker 保持 `deferred`。
+2026-12-11，负责人已批准本方案的推荐矩阵及 642 次累计预算。P5-01 维持 `review`，R1 是其优化子任务，原 19 项正式任务编号保持不变。P5-02 和 P6 继续暂停，Docker 保持 `deferred`。
 
 ## 1. Evaluation V1 的冻结与证据
 
