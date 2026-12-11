@@ -1,0 +1,22 @@
+{
+  "authorization": "Two existing synthetic sources at frozen snapshots; no provider gold exposure.",
+  "window": {"start": "2025-03-01", "end": "2025-04-01"},
+  "cases": [
+    {
+      "source": "custom_storefront",
+      "snapshot": "ba1bdf59202c43d6acdcb31be603ac6a",
+      "kind": "same_question_recheck",
+      "question": "三月购买用户变动对运营意味着什么？先和上月比，若下滑请定位渠道并建议如何查证。",
+      "board": "为电商经营组建看板，展示访客和购买转化，按渠道看结构并查阅趋势。",
+      "acceptance": "Compare distinct purchasers from 3 to 1 with Web 2 to 0 and partner 1 to 1, using a result-driven channel follow-up. Produce a grounded strategy with monitoring, hypothesis and data limits."
+    },
+    {
+      "source": "custom_applications",
+      "snapshot": "4b62ea17779a440a945b57f693b351a9",
+      "kind": "new_open_question",
+      "question": "三月的申请完成率比二月改善还是恶化？先看整体，再依据结果分别核对各类别两个时期的完成率，建议先复核哪类并给出监控指标。",
+      "board": "生成申请运营看板，包含申请量、完成率以及按类别拆解或排名。",
+      "acceptance": "Compare February 50% with March 40%. Standard 100% to 100/3%; plus 0% to 50%. Use actual observation to choose a follow-up, note the small denominators and avoid causal or financial assertions."
+    }
+  ]
+}

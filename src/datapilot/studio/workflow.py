@@ -23,6 +23,7 @@ from datapilot.studio.completion import (
     goal_checks,
     validate_strategy,
 )
+from datapilot.studio.contract_feedback import validation_feedback
 from datapilot.studio.metrics import metrics
 from datapilot.studio.operators import EventSpec, OperatorRequest, run_operator
 from datapilot.studio.specs import (
@@ -53,8 +54,22 @@ class TaskProposal(Definition):
     basis: tuple[Identifier, ...] = Field(default=(), max_length=4)
 
 
+class ProposedRequirement(RequiredAnalysis):
+    reason: Text | None = Field(
+        default=None, description="Optional display label, ignored for execution"
+    )
+    title: Text | None = Field(
+        default=None, description="Optional display label, ignored for execution"
+    )
+
+    def executable(self):
+        return RequiredAnalysis.model_validate(
+            self.model_dump(exclude={"reason", "title"})
+        )
+
+
 class InitialPlan(TaskProposal):
-    requirements: tuple[RequiredAnalysis, ...] = Field(min_length=1, max_length=4)
+    requirements: tuple[ProposedRequirement, ...] = Field(min_length=1, max_length=4)
 
 
 class ActionProposal(Definition):
@@ -92,6 +107,7 @@ class AnalystState(TypedDict):
     report_attempts: int
     report_feedback: str | None
     deadline: float
+    analysis_repair_used: bool
 
 
 _TASK = ToolDefinition(
@@ -223,6 +239,7 @@ def run_analysis(
                 "turns": [],
                 "report_attempts": 0,
                 "report_feedback": None,
+                "analysis_repair_used": False,
             }
             if completion_budget
             else {}
@@ -364,7 +381,9 @@ def run_analysis(
                 "Explicit month changes need compare, not trend. Use dimension_compare for segment changes; breakdown is one period. "
                 "For result-dependent follow-up declare its intent now and choose the actual task after seeing results. "
                 "Use when=decline only for a decline-conditioned analysis of the same compared metric. "
-                "Choose available metric IDs and dimensions. Declare no measurements or answers."
+                "Use registered metric IDs and dimensions. Requirements describe the task only. "
+                "Optional reason/title inside a requirement are display metadata. "
+                "Declare no measurements or answers. Prefer the fewest tasks that fulfill the question."
             )
             feedback = state_["report_feedback"]
         else:
@@ -374,10 +393,13 @@ def run_analysis(
                 "State why the observed result calls for this task. Use registered fields and metrics."
             )
             feedback = json.dumps(
-                [
-                    state_["requirements"][int(name.rsplit("_", 1)[1]) - 1]
-                    for name in current["missing"]
-                ],
+                {
+                    "missing": [
+                        state_["requirements"][int(name.rsplit("_", 1)[1]) - 1]
+                        for name in current["missing"]
+                    ],
+                    "correction": state_["report_feedback"],
+                },
                 ensure_ascii=False,
                 separators=(",", ":"),
             )
@@ -405,7 +427,8 @@ def run_analysis(
                 return None, finish(state_, None)
             if initial:
                 plan = InitialPlan.model_validate_json(reply.arguments)
-                for item in plan.requirements:
+                requirements = [item.executable() for item in plan.requirements]
+                for item in requirements:
                     validate_capability(item)
                 task_keys = {
                     (
@@ -415,9 +438,9 @@ def run_analysis(
                         item.grain,
                         item.comparison,
                     )
-                    for item in plan.requirements
+                    for item in requirements
                 }
-                if len(task_keys) != len(plan.requirements):
+                if len(task_keys) != len(requirements):
                     raise StudioError(
                         "model_contract", "Required analyses must be distinct."
                     )
@@ -428,25 +451,26 @@ def run_analysis(
                         not goal["comparison_kind"]
                         or item.comparison == goal["comparison_kind"]
                     )
-                    for item in plan.requirements
+                    for item in requirements
                 ):
                     raise StudioError(
                         "missing_baseline_plan",
                         "The stated comparison requires a base-period task.",
                     )
-                if goal["follow_up"] and len(plan.requirements) < 2:
+                if goal["follow_up"] and len(requirements) < 2:
                     raise StudioError(
                         "missing_followup_plan",
                         "Declare the requested subsequent analysis.",
                     )
                 state_["requirements"] = [
-                    item.model_dump(mode="json") for item in plan.requirements
+                    item.model_dump(mode="json") for item in requirements
                 ]
                 proposal = TaskProposal.model_validate(
                     plan.model_dump(exclude={"requirements"})
                 )
             else:
                 proposal = TaskProposal.model_validate_json(reply.arguments)
+            state_["report_feedback"] = None
             history[-1]["decision"] = reply.name
             history[-1]["tool"] = proposal.model_dump(
                 mode="json", include={"kind", "metric", "dimensions", "basis"}
@@ -456,25 +480,44 @@ def run_analysis(
             code = getattr(
                 exc, "code", "report_format" if reporting else "model_contract"
             )
-            history[-1]["decision"] = str(code)
+            details = []
             if isinstance(exc, ValidationError):
-                history[-1]["invalid_fields"] = [
-                    {"field": ".".join(map(str, error["loc"])), "type": error["type"]}
-                    for error in exc.errors(include_input=False)
-                ][:8]
-            if (
+                details, protected = validation_feedback(exc, tool.parameters)
+                if protected:
+                    code = "permission_denied"
+                history[-1]["invalid_fields"] = details
+            history[-1]["decision"] = str(code)
+            feedback = json.dumps(
+                {
+                    "code": str(code),
+                    "tool": tool.name,
+                    "errors": details,
+                    "correction": (
+                        "Use only observed task IDs and an authorized monitoring metric."
+                        if reporting
+                        else "Provide all required fields, use the declared types, and remove unlisted keys."
+                    ),
+                },
+                ensure_ascii=False,
+                separators=(",", ":"),
+            )
+            report_repair = (
                 reporting
-                and not isinstance(exc, ModelError)
                 and state_["report_attempts"] == 1
-            ):
-                state_.update(
-                    report_feedback=f"Repair {code}. Use only the submitted schema and observed task IDs.",
-                    reason=None,
-                )
-                _checkpoint(store, state_)
-                return None, state_
-            if (
-                initial
+                and code
+                in {
+                    "report_format",
+                    "report_references",
+                    "report_monitoring",
+                    "report_numeric_text",
+                    "report_causal_claim",
+                    "model_contract",
+                }
+            )
+            analysis_repair = (
+                not reporting
+                and not state_.get("analysis_repair_used", False)
+                and state_["model_calls"] < completion_budget.exploration
                 and code
                 in {
                     "missing_baseline_plan",
@@ -482,11 +525,12 @@ def run_analysis(
                     "premature_finish",
                     "model_contract",
                 }
-                and count == 0
-            ):
-                state_.update(
-                    reason=None, report_feedback=f"Correct the initial plan: {code}."
-                )
+                and (initial or isinstance(exc, ValidationError))
+            )
+            if not isinstance(exc, ModelError) and (report_repair or analysis_repair):
+                state_.update(reason=None, report_feedback=feedback)
+                if analysis_repair:
+                    state_["analysis_repair_used"] = True
                 _checkpoint(store, state_)
                 return None, state_
             return None, finish(state_, str(code))

@@ -47,6 +47,8 @@ CAPS = {
     "closeout_recheck": 20,
     "closeout_holdout": 12,
     "closeout_retry": 2,
+    "product_final_dev": 8,
+    "product_final_live": 24,
 }
 LEDGER = Path("logs/p5/budget.sqlite")
 
@@ -132,6 +134,7 @@ class ExpansionLedger(ProductLedger):
         lane = self.trace[1].split(":", 1)[0] if self.trace else ""
         count_with_reserve = len(records) + count
         closeout = sum(row["trial"].startswith("closeout_") for row in records)
+        final_uses = sum(row["trial"].startswith("product_final_") for row in records)
         current_attempts = sum(row["trial"].startswith(lane + ":") for row in records)
         phase_cost = sum((Decimal(row["cost"] or "0") for row in records), Decimal(0))
         if (
@@ -144,6 +147,10 @@ class ExpansionLedger(ProductLedger):
             or (
                 lane.startswith("closeout_")
                 and (closeout + count > 40 or count_with_reserve > 60)
+            )
+            or (
+                lane.startswith("product_final_")
+                and (final_uses + count > 32 or count_with_reserve > 60)
             )
             or usage["attempts"] + count > REQUEST_CAP
             or (usage["attempts"] + count) * INPUT_RESERVE > NOMINAL_INPUT_CAP
@@ -416,6 +423,13 @@ class GovernedModel:
 
 @contextmanager
 def paid_model(store, source, question, purpose, key, limit, *, completed_calls=0):
+    if os.getenv("DATAPILOT_STUDIO_FINAL_LANE") == "1" and purpose in {
+        "analysis",
+        "dashboard",
+        "metric",
+        "strategy",
+    }:
+        purpose = "product_final_live"
     if purpose not in CAPS or not LEDGER.is_file():
         raise StudioError(
             "model_configuration", "The authorized expansion ledger is unavailable."
