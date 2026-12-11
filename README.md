@@ -31,6 +31,8 @@ uv run --no-sync streamlit run app/streamlit_app.py \
 
 扩展工作台默认本地运行。打开 Data Studio 上传自有文件，进入 Metric Studio 发布指标，再使用分析、看板和报告页面。两套新场景的本地分析、看板与辅助策略已复验；两道冻结题的全自主闭环仍未达标。[扩展使用指南](docs/PROJECT_GUIDE.md#自定义数据与看板) · [结果及限制](docs/P5_PRODUCT_EXPANSION_ACCEPTANCE.md)
 
+最终工作台实测两套合成来源均能进入真实 SQL，并生成、筛选和保存 AI 看板。两套完整自主策略仍待验收。[最终产品闭环验证](docs/P5_PRODUCT_FINAL_ACCEPTANCE.md) · [从自有文件开始](docs/PROJECT_GUIDE.md#从自有文件完成一次产品流程)
+
 ## 实验结果
 
 | 验证 | 实测 |

@@ -169,3 +169,18 @@ ClickHouse 测试依赖本机回环实例，按 [P3 测试环境](P3_CLICKHOUSE_
 ## 策略收尾状态
 
 Strategy Advisor 显示完整、部分及失败报告，保留实际 Query ID、任务依赖、缺失证据与停止原因。完整建议需从已核验任务提取事实，部分报告可以导出已有结果。已冻结的付费用例无需重跑即可核对其验收记录。[收尾专项与真实复验](P5_PRODUCT_EXPANSION_CLOSEOUT.md)
+
+## 从自有文件完成一次产品流程
+
+1. 启动本地工作台。进入 **Data Studio**，选择 CSV、XLSX 或 Parquet，点击「检查文件」，逐表核对文件预览、类型与空值。多表依次上传并预览，配置主键、一对多关联的外键和事实表粒度。只对可用于查询的字段设置 `allowed=true`，发布后记下快照与版本。
+2. 在 **Metric Studio** 选该来源，设置指标的事实表、时间列、单位、逻辑和可用维度。先试算，再发布；配置可在浏览器完成。
+3. 在 **AI Analyst** 选择自定义来源，用界面参数运行本地分析。在 **Strategy Advisor** 对同一来源给出业务目标和实际日期窗口，查看追加任务、Query ID、缺失证据及停止原因。日期结束日不含在查询内。
+4. 在 **Dashboard Studio** 手动添加指标，或在有授权时提交 AI 看板需求。全局日期、维度、联动选择会触发重算。保存后从「恢复已有看板」加载版本。下载的 JSON 包含实际结果及证据；Automation & Reports 可生成 Markdown。
+5. 在 **Strategy Advisor** 审阅已验证事实、待验证假设、负责人、行动周期及监控指标后，下载策略 JSON。部分结果可导出并按状态识别。
+
+默认本地。数据源可查询与可出站分别授权。真实模型需要项目负责人审批后，由宿主提供权限为 600 的本地许可文件，明确当前来源、快照、版本、指标签名、允许的问题、字段、聚合和有效期；同时以环境变量注入 API Key 和启用开关。在界面只选择「真实模型」，密钥不进入浏览器。禁止把本轮合成许可或专项预算复制给用户的新数据源。具体许可结构见 [Strategy Advisor](STUDIO_ANALYST.md)。
+
+```bash
+uv sync --locked --extra ui --extra api --extra xlsx
+uv run --no-sync streamlit run app/streamlit_app.py --server.address 127.0.0.1 --browser.gatherUsageStats false
+```

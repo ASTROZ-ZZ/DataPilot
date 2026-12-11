@@ -95,3 +95,7 @@ uv run --no-sync streamlit run app/streamlit_app.py --server.address 127.0.0.1 -
 ## 收尾专项复验
 
 新增 P5-02-R5-R1 复验单独留档。分阶段预算与完成度离线测试通过。新批次四道题均在计划参数校验处停止，P5-02 继续 review。[收尾专项与真实复验](P5_PRODUCT_EXPANSION_CLOSEOUT.md)
+
+## 最终工作台闭环验证
+
+附加的产品契约修复及浏览器实际验证独立留档：两套真实模型均进入 SQL，完整自主策略仍为 0/2。[最终产品闭环验证](P5_PRODUCT_FINAL_ACCEPTANCE.md)

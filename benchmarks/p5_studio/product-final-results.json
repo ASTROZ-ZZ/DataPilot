@@ -1,0 +1,883 @@
+{
+  "ordered_contract_commit": "4b6275e",
+  "assessment": "0/2 complete autonomous strategies; 2/2 model-generated BI boards with query results",
+  "live_runs": [
+    {
+      "run_id": "bb372713d2394a9c8920be346fe916d4",
+      "source": "custom_applications",
+      "attempts": [
+        {
+          "id": 516,
+          "trial": "product_final_live:bb372713d2394a9c8920be346fe916d4:1",
+          "http": 200,
+          "state": "reported",
+          "input": 1380,
+          "output": 192,
+          "hits": 0,
+          "cost": "0.0006444",
+          "tool_count": 1,
+          "terminal_reason": "tool_calls",
+          "wire_sha256": "5940a56f38859d5018e96710504efccfa6e2a7e331236fc2d367d87a6e7eb50e"
+        }
+      ],
+      "peak_cost_usd": "0.0006444",
+      "status": "failed",
+      "reason": "permission_denied",
+      "completion": {
+        "ready": false,
+        "missing": [
+          "declared_plan"
+        ],
+        "task_ids": []
+      },
+      "requirements": [
+        {
+          "kind": "compare",
+          "metric": "fulfillment_rate",
+          "dimensions": [],
+          "comparison": "mom",
+          "grain": "month",
+          "when": "always"
+        },
+        {
+          "kind": "dimension_compare",
+          "metric": "fulfillment_rate",
+          "dimensions": [
+            "pipeline.category"
+          ],
+          "comparison": "mom",
+          "grain": "month",
+          "when": "always"
+        },
+        {
+          "kind": "breakdown",
+          "metric": "applications",
+          "dimensions": [
+            "pipeline.category"
+          ],
+          "comparison": "mom",
+          "grain": "month",
+          "when": "always"
+        }
+      ],
+      "query_calls": 0,
+      "turns": [
+        {
+          "turn": 1,
+          "phase": "plan",
+          "decision": "plan",
+          "analysis_requests_left": 3,
+          "model_requests_left": 5,
+          "tools_left": 8,
+          "queries_left": 20,
+          "tool": {
+            "kind": "compare",
+            "metric": null,
+            "dimensions": [],
+            "basis": []
+          }
+        }
+      ],
+      "tasks": [],
+      "facts": [],
+      "actions": {}
+    },
+    {
+      "run_id": "0acd3fe994b54813a720911623670a2b",
+      "source": "custom_storefront",
+      "attempts": [
+        {
+          "id": 517,
+          "trial": "product_final_live:0acd3fe994b54813a720911623670a2b:1",
+          "http": 200,
+          "state": "reported",
+          "input": 1381,
+          "output": 189,
+          "hits": 1024,
+          "cost": "0.000340044",
+          "tool_count": 1,
+          "terminal_reason": "tool_calls",
+          "wire_sha256": "be0e1b12ce6e22120220aea53286eb935c890a5899d526f2b247cfe30b0d2ff4"
+        }
+      ],
+      "peak_cost_usd": "0.000340044",
+      "status": "failed",
+      "reason": "permission_denied",
+      "completion": {
+        "ready": false,
+        "missing": [
+          "declared_plan"
+        ],
+        "task_ids": []
+      },
+      "requirements": [
+        {
+          "kind": "compare",
+          "metric": "payers",
+          "dimensions": [],
+          "comparison": "mom",
+          "grain": "month",
+          "when": "always"
+        },
+        {
+          "kind": "dimension_compare",
+          "metric": "payers",
+          "dimensions": [
+            "routes.channel"
+          ],
+          "comparison": "mom",
+          "grain": "month",
+          "when": "decline"
+        }
+      ],
+      "query_calls": 0,
+      "turns": [
+        {
+          "turn": 1,
+          "phase": "plan",
+          "decision": "plan",
+          "analysis_requests_left": 3,
+          "model_requests_left": 5,
+          "tools_left": 8,
+          "queries_left": 20,
+          "tool": {
+            "kind": "compare",
+            "metric": null,
+            "dimensions": [],
+            "basis": [
+              "payers",
+              "active_shoppers",
+              "purchase_rate"
+            ]
+          }
+        }
+      ],
+      "tasks": [],
+      "facts": [],
+      "actions": {}
+    },
+    {
+      "run_id": "9cea33921304418ebcbb350999206c2e",
+      "source": "custom_applications",
+      "attempts": [
+        {
+          "id": 518,
+          "trial": "product_final_live:9cea33921304418ebcbb350999206c2e:1",
+          "http": 200,
+          "state": "reported",
+          "input": 1014,
+          "output": 160,
+          "hits": 0,
+          "cost": "0.0004962",
+          "tool_count": 1,
+          "terminal_reason": "tool_calls",
+          "wire_sha256": "84e7c64d4a43c90dd86bf10018247b305e211eb7e89eb9a03a4bad382db4ab1f"
+        },
+        {
+          "id": 519,
+          "trial": "product_final_live:9cea33921304418ebcbb350999206c2e:2",
+          "http": 200,
+          "state": "reported",
+          "input": 999,
+          "output": 168,
+          "hits": 0,
+          "cost": "0.0005013",
+          "tool_count": 1,
+          "terminal_reason": "tool_calls",
+          "wire_sha256": "2d033a8a4952d55486fbc5a5680c882fb51ad7b7bf557501de9f3bd86f324b23"
+        },
+        {
+          "id": 520,
+          "trial": "product_final_live:9cea33921304418ebcbb350999206c2e:3",
+          "http": 200,
+          "state": "reported",
+          "input": 1097,
+          "output": 166,
+          "hits": 896,
+          "cost": "0.000264876",
+          "tool_count": 1,
+          "terminal_reason": "tool_calls",
+          "wire_sha256": "8459e16d78b3a74aeb3f7ca2adef30a5c1c4aa967786d1e0a09d6768c095bc52"
+        }
+      ],
+      "peak_cost_usd": "0.001262376",
+      "status": "partial",
+      "reason": "unverified_evidence",
+      "completion": {
+        "ready": false,
+        "missing": [
+          "requirement_2",
+          "requirement_3"
+        ],
+        "task_ids": [
+          "task_1"
+        ]
+      },
+      "requirements": [
+        {
+          "kind": "compare",
+          "metric": "fulfillment_rate",
+          "dimensions": [],
+          "comparison": "mom",
+          "grain": "month",
+          "when": "always"
+        },
+        {
+          "kind": "dimension_compare",
+          "metric": "fulfillment_rate",
+          "dimensions": [
+            "pipeline.category"
+          ],
+          "comparison": "mom",
+          "grain": "month",
+          "when": "always"
+        },
+        {
+          "kind": "contribution",
+          "metric": "fulfillment_rate",
+          "dimensions": [
+            "pipeline.category"
+          ],
+          "comparison": "mom",
+          "grain": "month",
+          "when": "always"
+        }
+      ],
+      "query_calls": 2,
+      "turns": [
+        {
+          "turn": 1,
+          "phase": "plan",
+          "decision": "plan",
+          "analysis_requests_left": 3,
+          "model_requests_left": 5,
+          "tools_left": 8,
+          "queries_left": 20,
+          "tool": {
+            "kind": "compare",
+            "metric": "fulfillment_rate",
+            "dimensions": [],
+            "basis": []
+          }
+        },
+        {
+          "turn": 2,
+          "phase": "analysis",
+          "decision": "model_contract",
+          "analysis_requests_left": 2,
+          "model_requests_left": 4,
+          "tools_left": 7,
+          "queries_left": 18,
+          "invalid_fields": [
+            {
+              "field": "basis[1]",
+              "type": "string_pattern_mismatch",
+              "expected": "string"
+            }
+          ]
+        },
+        {
+          "turn": 3,
+          "phase": "analysis",
+          "decision": "analyze",
+          "analysis_requests_left": 1,
+          "model_requests_left": 3,
+          "tools_left": 7,
+          "queries_left": 18,
+          "tool": {
+            "kind": "dimension_compare",
+            "metric": "fulfillment_rate",
+            "dimensions": [
+              "pipeline.category"
+            ],
+            "basis": [
+              "fulfillment_rate",
+              "applications",
+              "fulfilled"
+            ]
+          }
+        }
+      ],
+      "tasks": [
+        {
+          "id": "task_1",
+          "basis": [],
+          "reason": "执行模型排序的首项必要总体分析",
+          "request": {
+            "kind": "compare",
+            "source": "custom_applications",
+            "snapshot": "4b62ea17779a440a945b57f693b351a9",
+            "metric": "fulfillment_rate",
+            "metric_version": 1,
+            "window": {
+              "start": "2025-03-01",
+              "end": "2025-04-01"
+            },
+            "grain": "month",
+            "dimensions": [],
+            "filters": [],
+            "limit": 10,
+            "comparison": "mom",
+            "threshold": 20,
+            "minimum_observations": 2,
+            "event": null,
+            "profile": null
+          },
+          "result": {
+            "status": "ok",
+            "kind": "compare",
+            "source": "custom_applications",
+            "snapshot": "4b62ea17779a440a945b57f693b351a9",
+            "metric": "fulfillment_rate",
+            "metric_version": 1,
+            "unit": "%",
+            "window": {
+              "start": "2025-03-01",
+              "end": "2025-04-01"
+            },
+            "comparison_window": {
+              "start": "2025-02-01",
+              "end": "2025-03-01"
+            },
+            "rows": [
+              {
+                "key": [
+                  "total"
+                ],
+                "value": "40",
+                "baseline": "50",
+                "change": "-10",
+                "change_percent": "-20",
+                "anomaly": null
+              }
+            ],
+            "evidence": [
+              {
+                "query_id": "07722f2fd9034735b80b055ff796f722",
+                "snapshot_id": "4b62ea17779a440a945b57f693b351a9",
+                "source_id": "custom_applications",
+                "source_revision": 1,
+                "sql_sha256": "d585a89a5ad7c041623b673b2735a55e7fb2d50f0027340c54a61f615f168bf0",
+                "rows": 1,
+                "elapsed_ms": 874.479,
+                "role": "baseline"
+              },
+              {
+                "query_id": "14d461e952f24afdb38c03481301dbdd",
+                "snapshot_id": "4b62ea17779a440a945b57f693b351a9",
+                "source_id": "custom_applications",
+                "source_revision": 1,
+                "sql_sha256": "1c707b1ecb79caac99101fe82fae8bea417073c147b034d9ee430fdbd69c4efb",
+                "rows": 1,
+                "elapsed_ms": 552.137,
+                "role": "target"
+              }
+            ],
+            "limitations": []
+          }
+        }
+      ],
+      "facts": [
+        {
+          "fact_id": "fact_1",
+          "task_id": "task_1",
+          "metric": "fulfillment_rate",
+          "unit": "%",
+          "window": {
+            "start": "2025-03-01",
+            "end": "2025-04-01"
+          },
+          "comparison_window": {
+            "start": "2025-02-01",
+            "end": "2025-03-01"
+          },
+          "rows": [
+            {
+              "key": [
+                "total"
+              ],
+              "value": "40",
+              "baseline": "50",
+              "change": "-10",
+              "change_percent": "-20",
+              "anomaly": null
+            }
+          ],
+          "query_ids": [
+            "07722f2fd9034735b80b055ff796f722",
+            "14d461e952f24afdb38c03481301dbdd"
+          ]
+        }
+      ],
+      "actions": {}
+    },
+    {
+      "run_id": "5ab55d4c64ea4770afb84177190931b4",
+      "source": "custom_storefront",
+      "attempts": [
+        {
+          "id": 521,
+          "trial": "product_final_live:5ab55d4c64ea4770afb84177190931b4:1",
+          "http": 200,
+          "state": "reported",
+          "input": 1015,
+          "output": 113,
+          "hits": 640,
+          "cost": "0.00025194",
+          "tool_count": 1,
+          "terminal_reason": "tool_calls",
+          "wire_sha256": "afe7277b69d6a7f96798dc3244bef1a888db1e6207b78cc0ac65e2214c486c09"
+        },
+        {
+          "id": 522,
+          "trial": "product_final_live:5ab55d4c64ea4770afb84177190931b4:2",
+          "http": 200,
+          "state": "reported",
+          "input": 948,
+          "output": 152,
+          "hits": 512,
+          "cost": "0.000316272",
+          "tool_count": 1,
+          "terminal_reason": "tool_calls",
+          "wire_sha256": "77fcdd37e5786c1913a72419ac3655496dd4add197ce43d34b2806f7e37d45b6"
+        },
+        {
+          "id": 523,
+          "trial": "product_final_live:5ab55d4c64ea4770afb84177190931b4:3",
+          "http": 200,
+          "state": "reported",
+          "input": 1245,
+          "output": 479,
+          "hits": 0,
+          "cost": "0.0009483",
+          "tool_count": 1,
+          "terminal_reason": "tool_calls",
+          "wire_sha256": "913fafeb250289853170914d0e85ac107019258912273b1c90d05a70c6b18596"
+        },
+        {
+          "id": 524,
+          "trial": "product_final_live:5ab55d4c64ea4770afb84177190931b4:4",
+          "http": 200,
+          "state": "reported",
+          "input": 1284,
+          "output": 480,
+          "hits": 1024,
+          "cost": "0.000660144",
+          "tool_count": 1,
+          "terminal_reason": "tool_calls",
+          "wire_sha256": "d4f54831d49ff09b0d65e0a9693501265f7a3ea8c32d5a978e7420f5349f3ae6"
+        }
+      ],
+      "peak_cost_usd": "0.002176656",
+      "status": "partial",
+      "reason": "report_numeric_text",
+      "completion": {
+        "ready": true,
+        "missing": [],
+        "task_ids": [
+          "task_1",
+          "task_2"
+        ]
+      },
+      "requirements": [
+        {
+          "kind": "compare",
+          "metric": "payers",
+          "dimensions": [],
+          "comparison": "mom",
+          "grain": "month",
+          "when": "always"
+        },
+        {
+          "kind": "dimension_compare",
+          "metric": "payers",
+          "dimensions": [
+            "routes.channel"
+          ],
+          "comparison": "mom",
+          "grain": "month",
+          "when": "decline"
+        }
+      ],
+      "query_calls": 6,
+      "turns": [
+        {
+          "turn": 1,
+          "phase": "plan",
+          "decision": "plan",
+          "analysis_requests_left": 3,
+          "model_requests_left": 5,
+          "tools_left": 8,
+          "queries_left": 20,
+          "tool": {
+            "kind": "compare",
+            "metric": "payers",
+            "dimensions": [],
+            "basis": []
+          }
+        },
+        {
+          "turn": 2,
+          "phase": "analysis",
+          "decision": "analyze",
+          "analysis_requests_left": 2,
+          "model_requests_left": 4,
+          "tools_left": 7,
+          "queries_left": 18,
+          "tool": {
+            "kind": "dimension_compare",
+            "metric": "payers",
+            "dimensions": [
+              "routes.channel"
+            ],
+            "basis": [
+              "task_1"
+            ]
+          }
+        },
+        {
+          "turn": 3,
+          "phase": "report",
+          "decision": "report_numeric_text",
+          "analysis_requests_left": 1,
+          "model_requests_left": 3,
+          "tools_left": 6,
+          "queries_left": 14
+        },
+        {
+          "turn": 4,
+          "phase": "repair",
+          "decision": "report_numeric_text",
+          "analysis_requests_left": 0,
+          "model_requests_left": 2,
+          "tools_left": 6,
+          "queries_left": 14
+        }
+      ],
+      "tasks": [
+        {
+          "id": "task_1",
+          "basis": [],
+          "reason": "执行模型排序的首项必要总体分析",
+          "request": {
+            "kind": "compare",
+            "source": "custom_storefront",
+            "snapshot": "ba1bdf59202c43d6acdcb31be603ac6a",
+            "metric": "payers",
+            "metric_version": 1,
+            "window": {
+              "start": "2025-03-01",
+              "end": "2025-04-01"
+            },
+            "grain": "month",
+            "dimensions": [],
+            "filters": [],
+            "limit": 10,
+            "comparison": "mom",
+            "threshold": 20,
+            "minimum_observations": 2,
+            "event": null,
+            "profile": null
+          },
+          "result": {
+            "status": "ok",
+            "kind": "compare",
+            "source": "custom_storefront",
+            "snapshot": "ba1bdf59202c43d6acdcb31be603ac6a",
+            "metric": "payers",
+            "metric_version": 1,
+            "unit": "count",
+            "window": {
+              "start": "2025-03-01",
+              "end": "2025-04-01"
+            },
+            "comparison_window": {
+              "start": "2025-02-01",
+              "end": "2025-03-01"
+            },
+            "rows": [
+              {
+                "key": [
+                  "total"
+                ],
+                "value": "1",
+                "baseline": "3",
+                "change": "-2",
+                "change_percent": "-200/3",
+                "anomaly": null
+              }
+            ],
+            "evidence": [
+              {
+                "query_id": "5847f9fdc0f74c6db819d90714f847b3",
+                "snapshot_id": "ba1bdf59202c43d6acdcb31be603ac6a",
+                "source_id": "custom_storefront",
+                "source_revision": 1,
+                "sql_sha256": "7205f930a93b0720edf9b30740c367cc55699ae6663fa268de5b32d7b7e795aa",
+                "rows": 1,
+                "elapsed_ms": 1112.013,
+                "role": "baseline"
+              },
+              {
+                "query_id": "b22111cd167e428e919ae18941dde917",
+                "snapshot_id": "ba1bdf59202c43d6acdcb31be603ac6a",
+                "source_id": "custom_storefront",
+                "source_revision": 1,
+                "sql_sha256": "cf5530f78301c592e1947bee977799eb6c5ef6781eb3784c6d7543b3bbe53520",
+                "rows": 1,
+                "elapsed_ms": 532.195,
+                "role": "target"
+              }
+            ],
+            "limitations": []
+          }
+        },
+        {
+          "id": "task_2",
+          "basis": [
+            "task_1"
+          ],
+          "reason": "购买用户数环比下滑，按渠道定位下滑来源",
+          "request": {
+            "kind": "dimension_compare",
+            "source": "custom_storefront",
+            "snapshot": "ba1bdf59202c43d6acdcb31be603ac6a",
+            "metric": "payers",
+            "metric_version": 1,
+            "window": {
+              "start": "2025-03-01",
+              "end": "2025-04-01"
+            },
+            "grain": "month",
+            "dimensions": [
+              "routes.channel"
+            ],
+            "filters": [],
+            "limit": 10,
+            "comparison": "mom",
+            "threshold": 20,
+            "minimum_observations": 2,
+            "event": null,
+            "profile": null
+          },
+          "result": {
+            "status": "ok",
+            "kind": "dimension_compare",
+            "source": "custom_storefront",
+            "snapshot": "ba1bdf59202c43d6acdcb31be603ac6a",
+            "metric": "payers",
+            "metric_version": 1,
+            "unit": "count",
+            "window": {
+              "start": "2025-03-01",
+              "end": "2025-04-01"
+            },
+            "comparison_window": {
+              "start": "2025-02-01",
+              "end": "2025-03-01"
+            },
+            "rows": [
+              {
+                "key": [
+                  "partner"
+                ],
+                "value": "1",
+                "baseline": "1",
+                "change": "0",
+                "presence": "both"
+              },
+              {
+                "key": [
+                  "web"
+                ],
+                "value": "0",
+                "baseline": "2",
+                "change": "-2",
+                "presence": "both"
+              }
+            ],
+            "evidence": [
+              {
+                "query_id": "159497b5d6f949388430b0bebd3ec430",
+                "snapshot_id": "ba1bdf59202c43d6acdcb31be603ac6a",
+                "source_id": "custom_storefront",
+                "source_revision": 1,
+                "sql_sha256": "7205f930a93b0720edf9b30740c367cc55699ae6663fa268de5b32d7b7e795aa",
+                "rows": 1,
+                "elapsed_ms": 545.162,
+                "role": "baseline"
+              },
+              {
+                "query_id": "640605ed3b2d4bc19a8fcd3a3ab6bd49",
+                "snapshot_id": "ba1bdf59202c43d6acdcb31be603ac6a",
+                "source_id": "custom_storefront",
+                "source_revision": 1,
+                "sql_sha256": "cf5530f78301c592e1947bee977799eb6c5ef6781eb3784c6d7543b3bbe53520",
+                "rows": 1,
+                "elapsed_ms": 529.071,
+                "role": "target"
+              },
+              {
+                "query_id": "60ec812061a84ddd94133044c0bc2def",
+                "snapshot_id": "ba1bdf59202c43d6acdcb31be603ac6a",
+                "source_id": "custom_storefront",
+                "source_revision": 1,
+                "sql_sha256": "3c3b54c74f1c02090b13f9ed912f5fb159e98273aff4675ef41b42db893b1b3c",
+                "rows": 2,
+                "elapsed_ms": 543.998,
+                "role": "baseline_dimensions"
+              },
+              {
+                "query_id": "4b5803db025e48539c9f60a564ba6044",
+                "snapshot_id": "ba1bdf59202c43d6acdcb31be603ac6a",
+                "source_id": "custom_storefront",
+                "source_revision": 1,
+                "sql_sha256": "c5d34788c6c92f82324de6cf02c19a6e59a8c4f6b89111d1c1c9d06dfd00c8be",
+                "rows": 2,
+                "elapsed_ms": 559.202,
+                "role": "target_dimensions"
+              }
+            ],
+            "limitations": [
+              "组别独立比较。去重、平均和比率的变化不等于整体贡献。"
+            ]
+          }
+        }
+      ],
+      "facts": [
+        {
+          "fact_id": "fact_1",
+          "task_id": "task_1",
+          "metric": "payers",
+          "unit": "count",
+          "window": {
+            "start": "2025-03-01",
+            "end": "2025-04-01"
+          },
+          "comparison_window": {
+            "start": "2025-02-01",
+            "end": "2025-03-01"
+          },
+          "rows": [
+            {
+              "key": [
+                "total"
+              ],
+              "value": "1",
+              "baseline": "3",
+              "change": "-2",
+              "change_percent": "-200/3",
+              "anomaly": null
+            }
+          ],
+          "query_ids": [
+            "5847f9fdc0f74c6db819d90714f847b3",
+            "b22111cd167e428e919ae18941dde917"
+          ]
+        },
+        {
+          "fact_id": "fact_2",
+          "task_id": "task_2",
+          "metric": "payers",
+          "unit": "count",
+          "window": {
+            "start": "2025-03-01",
+            "end": "2025-04-01"
+          },
+          "comparison_window": {
+            "start": "2025-02-01",
+            "end": "2025-03-01"
+          },
+          "rows": [
+            {
+              "key": [
+                "partner"
+              ],
+              "value": "1",
+              "baseline": "1",
+              "change": "0",
+              "presence": "both"
+            },
+            {
+              "key": [
+                "web"
+              ],
+              "value": "0",
+              "baseline": "2",
+              "change": "-2",
+              "presence": "both"
+            }
+          ],
+          "query_ids": [
+            "159497b5d6f949388430b0bebd3ec430",
+            "640605ed3b2d4bc19a8fcd3a3ab6bd49",
+            "60ec812061a84ddd94133044c0bc2def",
+            "4b5803db025e48539c9f60a564ba6044"
+          ]
+        }
+      ],
+      "actions": {}
+    },
+    {
+      "run_id": "4c088c324b2e4bec8bff471f996ac076",
+      "source": "custom_applications",
+      "attempts": [
+        {
+          "id": 525,
+          "trial": "product_final_live:4c088c324b2e4bec8bff471f996ac076:1",
+          "http": 200,
+          "state": "reported",
+          "input": 822,
+          "output": 227,
+          "hits": 512,
+          "cost": "0.000368472",
+          "tool_count": 1,
+          "terminal_reason": "tool_calls",
+          "wire_sha256": "463f87cd85252bba6633ba59c7f49e5afadc3ceef3f3f3c528979fadb0f4b463"
+        }
+      ],
+      "peak_cost_usd": "0.000368472"
+    },
+    {
+      "run_id": "d57eb8cfdd26469b9ba9222641bceb12",
+      "source": "custom_storefront",
+      "attempts": [
+        {
+          "id": 526,
+          "trial": "product_final_live:d57eb8cfdd26469b9ba9222641bceb12:1",
+          "http": 200,
+          "state": "reported",
+          "input": 837,
+          "output": 240,
+          "hits": 512,
+          "cost": "0.000388572",
+          "tool_count": 1,
+          "terminal_reason": "tool_calls",
+          "wire_sha256": "09006529f3fbd031e4d529c70182487eed423fbd8e4e17af0abc9deac231c46d"
+        }
+      ],
+      "peak_cost_usd": "0.000388572"
+    }
+  ],
+  "browser": {
+    "service_parquet_preview_rows": 7,
+    "new_metric_local_id": "product_final_record_count",
+    "new_metric_version": 1,
+    "boards": {
+      "board_product_service": {
+        "components": 5,
+        "saved_version": 1,
+        "filter": "pipeline.category=standard",
+        "query_id": "3f969dad5dec48e4ab6feb2d134c054d",
+        "sql_sha256": "b622f8a63d70e34a82232612baa5e3e5c62bcc592ee04eb55297de6b58fba991"
+      },
+      "board_product_cart": {
+        "components": 5,
+        "saved_version": 1,
+        "filter": "routes.channel=partner",
+        "query_id": "3a1e8f9a70f348a79e82074f1f3142ce",
+        "sql_sha256": "d5786396543a2c64a613f53a44b151f4ed9fb08bba91a32b02571d25e49b1f18"
+      }
+    }
+  }
+}

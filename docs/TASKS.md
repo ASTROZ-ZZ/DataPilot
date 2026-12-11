@@ -42,7 +42,7 @@ P5-01 下的优化子任务，状态为 `done`。按冻结的独立 V2 60 题及
 | P5-02-R5 | R1～R4 | 两种结构的自定义数据源端到端验证、原回归及新模型专项；真实验证限本轮专项授权 | review · 两场景本地路径已验证，独立全自主 0/2 |
 | P5-02-R5-R1 | R5 | 分阶段预算、分析完成度、策略证据 | review · 离线与全量通过，原题 0/2、新题 0/2 |
 
-[收尾专项与真实复验](P5_PRODUCT_EXPANSION_CLOSEOUT.md)
+[收尾专项与真实复验](P5_PRODUCT_EXPANSION_CLOSEOUT.md) · [最终工作台验证](P5_PRODUCT_FINAL_ACCEPTANCE.md)。初始输出契约已修复，两套真实模型均达到 SQL；完整自主策略 0/2。P5-02 保持 review。
 
 ## 补充阶段 P4.5
 
