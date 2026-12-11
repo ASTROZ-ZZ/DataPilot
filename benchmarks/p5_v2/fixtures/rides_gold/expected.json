@@ -1,0 +1,10 @@
+{
+  "source_id": "rides_gold",
+  "synthetic": true,
+  "seed": 76241,
+  "dataset": "evaluation-v2",
+  "sha256": {
+    "trip_markets.csv": "3e4e774dd37ff8c175e2f986bcce555117b17e10e6c7e7e679c16c946aa387a7",
+    "trips.csv": "a55c89aeb3248d6779166a1995ee41cea489db26e878dbfed2bfc7a31f4fac25"
+  }
+}

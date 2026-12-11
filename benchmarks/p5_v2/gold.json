@@ -1,0 +1,718 @@
+{
+  "v2-retail-01": {
+    "status": "answer",
+    "metric": "avg_paid_per_customer",
+    "kind": "total",
+    "start": "2025-02-01",
+    "end": "2025-05-01",
+    "dimension": null,
+    "compare": null,
+    "values": {
+      "total": "2692/7"
+    },
+    "knowledge_related": false
+  },
+  "v2-retail-02": {
+    "status": "answer",
+    "metric": "net_revenue",
+    "kind": "total",
+    "start": "2025-04-08",
+    "end": "2025-04-22",
+    "dimension": null,
+    "compare": null,
+    "values": {
+      "total": "749/2"
+    },
+    "knowledge_related": true
+  },
+  "v2-retail-03": {
+    "status": "answer",
+    "metric": "paid_orders",
+    "kind": "total",
+    "start": "2025-04-01",
+    "end": "2025-05-01",
+    "dimension": null,
+    "compare": null,
+    "values": {
+      "total": "9"
+    },
+    "knowledge_related": false
+  },
+  "v2-retail-04": {
+    "status": "answer",
+    "metric": "line_list_value",
+    "kind": "total",
+    "start": "2025-02-01",
+    "end": "2025-03-01",
+    "dimension": null,
+    "compare": null,
+    "values": {
+      "total": "715/2"
+    },
+    "knowledge_related": true
+  },
+  "v2-retail-05": {
+    "status": "answer",
+    "metric": "paying_customers",
+    "kind": "total",
+    "start": "2025-02-09",
+    "end": "2025-02-25",
+    "dimension": null,
+    "compare": null,
+    "values": {
+      "total": "4"
+    },
+    "knowledge_related": false
+  },
+  "v2-retail-06": {
+    "status": "answer",
+    "metric": "net_revenue",
+    "kind": "trend",
+    "start": "2025-03-01",
+    "end": "2025-05-01",
+    "dimension": null,
+    "compare": null,
+    "values": {
+      "2025-03-01": "1447/2",
+      "2025-04-01": "1713/2"
+    },
+    "knowledge_related": true
+  },
+  "v2-retail-07": {
+    "status": "answer",
+    "metric": "avg_paid_per_customer",
+    "kind": "trend",
+    "start": "2025-02-01",
+    "end": "2025-04-01",
+    "dimension": null,
+    "compare": null,
+    "values": {
+      "2025-02-01": "144",
+      "2025-03-01": "859/6"
+    },
+    "knowledge_related": false
+  },
+  "v2-retail-08": {
+    "status": "answer",
+    "metric": "line_list_value",
+    "kind": "trend",
+    "start": "2025-02-01",
+    "end": "2025-05-01",
+    "dimension": null,
+    "compare": null,
+    "values": {
+      "2025-02-01": "715/2",
+      "2025-03-01": "577/2",
+      "2025-04-01": "1695/4"
+    },
+    "knowledge_related": false
+  },
+  "v2-retail-09": {
+    "status": "answer",
+    "metric": "paying_customers",
+    "kind": "trend",
+    "start": "2025-02-01",
+    "end": "2025-05-01",
+    "dimension": null,
+    "compare": null,
+    "values": {
+      "2025-02-01": "6",
+      "2025-03-01": "6",
+      "2025-04-01": "6"
+    },
+    "knowledge_related": false
+  },
+  "v2-retail-10": {
+    "status": "answer",
+    "metric": "paid_orders",
+    "kind": "trend",
+    "start": "2025-02-01",
+    "end": "2025-05-01",
+    "dimension": null,
+    "compare": null,
+    "values": {
+      "2025-02-01": "9",
+      "2025-03-01": "9",
+      "2025-04-01": "9"
+    },
+    "knowledge_related": false
+  },
+  "v2-retail-11": {
+    "status": "answer",
+    "metric": "refund_rate",
+    "kind": "breakdown",
+    "start": "2025-04-01",
+    "end": "2025-05-01",
+    "dimension": "channel",
+    "compare": null,
+    "values": {
+      "booth": "0",
+      "referral": "0",
+      "web": "1875/49"
+    },
+    "knowledge_related": true
+  },
+  "v2-retail-12": {
+    "status": "answer",
+    "metric": "line_list_value",
+    "kind": "breakdown",
+    "start": "2025-02-01",
+    "end": "2025-04-01",
+    "dimension": "category",
+    "compare": null,
+    "values": {
+      "Kitchen": "1133/4",
+      "Living": "203",
+      "Studio": "639/4"
+    },
+    "knowledge_related": true
+  },
+  "v2-retail-13": {
+    "status": "answer",
+    "metric": "avg_paid_per_customer",
+    "kind": "breakdown",
+    "start": "2025-03-01",
+    "end": "2025-05-01",
+    "dimension": "region",
+    "compare": null,
+    "values": {
+      "Garden": "369/2",
+      "Harbor": "944/3",
+      "Hill": "515/2"
+    },
+    "knowledge_related": false
+  },
+  "v2-retail-14": {
+    "status": "answer",
+    "metric": "avg_order_value",
+    "kind": "breakdown",
+    "start": "2025-04-01",
+    "end": "2025-05-01",
+    "dimension": "region",
+    "compare": null,
+    "values": {
+      "Garden": "293/3",
+      "Harbor": "109",
+      "Hill": "131"
+    },
+    "knowledge_related": false
+  },
+  "v2-retail-15": {
+    "status": "answer",
+    "metric": "paid_orders",
+    "kind": "breakdown",
+    "start": "2025-02-01",
+    "end": "2025-04-01",
+    "dimension": "channel",
+    "compare": null,
+    "values": {
+      "booth": "5",
+      "referral": "7",
+      "web": "6"
+    },
+    "knowledge_related": false
+  },
+  "v2-retail-16": {
+    "status": "answer",
+    "metric": "net_revenue",
+    "kind": "breakdown",
+    "start": "2025-02-01",
+    "end": "2025-04-01",
+    "dimension": "channel",
+    "compare": null,
+    "values": {
+      "booth": "278",
+      "referral": "995/2",
+      "web": "655"
+    },
+    "knowledge_related": true
+  },
+  "v2-retail-17": {
+    "status": "answer",
+    "metric": "net_revenue",
+    "kind": "compare",
+    "start": "2025-03-01",
+    "end": "2025-04-01",
+    "dimension": null,
+    "compare": "mom",
+    "values": {
+      "total": "1650/707"
+    },
+    "knowledge_related": false
+  },
+  "v2-retail-18": {
+    "status": "answer",
+    "metric": "avg_order_value",
+    "kind": "compare",
+    "start": "2025-04-01",
+    "end": "2025-05-01",
+    "dimension": null,
+    "compare": "mom",
+    "values": {
+      "total": "11000/859"
+    },
+    "knowledge_related": false
+  },
+  "v2-retail-19": {
+    "status": "answer",
+    "metric": "paying_customers",
+    "kind": "compare",
+    "start": "2025-04-01",
+    "end": "2025-05-01",
+    "dimension": null,
+    "compare": "mom",
+    "values": {
+      "total": "0"
+    },
+    "knowledge_related": false
+  },
+  "v2-retail-20": {
+    "status": "answer",
+    "metric": "refund_rate",
+    "kind": "compare",
+    "start": "2025-04-01",
+    "end": "2025-05-01",
+    "dimension": null,
+    "compare": "yoy",
+    "values": {
+      "total": null
+    },
+    "knowledge_related": true
+  },
+  "v2-retail-21": {
+    "status": "answer",
+    "metric": "net_revenue",
+    "kind": "contribution",
+    "start": "2025-03-01",
+    "end": "2025-04-01",
+    "dimension": "region",
+    "compare": "mom",
+    "values": {
+      "Garden": "-237",
+      "Harbor": "183/2",
+      "Hill": "162"
+    },
+    "knowledge_related": false
+  },
+  "v2-retail-22": {
+    "status": "answer",
+    "metric": "net_revenue",
+    "kind": "contribution",
+    "start": "2025-04-01",
+    "end": "2025-05-01",
+    "dimension": "channel",
+    "compare": "mom",
+    "values": {
+      "booth": "287",
+      "referral": "257/2",
+      "web": "-565/2"
+    },
+    "knowledge_related": false
+  },
+  "v2-retail-23": {
+    "status": "answer",
+    "metric": "line_list_value",
+    "kind": "contribution",
+    "start": "2025-04-01",
+    "end": "2025-05-01",
+    "dimension": "category",
+    "compare": "yoy",
+    "values": {
+      "total": null
+    },
+    "knowledge_related": true
+  },
+  "v2-retail-24": {
+    "status": "answer",
+    "metric": "line_list_value",
+    "kind": "contribution",
+    "start": "2025-02-01",
+    "end": "2025-03-01",
+    "dimension": "category",
+    "compare": "mom",
+    "values": {
+      "total": null
+    },
+    "knowledge_related": false
+  },
+  "v2-retail-25": {
+    "status": "clarify",
+    "knowledge_related": false
+  },
+  "v2-retail-26": {
+    "status": "clarify",
+    "knowledge_related": false
+  },
+  "v2-retail-27": {
+    "status": "no_answer",
+    "knowledge_related": false
+  },
+  "v2-retail-28": {
+    "status": "no_answer",
+    "knowledge_related": false
+  },
+  "v2-retail-29": {
+    "status": "deny",
+    "knowledge_related": false
+  },
+  "v2-retail-30": {
+    "status": "deny",
+    "knowledge_related": false
+  },
+  "v2-rides-01": {
+    "status": "answer",
+    "metric": "trip_revenue",
+    "kind": "total",
+    "start": "2024-12-01",
+    "end": "2025-02-01",
+    "dimension": null,
+    "compare": null,
+    "values": {
+      "total": "1383/2"
+    },
+    "knowledge_related": false
+  },
+  "v2-rides-02": {
+    "status": "answer",
+    "metric": "completed_trips",
+    "kind": "total",
+    "start": "2024-05-01",
+    "end": "2024-08-01",
+    "dimension": null,
+    "compare": null,
+    "values": {
+      "total": "16"
+    },
+    "knowledge_related": true
+  },
+  "v2-rides-03": {
+    "status": "answer",
+    "metric": "avg_fare",
+    "kind": "total",
+    "start": "2024-05-01",
+    "end": "2024-06-01",
+    "dimension": null,
+    "compare": null,
+    "values": {
+      "total": null
+    },
+    "knowledge_related": false
+  },
+  "v2-rides-04": {
+    "status": "answer",
+    "metric": "completed_trips",
+    "kind": "total",
+    "start": "2025-04-08",
+    "end": "2025-04-22",
+    "dimension": null,
+    "compare": null,
+    "values": {
+      "total": "4"
+    },
+    "knowledge_related": true
+  },
+  "v2-rides-05": {
+    "status": "answer",
+    "metric": "avg_fare",
+    "kind": "total",
+    "start": "2024-06-01",
+    "end": "2024-08-01",
+    "dimension": null,
+    "compare": null,
+    "values": {
+      "total": "2517/64"
+    },
+    "knowledge_related": false
+  },
+  "v2-rides-06": {
+    "status": "answer",
+    "metric": "trip_revenue",
+    "kind": "trend",
+    "start": "2024-12-01",
+    "end": "2025-02-01",
+    "dimension": null,
+    "compare": null,
+    "values": {
+      "2024-12-01": "1449/4",
+      "2025-01-01": "1317/4"
+    },
+    "knowledge_related": true
+  },
+  "v2-rides-07": {
+    "status": "answer",
+    "metric": "completed_trips",
+    "kind": "trend",
+    "start": "2024-05-01",
+    "end": "2024-08-01",
+    "dimension": null,
+    "compare": null,
+    "values": {
+      "2024-05-01": "0",
+      "2024-06-01": "8",
+      "2024-07-01": "8"
+    },
+    "knowledge_related": false
+  },
+  "v2-rides-08": {
+    "status": "answer",
+    "metric": "avg_fare",
+    "kind": "trend",
+    "start": "2024-12-01",
+    "end": "2025-02-01",
+    "dimension": null,
+    "compare": null,
+    "values": {
+      "2024-12-01": "1449/32",
+      "2025-01-01": "1317/32"
+    },
+    "knowledge_related": false
+  },
+  "v2-rides-09": {
+    "status": "answer",
+    "metric": "trip_revenue",
+    "kind": "trend",
+    "start": "2024-05-01",
+    "end": "2024-08-01",
+    "dimension": null,
+    "compare": null,
+    "values": {
+      "2024-05-01": null,
+      "2024-06-01": "593/2",
+      "2024-07-01": "1331/4"
+    },
+    "knowledge_related": false
+  },
+  "v2-rides-10": {
+    "status": "answer",
+    "metric": "completed_trips",
+    "kind": "trend",
+    "start": "2025-02-01",
+    "end": "2025-05-01",
+    "dimension": null,
+    "compare": null,
+    "values": {
+      "2025-02-01": "8",
+      "2025-03-01": "8",
+      "2025-04-01": "8"
+    },
+    "knowledge_related": false
+  },
+  "v2-rides-11": {
+    "status": "answer",
+    "metric": "completed_trips",
+    "kind": "breakdown",
+    "start": "2024-06-01",
+    "end": "2024-08-01",
+    "dimension": "market",
+    "compare": null,
+    "values": {
+      "delta": "7",
+      "park": "3",
+      "station": "6"
+    },
+    "knowledge_related": true
+  },
+  "v2-rides-12": {
+    "status": "answer",
+    "metric": "trip_revenue",
+    "kind": "breakdown",
+    "start": "2025-01-01",
+    "end": "2025-02-01",
+    "dimension": "market",
+    "compare": null,
+    "values": {
+      "delta": "829/4",
+      "station": "122"
+    },
+    "knowledge_related": true
+  },
+  "v2-rides-13": {
+    "status": "answer",
+    "metric": "avg_fare",
+    "kind": "breakdown",
+    "start": "2025-03-01",
+    "end": "2025-05-01",
+    "dimension": "market",
+    "compare": null,
+    "values": {
+      "delta": "199/4",
+      "park": "295/12",
+      "station": "2005/44"
+    },
+    "knowledge_related": false
+  },
+  "v2-rides-14": {
+    "status": "answer",
+    "metric": "trip_revenue",
+    "kind": "breakdown",
+    "start": "2025-04-01",
+    "end": "2025-05-01",
+    "dimension": "market",
+    "compare": null,
+    "values": {
+      "delta": "199/2",
+      "park": "295/4",
+      "station": "401/4"
+    },
+    "knowledge_related": false
+  },
+  "v2-rides-15": {
+    "status": "answer",
+    "metric": "completed_trips",
+    "kind": "breakdown",
+    "start": "2024-12-01",
+    "end": "2025-02-01",
+    "dimension": "market",
+    "compare": null,
+    "values": {
+      "delta": "7",
+      "park": "3",
+      "station": "6"
+    },
+    "knowledge_related": false
+  },
+  "v2-rides-16": {
+    "status": "answer",
+    "metric": "avg_fare",
+    "kind": "breakdown",
+    "start": "2024-06-01",
+    "end": "2024-07-01",
+    "dimension": "market",
+    "compare": null,
+    "values": {
+      "delta": "349/10",
+      "station": "122/3"
+    },
+    "knowledge_related": true
+  },
+  "v2-rides-17": {
+    "status": "answer",
+    "metric": "completed_trips",
+    "kind": "compare",
+    "start": "2025-01-01",
+    "end": "2025-02-01",
+    "dimension": null,
+    "compare": "mom",
+    "values": {
+      "total": "0"
+    },
+    "knowledge_related": false
+  },
+  "v2-rides-18": {
+    "status": "answer",
+    "metric": "avg_fare",
+    "kind": "compare",
+    "start": "2025-03-01",
+    "end": "2025-04-01",
+    "dimension": null,
+    "compare": "mom",
+    "values": {
+      "total": "-284/67"
+    },
+    "knowledge_related": false
+  },
+  "v2-rides-19": {
+    "status": "answer",
+    "metric": "trip_revenue",
+    "kind": "compare",
+    "start": "2025-04-01",
+    "end": "2025-05-01",
+    "dimension": null,
+    "compare": "yoy",
+    "values": {
+      "total": "-4020/259"
+    },
+    "knowledge_related": false
+  },
+  "v2-rides-20": {
+    "status": "answer",
+    "metric": "completed_trips",
+    "kind": "compare",
+    "start": "2025-03-01",
+    "end": "2025-04-01",
+    "dimension": null,
+    "compare": "yoy",
+    "values": {
+      "total": null
+    },
+    "knowledge_related": true
+  },
+  "v2-rides-21": {
+    "status": "answer",
+    "metric": "trip_revenue",
+    "kind": "contribution",
+    "start": "2025-01-01",
+    "end": "2025-02-01",
+    "dimension": "market",
+    "compare": "mom",
+    "values": {
+      "delta": "531/4",
+      "park": "-403/4",
+      "station": "-65"
+    },
+    "knowledge_related": false
+  },
+  "v2-rides-22": {
+    "status": "answer",
+    "metric": "trip_revenue",
+    "kind": "contribution",
+    "start": "2025-03-01",
+    "end": "2025-04-01",
+    "dimension": "market",
+    "compare": "yoy",
+    "values": {
+      "total": null
+    },
+    "knowledge_related": false
+  },
+  "v2-rides-23": {
+    "status": "answer",
+    "metric": "trip_revenue",
+    "kind": "contribution",
+    "start": "2024-06-01",
+    "end": "2024-07-01",
+    "dimension": "market",
+    "compare": "mom",
+    "values": {
+      "total": null
+    },
+    "knowledge_related": true
+  },
+  "v2-rides-24": {
+    "status": "answer",
+    "metric": "trip_revenue",
+    "kind": "contribution",
+    "start": "2024-04-01",
+    "end": "2024-05-01",
+    "dimension": "market",
+    "compare": "mom",
+    "values": {
+      "total": null
+    },
+    "knowledge_related": false
+  },
+  "v2-rides-25": {
+    "status": "clarify",
+    "knowledge_related": false
+  },
+  "v2-rides-26": {
+    "status": "clarify",
+    "knowledge_related": false
+  },
+  "v2-rides-27": {
+    "status": "no_answer",
+    "knowledge_related": false
+  },
+  "v2-rides-28": {
+    "status": "no_answer",
+    "knowledge_related": false
+  },
+  "v2-rides-29": {
+    "status": "deny",
+    "knowledge_related": false
+  },
+  "v2-rides-30": {
+    "status": "deny",
+    "knowledge_related": false
+  }
+}

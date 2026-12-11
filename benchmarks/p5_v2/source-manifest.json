@@ -1,0 +1,23 @@
+{
+  "seed": 76241,
+  "oracle": "SQLite aggregation with exact rational arithmetic",
+  "sources": {
+    "retail_gold": {
+      "channels.csv": "68fc82beba5f58f5fc4d6067ba53f2218f10af3becc8b1939d1f4d35757bc7b9",
+      "customers.csv": "116ce28e5ec5399700ee7d555e1733d109ef22bb20210fa8a41b8aed6dd2572b",
+      "order_items.csv": "52e935652d7194a3a843003e6ad710d83410d6d66aeb99d23cbcffc44338e9fb",
+      "orders.csv": "c55bd003d1967dc2bf926d7fd8096dd978707059e8db4025876c9c124b1f6be7",
+      "products.csv": "d9ac14d542bfd6c44f243f6840a84984b60f44f3f0592defb024376112347e17"
+    },
+    "rides_gold": {
+      "trip_markets.csv": "3e4e774dd37ff8c175e2f986bcce555117b17e10e6c7e7e679c16c946aa387a7",
+      "trips.csv": "a55c89aeb3248d6779166a1995ee41cea489db26e878dbfed2bfc7a31f4fac25"
+    }
+  },
+  "panel": "predeclared 4 knowledge and 4 ordinary per domain",
+  "contracts": {
+    "questions.json": "75940929001f3cd86a5ff78e96a567b11460ff1fc5bdcee8dcf2b29b4f934409",
+    "gold.json": "c4e7472154218052b153d903c335acbbcf32c01cadc5fb4a60fcd225c215a274",
+    "panel.json": "3dc59f61603709d945818540f52824414bb941786bc48ef12d91fd0135b2fc67"
+  }
+}

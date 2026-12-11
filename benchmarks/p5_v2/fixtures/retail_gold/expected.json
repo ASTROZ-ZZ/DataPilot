@@ -1,0 +1,13 @@
+{
+  "source_id": "retail_gold",
+  "synthetic": true,
+  "seed": 76241,
+  "dataset": "evaluation-v2",
+  "sha256": {
+    "channels.csv": "68fc82beba5f58f5fc4d6067ba53f2218f10af3becc8b1939d1f4d35757bc7b9",
+    "customers.csv": "116ce28e5ec5399700ee7d555e1733d109ef22bb20210fa8a41b8aed6dd2572b",
+    "order_items.csv": "52e935652d7194a3a843003e6ad710d83410d6d66aeb99d23cbcffc44338e9fb",
+    "orders.csv": "c55bd003d1967dc2bf926d7fd8096dd978707059e8db4025876c9c124b1f6be7",
+    "products.csv": "d9ac14d542bfd6c44f243f6840a84984b60f44f3f0592defb024376112347e17"
+  }
+}
