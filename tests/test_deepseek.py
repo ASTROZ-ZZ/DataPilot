@@ -245,7 +245,15 @@ def test_model_selected_plans_execute_for_both_sources():
     from datapilot.llm.deepseek_verify import run_decision_cases
     from datapilot.llm.models import ScriptedModel, ToolCall
 
-    model = ScriptedModel(
+    class SchemaCheckingModel(ScriptedModel):
+        def complete(self, context, tools):
+            if tools[0].name == "select_plan":
+                assert set(tools[0].parameters["properties"]["metric"]["enum"]) == set(
+                    context.business_scope
+                )
+            return super().complete(context, tools)
+
+    model = SchemaCheckingModel(
         [
             ToolCall("select_plan", '{"metric":"net_revenue","months":3}'),
             ToolCall("analyze_metric", "{}"),

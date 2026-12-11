@@ -6,7 +6,7 @@ from datetime import date
 from pathlib import Path
 
 from datapilot.agent import QueryAgent
-from datapilot.agent.state import AgentState
+from datapilot.agent.state import AgentLimits, AgentState
 from datapilot.data.rides import RIDES_TABLES
 from datapilot.engine import Engine, import_retail
 from datapilot.engine.catalog import RegisteredSource
@@ -112,6 +112,7 @@ def run_study(
     *,
     model: Model | None = None,
     retriever: Retriever | None = None,
+    limits: AgentLimits | None = None,
 ) -> AgentState:
     if model is None:
         steps = [ToolCall("analyze_metric", "{}")]
@@ -125,6 +126,7 @@ def run_study(
         analysis_date=study.plan.as_of,
         study_tool=lambda: run_verified(engine, registry, study),
         retriever=retriever,
+        limits=limits,
     ).run(question)
 
 

@@ -2,12 +2,14 @@
 
 import argparse
 import json
+import os
 from dataclasses import replace
 from datetime import date
 from decimal import Decimal
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from openai import DefaultHttpxClient, OpenAI
 from pydantic import BaseModel, ConfigDict, Field
 
 from datapilot.agent import AgentLimits, QueryAgent
@@ -24,6 +26,7 @@ from datapilot.llm.adapter import (
     ModelSettings,
     OpenAICompatibleModel,
 )
+from datapilot.llm.deepseek_budget import PHASES, VerificationBudget
 from datapilot.llm.models import (
     Model,
     ModelError,
@@ -69,7 +72,19 @@ class _ReviewedRetailModel:
             "Do not alter the SQL text.\n"
             f"{self.analysis.sql}"
         )
-        return self.model.complete(replace(context, system_prompt=prompt), tools)
+        reply = self.model.complete(replace(context, system_prompt=prompt), tools)
+        if reply.call.name not in {"get_schema", "execute_sql", "answer"}:
+            raise ModelError(ModelErrorCode.RESPONSE)
+        if reply.call.name == "execute_sql":
+            try:
+                approved = json.loads(reply.call.arguments) == {
+                    "sql": self.analysis.sql
+                }
+            except ValueError:
+                approved = False
+            if not approved:
+                raise ModelError(ModelErrorCode.RESPONSE)
+        return reply
 
 
 def run_agent_cases(model: Model, fixture: Path) -> list[dict]:
@@ -117,7 +132,14 @@ def run_agent_cases(model: Model, fixture: Path) -> list[dict]:
 
             registry = load_registry()
             study = plan_question(_STUDY, registry, _REFERENCE)
-            state = run_study(engine, registry, study, _STUDY, model=model)
+            state = run_study(
+                engine,
+                registry,
+                study,
+                _STUDY,
+                model=model,
+                limits=AgentLimits(max_model_retries=0),
+            )
             report = state["report"]
             groups = (
                 {key: str(value) for key, value in report.analysis.breakdown}
@@ -202,6 +224,8 @@ def run_decision_cases(model: Model, fixtures: Path) -> list[dict]:
             expected,
         ) in _DECISIONS:
             registry = load_registry(source_id)
+            schema = _PlanSelection.model_json_schema()
+            schema["properties"]["metric"]["enum"] = list(registry.metrics)
             reply = model.complete(
                 ModelInput(
                     question,
@@ -209,13 +233,16 @@ def run_decision_cases(model: Model, fixtures: Path) -> list[dict]:
                     business_scope={
                         key: item.label for key, item in registry.metrics.items()
                     },
-                    system_prompt="Select a registered metric and the number of complete months using select_plan.",
+                    system_prompt=(
+                        "Call select_plan once. Use a metric ID from the tool schema enum, "
+                        "not its display label, and return months as an integer."
+                    ),
                 ),
                 (
                     ToolDefinition(
                         "select_plan",
                         "Select the metric and period.",
-                        _PlanSelection.model_json_schema(),
+                        schema,
                     ),
                 ),
             )
@@ -239,7 +266,14 @@ def run_decision_cases(model: Model, fixtures: Path) -> list[dict]:
                 fixtures, Path(directory) / f"{source_id}.duckdb"
             )
             with DuckDBEngine([source]) as engine:
-                state = run_study(engine, registry, study, question, model=model)
+                state = run_study(
+                    engine,
+                    registry,
+                    study,
+                    question,
+                    model=model,
+                    limits=AgentLimits(max_model_retries=0),
+                )
             report = state["report"]
             results.append(
                 {
@@ -270,15 +304,120 @@ def run_decision_cases(model: Model, fixtures: Path) -> list[dict]:
     return results
 
 
+def run_suite(settings: ModelSettings, audit: Path) -> bool:
+    if settings.model != "deepseek-flash" or settings.provider != "deepseek":
+        raise ModelError(ModelErrorCode.CONFIG)
+    with os.fdopen(
+        os.open(audit, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600), "w"
+    ) as log:
+
+        def record(event):
+            log.write(
+                json.dumps(event, ensure_ascii=False, separators=(",", ":")) + "\n"
+            )
+            log.flush()
+            os.fsync(log.fileno())
+
+        guard = VerificationBudget(record)
+        record({"event": "start", "provider": "deepseek", "model": settings.model})
+        passed = False
+        for phase, (count, output, _reserve, _cost) in PHASES.items():
+            if phase != "smoke":
+                guard.select(phase)
+            transport = DefaultHttpxClient(
+                follow_redirects=False,
+                trust_env=False,
+                event_hooks={"request": [guard.before], "response": [guard.after]},
+            )
+            client = OpenAI(
+                api_key=settings.api_key, http_client=transport, max_retries=0
+            )
+            model = OpenAICompatibleModel(
+                replace(settings, max_output_tokens=output),
+                client=client,
+                max_requests=count,
+            )
+            result = {"phase": phase}
+            try:
+                if phase == "smoke":
+                    passed = model.smoke()
+                else:
+                    cases = (
+                        run_agent_cases(model, Path("tests/fixtures/retail_gold"))
+                        if phase == "agent"
+                        else run_decision_cases(model, Path("tests/fixtures"))
+                    )
+                    result["cases"] = cases
+                    passed = len(cases) == (3 if phase == "agent" else 2) and all(
+                        case["passed"] for case in cases
+                    )
+                passed = (
+                    passed
+                    and not guard.failed
+                    and not guard.pending
+                    and guard.phase_attempts == count
+                )
+            except (ModelError, EngineError, ValueError) as error:
+                passed = False
+                result["error"] = (
+                    str(error.code)
+                    if isinstance(error, (ModelError, EngineError))
+                    else "invalid_plan"
+                )
+            finally:
+                model.close()
+            record({"event": "phase_finished", "passed": passed, **result})
+            if not passed:
+                break
+        record(
+            {
+                "event": "finished",
+                "passed": passed,
+                "requests_attempted": guard.attempts,
+                "usage_complete": not guard.pending,
+                "input_tokens_reported": guard.input_tokens,
+                "output_tokens_reported": guard.output_tokens,
+                "estimated_usd": str(guard.cost),
+            }
+        )
+        return passed
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("phase", choices=("smoke", "agent", "decisions"))
+    parser.add_argument("phase", choices=("smoke", "agent", "decisions", "suite"))
     parser.add_argument("--allow-paid", action="store_true")
-    parser.add_argument("--max-requests", type=int, required=True)
-    parser.add_argument("--max-output-tokens", type=int, required=True)
+    parser.add_argument("--max-requests", type=int)
+    parser.add_argument("--max-output-tokens", type=int)
+    parser.add_argument("--audit", type=Path)
     args = parser.parse_args()
     if not args.allow_paid:
         parser.error("Explicit approval is required before sending a paid request.")
+    if args.phase == "suite":
+        if (
+            args.audit is None
+            or args.max_requests is not None
+            or args.max_output_tokens is not None
+        ):
+            parser.error(
+                "Suite requires a new --audit file and uses fixed approved budgets."
+            )
+        try:
+            settings = ModelSettings.from_env(provider="deepseek")
+            passed = run_suite(settings, args.audit)
+        except ModelError:
+            parser.error(
+                "Set DEEPSEEK_API_KEY and the approved Flash model and endpoint."
+            )
+        except FileExistsError:
+            parser.error(
+                "Verification audit exists. Inspect its checkpoint before any repeat."
+            )
+        raise SystemExit(0 if passed else 1)
+    if args.max_requests is None or args.max_output_tokens is None:
+        parser.error(
+            "--max-requests and --max-output-tokens are required in standalone mode."
+        )
     if args.phase == "smoke" and (
         args.max_requests != 1 or not 1 <= args.max_output_tokens <= 32
     ):
