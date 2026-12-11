@@ -1,0 +1,928 @@
+{
+  "freeze_commit": "33673cb55fb66d4d91bef8e9dd133513301034eb",
+  "past": {
+    "studio-cart-holdout-recheck": {
+      "run_id": "3b37569075a44783fb82533a6a8cd450",
+      "status": "partial",
+      "stop_reason": "model_budget_exhausted",
+      "source": "custom_storefront",
+      "snapshot": "ba1bdf59202c43d6acdcb31be603ac6a",
+      "window": {
+        "start": "2025-03-01",
+        "end": "2025-04-01"
+      },
+      "model_calls": 5,
+      "query_calls": 8,
+      "wire_attempts": [
+        {
+          "id": 498,
+          "http": 200,
+          "state": "reported",
+          "input": 768,
+          "output": 74,
+          "hits": 512,
+          "cost": "0.000168672",
+          "tool_count": 1,
+          "terminal_reason": "tool_calls"
+        },
+        {
+          "id": 499,
+          "http": 200,
+          "state": "reported",
+          "input": 1410,
+          "output": 98,
+          "hits": 0,
+          "cost": "0.0005406",
+          "tool_count": 1,
+          "terminal_reason": "tool_calls"
+        },
+        {
+          "id": 500,
+          "http": 200,
+          "state": "reported",
+          "input": 1475,
+          "output": 102,
+          "hits": 1152,
+          "cost": "0.000226212",
+          "tool_count": 1,
+          "terminal_reason": "tool_calls"
+        },
+        {
+          "id": 501,
+          "http": 200,
+          "state": "reported",
+          "input": 1531,
+          "output": 108,
+          "hits": 1280,
+          "cost": "0.00021258",
+          "tool_count": 1,
+          "terminal_reason": "tool_calls"
+        }
+      ],
+      "tasks": [
+        {
+          "task_id": "task_1",
+          "basis": [],
+          "reason": "先看三月购买用户数相较上月的整体变动",
+          "request": {
+            "kind": "compare",
+            "metric": "payers",
+            "dimensions": [],
+            "window": {
+              "start": "2025-03-01",
+              "end": "2025-04-01"
+            }
+          },
+          "rows": [
+            {
+              "key": [
+                "total"
+              ],
+              "value": "1",
+              "baseline": "3",
+              "change": "-2",
+              "change_percent": "-200/3",
+              "anomaly": null
+            }
+          ],
+          "queries": [
+            {
+              "query_id": "5947ebfb373141aaa738cf07bb5e6eab",
+              "sql_sha256": "7205f930a93b0720edf9b30740c367cc55699ae6663fa268de5b32d7b7e795aa"
+            },
+            {
+              "query_id": "e0cb8f2c5c9f4fffab4e54a5c8655086",
+              "sql_sha256": "cf5530f78301c592e1947bee977799eb6c5ef6781eb3784c6d7543b3bbe53520"
+            }
+          ]
+        },
+        {
+          "task_id": "task_2",
+          "basis": [
+            "task_1"
+          ],
+          "reason": "购买用户数环比下降，按渠道比较定位下滑来源",
+          "request": {
+            "kind": "dimension_compare",
+            "metric": "payers",
+            "dimensions": [
+              "routes.channel"
+            ],
+            "window": {
+              "start": "2025-03-01",
+              "end": "2025-04-01"
+            }
+          },
+          "rows": [
+            {
+              "key": [
+                "partner"
+              ],
+              "value": "1",
+              "baseline": "1",
+              "change": "0",
+              "presence": "both"
+            },
+            {
+              "key": [
+                "web"
+              ],
+              "value": "0",
+              "baseline": "2",
+              "change": "-2",
+              "presence": "both"
+            }
+          ],
+          "queries": [
+            {
+              "query_id": "c2c4273e02204c6895e76299c8debca0",
+              "sql_sha256": "7205f930a93b0720edf9b30740c367cc55699ae6663fa268de5b32d7b7e795aa"
+            },
+            {
+              "query_id": "a9d5e25eea2849f283a51d08abdbe6eb",
+              "sql_sha256": "cf5530f78301c592e1947bee977799eb6c5ef6781eb3784c6d7543b3bbe53520"
+            },
+            {
+              "query_id": "7f6db866e5da4578a757647b08b3bdee",
+              "sql_sha256": "3c3b54c74f1c02090b13f9ed912f5fb159e98273aff4675ef41b42db893b1b3c"
+            },
+            {
+              "query_id": "6c5e158383ce4d5bb15ead1a3c412ec7",
+              "sql_sha256": "c5d34788c6c92f82324de6cf02c19a6e59a8c4f6b89111d1c1c9d06dfd00c8be"
+            }
+          ]
+        },
+        {
+          "task_id": "task_3",
+          "basis": [
+            "task_2"
+          ],
+          "reason": "Purchases fell entirely on web channel; check whether conversion rate or traffic drove it",
+          "request": {
+            "kind": "breakdown",
+            "metric": "purchase_rate",
+            "dimensions": [
+              "activity.kind"
+            ],
+            "window": {
+              "start": "2025-03-01",
+              "end": "2025-04-01"
+            }
+          },
+          "rows": [
+            {
+              "key": [
+                "buy"
+              ],
+              "value": null
+            },
+            {
+              "key": [
+                "return"
+              ],
+              "value": null
+            },
+            {
+              "key": [
+                "visit"
+              ],
+              "value": "0"
+            }
+          ],
+          "queries": [
+            {
+              "query_id": "19de1a4a161b484cb1f7021f8f153057",
+              "sql_sha256": "168ede05e5eef2048e610f409ac94828a506501f71efcde923bb5f8e0d535e8b"
+            }
+          ]
+        },
+        {
+          "task_id": "task_4",
+          "basis": [
+            "task_2"
+          ],
+          "reason": "购买用户下滑集中在 web 渠道，查看该渠道活跃访客量以判断是否为流量基数变化",
+          "request": {
+            "kind": "breakdown",
+            "metric": "active_shoppers",
+            "dimensions": [
+              "routes.channel"
+            ],
+            "window": {
+              "start": "2025-03-01",
+              "end": "2025-04-01"
+            }
+          },
+          "rows": [
+            {
+              "key": [
+                "partner"
+              ],
+              "value": "2"
+            },
+            {
+              "key": [
+                "web"
+              ],
+              "value": "2"
+            }
+          ],
+          "queries": [
+            {
+              "query_id": "8180faa69e604c7183ec79fb54284ea9",
+              "sql_sha256": "945a809efd4d2c32461a47150cc360fb6e7a0af9b977c88dda92cc306057a647"
+            }
+          ]
+        }
+      ]
+    },
+    "studio-cart-holdout": {
+      "run_id": "02c84da7c84141a80ca6fba463b6d96d",
+      "status": "partial",
+      "stop_reason": "model_invalid_response",
+      "source": "custom_storefront",
+      "snapshot": "ba1bdf59202c43d6acdcb31be603ac6a",
+      "window": {
+        "start": "2025-03-01",
+        "end": "2025-04-01"
+      },
+      "model_calls": 2,
+      "query_calls": 2,
+      "wire_attempts": [
+        {
+          "id": 493,
+          "http": 200,
+          "state": "reported",
+          "input": 768,
+          "output": 69,
+          "hits": 384,
+          "cost": "0.000200304",
+          "tool_count": 1,
+          "terminal_reason": "tool_calls"
+        },
+        {
+          "id": 494,
+          "http": 200,
+          "state": "reported",
+          "input": 1354,
+          "output": 228,
+          "hits": 896,
+          "cost": "0.000416376",
+          "tool_count": 2,
+          "terminal_reason": "tool_calls"
+        }
+      ],
+      "tasks": [
+        {
+          "task_id": "task_1",
+          "basis": [],
+          "reason": "March vs Feb purchase users overall",
+          "request": {
+            "kind": "compare",
+            "metric": "payers",
+            "dimensions": [],
+            "window": {
+              "start": "2025-03-01",
+              "end": "2025-04-01"
+            }
+          },
+          "rows": [
+            {
+              "key": [
+                "total"
+              ],
+              "value": "1",
+              "baseline": "3",
+              "change": "-2",
+              "change_percent": "-200/3",
+              "anomaly": null
+            }
+          ],
+          "queries": [
+            {
+              "query_id": "542e8bd8b2514ff79ff89231121036c4",
+              "sql_sha256": "7205f930a93b0720edf9b30740c367cc55699ae6663fa268de5b32d7b7e795aa"
+            },
+            {
+              "query_id": "94d52df1142a4700a8d1b86b97f11cc5",
+              "sql_sha256": "cf5530f78301c592e1947bee977799eb6c5ef6781eb3784c6d7543b3bbe53520"
+            }
+          ]
+        }
+      ]
+    },
+    "studio-service-holdout-recheck": {
+      "run_id": "c6ba8e09d4fa470fe05d8dd73a5b9bfd",
+      "status": "partial",
+      "stop_reason": "unverified_evidence",
+      "source": "custom_applications",
+      "snapshot": "4b62ea17779a440a945b57f693b351a9",
+      "window": {
+        "start": "2025-03-01",
+        "end": "2025-04-01"
+      },
+      "model_calls": 3,
+      "query_calls": 2,
+      "wire_attempts": [
+        {
+          "id": 502,
+          "http": 200,
+          "state": "reported",
+          "input": 757,
+          "output": 89,
+          "hits": 512,
+          "cost": "0.000183372",
+          "tool_count": 1,
+          "terminal_reason": "tool_calls"
+        },
+        {
+          "id": 503,
+          "http": 200,
+          "state": "reported",
+          "input": 1371,
+          "output": 100,
+          "hits": 1024,
+          "cost": "0.000230244",
+          "tool_count": 1,
+          "terminal_reason": "tool_calls"
+        },
+        {
+          "id": 504,
+          "http": 200,
+          "state": "reported",
+          "input": 1416,
+          "output": 92,
+          "hits": 1280,
+          "cost": "0.00015888",
+          "tool_count": 1,
+          "terminal_reason": "tool_calls"
+        }
+      ],
+      "tasks": [
+        {
+          "task_id": "task_1",
+          "basis": [],
+          "reason": "核对整体申请量近一个月变化",
+          "request": {
+            "kind": "trend",
+            "metric": "applications",
+            "dimensions": [],
+            "window": {
+              "start": "2025-03-01",
+              "end": "2025-04-01"
+            }
+          },
+          "rows": [
+            {
+              "key": [
+                "2025-03-01"
+              ],
+              "value": "5"
+            }
+          ],
+          "queries": [
+            {
+              "query_id": "b710adf2639a4e25bc21f2e4460f8631",
+              "sql_sha256": "d902137acd0985d4bc1c1cd58171e6a1d2716d2cbf93ec2a12cb4ca3d5cf98ef"
+            }
+          ]
+        },
+        {
+          "task_id": "task_2",
+          "basis": [
+            "task_1"
+          ],
+          "reason": "整体申请量趋势不足，需按申请类别拆分以定位变化来源",
+          "request": {
+            "kind": "breakdown",
+            "metric": "applications",
+            "dimensions": [
+              "pipeline.category"
+            ],
+            "window": {
+              "start": "2025-03-01",
+              "end": "2025-04-01"
+            }
+          },
+          "rows": [
+            {
+              "key": [
+                "plus"
+              ],
+              "value": "2"
+            },
+            {
+              "key": [
+                "standard"
+              ],
+              "value": "3"
+            }
+          ],
+          "queries": [
+            {
+              "query_id": "c32c690d9f2b44ba882b6d6d5fe8db3c",
+              "sql_sha256": "bae4edc2492a1ffe6e7af1ad6514b2c3fede47d1dc9f1cdf30d944b045279aee"
+            }
+          ]
+        }
+      ]
+    },
+    "studio-service-holdout": {
+      "run_id": "02644311d76da86a35a14cc874db6374",
+      "status": "partial",
+      "stop_reason": "model_invalid_response",
+      "source": "custom_applications",
+      "snapshot": "4b62ea17779a440a945b57f693b351a9",
+      "window": {
+        "start": "2025-03-01",
+        "end": "2025-04-01"
+      },
+      "model_calls": 2,
+      "query_calls": 1,
+      "wire_attempts": [
+        {
+          "id": 495,
+          "http": 200,
+          "state": "reported",
+          "input": 757,
+          "output": 72,
+          "hits": 384,
+          "cost": "0.000200604",
+          "tool_count": 1,
+          "terminal_reason": "tool_calls"
+        },
+        {
+          "id": 496,
+          "http": 200,
+          "state": "reported",
+          "input": 1315,
+          "output": 197,
+          "hits": 896,
+          "cost": "0.000367476",
+          "tool_count": 2,
+          "terminal_reason": "tool_calls"
+        }
+      ],
+      "tasks": [
+        {
+          "task_id": "task_1",
+          "basis": [],
+          "reason": "核对整体申请量近一个月的变化",
+          "request": {
+            "kind": "trend",
+            "metric": "applications",
+            "dimensions": [],
+            "window": {
+              "start": "2025-03-01",
+              "end": "2025-04-01"
+            }
+          },
+          "rows": [
+            {
+              "key": [
+                "2025-03-01"
+              ],
+              "value": "5"
+            }
+          ],
+          "queries": [
+            {
+              "query_id": "2129a45bc1494813b784cc78bcd062ca",
+              "sql_sha256": "d902137acd0985d4bc1c1cd58171e6a1d2716d2cbf93ec2a12cb4ca3d5cf98ef"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "closeout": {
+    "cart-recheck": {
+      "run_id": "da4a491936a73687e29756538459707d",
+      "status": "failed",
+      "stop_reason": "model_contract",
+      "source": "custom_storefront",
+      "snapshot": "ba1bdf59202c43d6acdcb31be603ac6a",
+      "window": {
+        "start": "2025-03-01",
+        "end": "2025-04-01"
+      },
+      "model_calls": 2,
+      "query_calls": 0,
+      "wire_attempts": [
+        {
+          "id": 508,
+          "http": 200,
+          "state": "reported",
+          "input": 1231,
+          "output": 222,
+          "hits": 0,
+          "cost": "0.0006357",
+          "tool_count": 1,
+          "terminal_reason": "tool_calls"
+        },
+        {
+          "id": 509,
+          "http": 200,
+          "state": "reported",
+          "input": 1239,
+          "output": 183,
+          "hits": 1024,
+          "cost": "0.000290244",
+          "tool_count": 1,
+          "terminal_reason": "tool_calls"
+        }
+      ],
+      "tasks": [],
+      "report_status": "failed",
+      "turns": [
+        {
+          "turn": 1,
+          "phase": "plan",
+          "decision": "model_contract",
+          "analysis_requests_left": 5,
+          "model_requests_left": 7,
+          "tools_left": 8,
+          "queries_left": 20,
+          "invalid_fields": [
+            {
+              "field": "requirements.0.reason",
+              "type": "extra_forbidden"
+            },
+            {
+              "field": "requirements.1.reason",
+              "type": "extra_forbidden"
+            },
+            {
+              "field": "requirements.2.reason",
+              "type": "extra_forbidden"
+            },
+            {
+              "field": "requirements",
+              "type": "too_short"
+            }
+          ]
+        },
+        {
+          "turn": 2,
+          "phase": "plan",
+          "decision": "model_contract",
+          "analysis_requests_left": 4,
+          "model_requests_left": 6,
+          "tools_left": 8,
+          "queries_left": 20,
+          "invalid_fields": [
+            {
+              "field": "requirements.0.title",
+              "type": "extra_forbidden"
+            },
+            {
+              "field": "requirements.1.title",
+              "type": "extra_forbidden"
+            },
+            {
+              "field": "requirements",
+              "type": "too_short"
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "ready": false,
+        "missing": [
+          "declared_plan"
+        ],
+        "task_ids": []
+      },
+      "strategy_origin": "autonomous_model",
+      "assessment": {
+        "pass": false,
+        "hard_gate": "no_valid_plan_or_strategy",
+        "report_rubric": "not_scorable_without_a_strategy"
+      }
+    },
+    "service-recheck": {
+      "run_id": "bf804fecdb19973b998e9e60939c346b",
+      "status": "failed",
+      "stop_reason": "model_contract",
+      "source": "custom_applications",
+      "snapshot": "4b62ea17779a440a945b57f693b351a9",
+      "window": {
+        "start": "2025-03-01",
+        "end": "2025-04-01"
+      },
+      "model_calls": 2,
+      "query_calls": 0,
+      "wire_attempts": [
+        {
+          "id": 510,
+          "http": 200,
+          "state": "reported",
+          "input": 1220,
+          "output": 173,
+          "hits": 896,
+          "cost": "0.000310176",
+          "tool_count": 1,
+          "terminal_reason": "tool_calls"
+        },
+        {
+          "id": 511,
+          "http": 200,
+          "state": "reported",
+          "input": 1228,
+          "output": 254,
+          "hits": 1024,
+          "cost": "0.000372144",
+          "tool_count": 1,
+          "terminal_reason": "tool_calls"
+        }
+      ],
+      "tasks": [],
+      "report_status": "failed",
+      "turns": [
+        {
+          "turn": 1,
+          "phase": "plan",
+          "decision": "model_contract",
+          "analysis_requests_left": 5,
+          "model_requests_left": 7,
+          "tools_left": 8,
+          "queries_left": 20,
+          "invalid_fields": [
+            {
+              "field": "requirements.0.reason",
+              "type": "extra_forbidden"
+            },
+            {
+              "field": "requirements.1.reason",
+              "type": "extra_forbidden"
+            },
+            {
+              "field": "requirements",
+              "type": "too_short"
+            }
+          ]
+        },
+        {
+          "turn": 2,
+          "phase": "plan",
+          "decision": "model_contract",
+          "analysis_requests_left": 4,
+          "model_requests_left": 6,
+          "tools_left": 8,
+          "queries_left": 20,
+          "invalid_fields": [
+            {
+              "field": "requirements.0.reason",
+              "type": "extra_forbidden"
+            },
+            {
+              "field": "requirements.1.reason",
+              "type": "extra_forbidden"
+            },
+            {
+              "field": "requirements.2.reason",
+              "type": "extra_forbidden"
+            },
+            {
+              "field": "requirements",
+              "type": "too_short"
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "ready": false,
+        "missing": [
+          "declared_plan"
+        ],
+        "task_ids": []
+      },
+      "strategy_origin": "autonomous_model",
+      "assessment": {
+        "pass": false,
+        "hard_gate": "no_valid_plan_or_strategy",
+        "report_rubric": "not_scorable_without_a_strategy"
+      }
+    },
+    "cart-traffic": {
+      "run_id": "da9b22596d9d0f9bcd599cfc5d118788",
+      "status": "failed",
+      "stop_reason": "model_contract",
+      "source": "custom_storefront",
+      "snapshot": "ba1bdf59202c43d6acdcb31be603ac6a",
+      "window": {
+        "start": "2025-03-01",
+        "end": "2025-04-01"
+      },
+      "model_calls": 2,
+      "query_calls": 0,
+      "wire_attempts": [
+        {
+          "id": 512,
+          "http": 200,
+          "state": "reported",
+          "input": 1234,
+          "output": 236,
+          "hits": 896,
+          "cost": "0.000389976",
+          "tool_count": 1,
+          "terminal_reason": "tool_calls"
+        },
+        {
+          "id": 513,
+          "http": 200,
+          "state": "reported",
+          "input": 1242,
+          "output": 188,
+          "hits": 1024,
+          "cost": "0.000297144",
+          "tool_count": 1,
+          "terminal_reason": "tool_calls"
+        }
+      ],
+      "tasks": [],
+      "report_status": "failed",
+      "turns": [
+        {
+          "turn": 1,
+          "phase": "plan",
+          "decision": "model_contract",
+          "analysis_requests_left": 3,
+          "model_requests_left": 5,
+          "tools_left": 8,
+          "queries_left": 20,
+          "invalid_fields": [
+            {
+              "field": "requirements.0.reason",
+              "type": "extra_forbidden"
+            },
+            {
+              "field": "requirements.1.reason",
+              "type": "extra_forbidden"
+            },
+            {
+              "field": "requirements.2.reason",
+              "type": "extra_forbidden"
+            },
+            {
+              "field": "requirements.3.reason",
+              "type": "extra_forbidden"
+            },
+            {
+              "field": "requirements",
+              "type": "too_short"
+            }
+          ]
+        },
+        {
+          "turn": 2,
+          "phase": "plan",
+          "decision": "model_contract",
+          "analysis_requests_left": 2,
+          "model_requests_left": 4,
+          "tools_left": 8,
+          "queries_left": 20,
+          "invalid_fields": [
+            {
+              "field": "requirements.0.reason",
+              "type": "extra_forbidden"
+            },
+            {
+              "field": "requirements.1.reason",
+              "type": "extra_forbidden"
+            },
+            {
+              "field": "requirements.2.reason",
+              "type": "extra_forbidden"
+            },
+            {
+              "field": "requirements",
+              "type": "too_short"
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "ready": false,
+        "missing": [
+          "declared_plan"
+        ],
+        "task_ids": []
+      },
+      "strategy_origin": "autonomous_model",
+      "assessment": {
+        "pass": false,
+        "hard_gate": "no_valid_plan_or_strategy",
+        "report_rubric": "not_scorable_without_a_strategy"
+      }
+    },
+    "service-quality": {
+      "run_id": "a6fb1ff2b788452a7c2bba921ebe965d",
+      "status": "failed",
+      "stop_reason": "model_contract",
+      "source": "custom_applications",
+      "snapshot": "4b62ea17779a440a945b57f693b351a9",
+      "window": {
+        "start": "2025-03-01",
+        "end": "2025-04-01"
+      },
+      "model_calls": 2,
+      "query_calls": 0,
+      "wire_attempts": [
+        {
+          "id": 514,
+          "http": 200,
+          "state": "reported",
+          "input": 1226,
+          "output": 214,
+          "hits": 896,
+          "cost": "0.000361176",
+          "tool_count": 1,
+          "terminal_reason": "tool_calls"
+        },
+        {
+          "id": 515,
+          "http": 200,
+          "state": "reported",
+          "input": 1234,
+          "output": 227,
+          "hits": 1024,
+          "cost": "0.000341544",
+          "tool_count": 1,
+          "terminal_reason": "tool_calls"
+        }
+      ],
+      "tasks": [],
+      "report_status": "failed",
+      "turns": [
+        {
+          "turn": 1,
+          "phase": "plan",
+          "decision": "model_contract",
+          "analysis_requests_left": 3,
+          "model_requests_left": 5,
+          "tools_left": 8,
+          "queries_left": 20,
+          "invalid_fields": [
+            {
+              "field": "requirements.0.reason",
+              "type": "extra_forbidden"
+            },
+            {
+              "field": "requirements.1.reason",
+              "type": "extra_forbidden"
+            },
+            {
+              "field": "requirements.2.reason",
+              "type": "extra_forbidden"
+            },
+            {
+              "field": "requirements",
+              "type": "too_short"
+            }
+          ]
+        },
+        {
+          "turn": 2,
+          "phase": "plan",
+          "decision": "model_contract",
+          "analysis_requests_left": 2,
+          "model_requests_left": 4,
+          "tools_left": 8,
+          "queries_left": 20,
+          "invalid_fields": [
+            {
+              "field": "requirements.0.title",
+              "type": "extra_forbidden"
+            },
+            {
+              "field": "requirements.1.title",
+              "type": "extra_forbidden"
+            },
+            {
+              "field": "requirements.2.title",
+              "type": "extra_forbidden"
+            },
+            {
+              "field": "requirements",
+              "type": "too_short"
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "ready": false,
+        "missing": [
+          "declared_plan"
+        ],
+        "task_ids": []
+      },
+      "strategy_origin": "autonomous_model",
+      "assessment": {
+        "pass": false,
+        "hard_gate": "no_valid_plan_or_strategy",
+        "report_rubric": "not_scorable_without_a_strategy"
+      }
+    }
+  }
+}

@@ -176,3 +176,7 @@ xychart-beta
 ## 20. 参考与许可
 
 Databao Agent 固定于 `6a5c676a4e93e52b814459dcb8e48911105cbe33`，Apache 2.0 与项目附加条款。WrenAI 固定于 `f889292184dcff4f5d106e7d0fad0f5dcc449e0d`，列明的源码目录为 Apache 2.0，文档为 CC BY 4.0，详查路径映射。仓库目前未声明 DataPilot 自身的分发许可。公开发布前需由负责人指定。第三方组件、数据各自遵循上游条款。 [Databao 固定许可](https://github.com/JetBrains/databao-agent/blob/6a5c676a4e93e52b814459dcb8e48911105cbe33/LICENSE.md) · [WrenAI 固定许可](https://github.com/Canner/WrenAI/blob/f889292184dcff4f5d106e7d0fad0f5dcc449e0d/LICENSE) · [复用审查](../references/research.md)
+
+## P5-02-R5-R1 自主分析收尾
+
+专项新增必要任务核验、收尾预留和报告修复。315 项自动化回归通过，真实四题仍因嵌套参数契约停在初始计划。两层结果分别记录。[收尾专项与真实复验](P5_PRODUCT_EXPANSION_CLOSEOUT.md)
