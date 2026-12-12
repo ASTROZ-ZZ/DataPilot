@@ -22,6 +22,7 @@ from datapilot.llm.models import (
     TokenUsage,
     ToolCall,
     ToolDefinition,
+    validate_ids,
 )
 
 SYSTEM_PROMPT = (
@@ -144,36 +145,48 @@ class OpenAICompatibleModel:
     def _messages(self, context: ModelInput) -> list[dict]:
         system = {"role": "system", "content": context.system_prompt or SYSTEM_PROMPT}
         user = {"role": "user", "content": context.to_json()}
-        last_call = context.last_tool_call
-        if not self._deepseek or last_call is None or last_call.call_id is None:
+        previous = context.previous_tools
+        if not previous and context.last_tool_call and context.last_tool_call.call_id:
+            previous = ((context.last_tool_call, ""),)
+        if not self._deepseek or not previous:
             return [system, user]
-
+        validate_ids([call for call, _ in previous])
         payload = json.loads(user["content"])
-        observations = {key: payload.pop(key) for key in ("observations", "feedback")}
+        calls, results = [], []
+        for call, task_id in previous:
+            if task_id:
+                matches = [
+                    item
+                    for item in payload["observations"]
+                    if item.get("task_id") == task_id
+                ]
+                if len(matches) != 1:
+                    raise ModelError(ModelErrorCode.RESPONSE)
+                result = matches[0]
+                payload["observations"].remove(result)
+            else:
+                result = {key: payload.pop(key) for key in ("observations", "feedback")}
+            calls.append(
+                {
+                    "id": call.call_id,
+                    "type": "function",
+                    "function": {"name": call.name, "arguments": call.arguments},
+                }
+            )
+            results.append(
+                {
+                    "role": "tool",
+                    "tool_call_id": call.call_id,
+                    "content": json.dumps(
+                        result, ensure_ascii=False, separators=(",", ":")
+                    ),
+                }
+            )
         user["content"] = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
         history = [
             user,
-            {
-                "role": "assistant",
-                "content": None,
-                "tool_calls": [
-                    {
-                        "id": last_call.call_id,
-                        "type": "function",
-                        "function": {
-                            "name": last_call.name,
-                            "arguments": last_call.arguments,
-                        },
-                    }
-                ],
-            },
-            {
-                "role": "tool",
-                "tool_call_id": last_call.call_id,
-                "content": json.dumps(
-                    observations, ensure_ascii=False, separators=(",", ":")
-                ),
-            },
+            {"role": "assistant", "content": None, "tool_calls": calls},
+            *results,
         ]
         if (
             len(json.dumps(history, ensure_ascii=False, separators=(",", ":")).encode())
@@ -278,13 +291,9 @@ class OpenAICompatibleModel:
                 function.arguments, str
             ):
                 raise ValueError
-            if self._deepseek and (
-                not isinstance(call_id, str) or not 0 < len(call_id) <= 256
-            ):
-                raise ValueError
-            return ModelReply(
-                ToolCall(function.name, function.arguments, call_id), usage
-            )
+            call = ToolCall(function.name, function.arguments, call_id)
+            validate_ids([call], required=self._deepseek)
+            return ModelReply(call, usage)
         except (ValueError, TypeError, AttributeError):
             raise ModelError(ModelErrorCode.RESPONSE) from None
 

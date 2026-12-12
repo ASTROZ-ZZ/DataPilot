@@ -19,6 +19,7 @@ from datapilot.llm.models import (
     ModelReply,
     ToolCall,
     ToolDefinition,
+    validate_ids,
 )
 from datapilot.llm.p5_budget import (
     COST_CAP,
@@ -54,8 +55,15 @@ CAPS = {
 LEDGER = Path("logs/p5/budget.sqlite")
 
 
-class SingleDecisionAdapter(OpenAICompatibleModel):
-    """Expansion-only decoder with one named function and no partial batch execution."""
+def _unique_object(pairs):
+    obj = dict(pairs)
+    if len(obj) != len(pairs):
+        raise ValueError
+    return obj
+
+
+class StudioAdapter(OpenAICompatibleModel):
+    """One declared function, with bounded repetition only for analysis."""
 
     def __init__(self, settings, *, client, ledger):
         super().__init__(settings, client=client)
@@ -82,24 +90,30 @@ class SingleDecisionAdapter(OpenAICompatibleModel):
         )
         try:
             [choice] = response.choices
-            [call] = (
-                choice.message.tool_calls
-                if choice.finish_reason == "tool_calls"
-                else ()
-            )
-            if (
-                call.type != "function"
-                or call.function.name != tool.name
-                or not isinstance(call.id, str)
-                or not 1 <= len(call.id) <= 256
-                or not isinstance(json.loads(call.function.arguments), dict)
-            ):
+            raw = choice.message.tool_calls or []
+            if choice.finish_reason != "tool_calls" or not 1 <= len(raw) <= 4:
                 raise ValueError
-        except (ValueError, TypeError, AttributeError):
+            calls = []
+            for item in raw:
+                if item.type != "function" or item.function.name != tool.name:
+                    raise ValueError
+                args = item.function.arguments
+                decoded = json.loads(args, object_pairs_hook=_unique_object)
+                if not isinstance(args, str) or not isinstance(decoded, dict):
+                    raise ValueError
+                if len(raw) > 1 and not (
+                    tool.name == "analyze"
+                    or (
+                        tool.name == "choose_next"
+                        and decoded.get("choice") == "analyze"
+                    )
+                ):
+                    raise ValueError
+                calls.append(ToolCall(tool.name, args, item.id))
+            validate_ids(calls)
+            return ModelReply(calls[0], usage, tuple(calls[1:]))
+        except (ValueError, TypeError, AttributeError, RecursionError):
             raise ModelError(ModelErrorCode.RESPONSE) from None
-        return ModelReply(
-            ToolCall(call.function.name, call.function.arguments, call.id), usage
-        )
 
 
 def expansion_adapter(settings, ledger, transport=None):
@@ -115,7 +129,7 @@ def expansion_adapter(settings, ledger, transport=None):
             event_hooks={"request": [ledger.before], "response": [ledger.after]},
         ),
     )
-    return SingleDecisionAdapter(
+    return StudioAdapter(
         replace(settings, max_output_tokens=512), client=client, ledger=ledger
     )
 
@@ -387,7 +401,7 @@ class GovernedModel:
             context = replace(
                 context,
                 system_prompt=(context.system_prompt or "")
-                + " Use choose_next once, with choice equal to analyze or finish and only the matching arguments. Never call tools in parallel.",
+                + " Use choose_next with only the matching object. Independent analyses may share a turn. Finish alone.",
             )
         name = f"{self.purpose}:{self.run_id}:{self.counter}"
         existing = self.ledger.begin(STAGE, name, 1)
@@ -401,25 +415,29 @@ class GovernedModel:
             if not folded:
                 return reply
             try:
-                if reply.call.name != "choose_next":
-                    raise ValueError
-                proposal = json.loads(reply.call.arguments)
-                selected = proposal["choice"]
-                if selected not in {"analyze", "finish"} or set(proposal) != {
-                    "choice",
-                    selected,
-                }:
-                    raise ValueError
+                decoded = []
+                for call in reply.calls:
+                    if call.name != "choose_next":
+                        raise ValueError
+                    proposal = json.loads(call.arguments)
+                    selected = proposal["choice"]
+                    if (
+                        selected not in {"analyze", "finish"}
+                        or set(proposal) != {"choice", selected}
+                        or not isinstance(proposal[selected], dict)
+                        or (reply.additional and selected != "analyze")
+                    ):
+                        raise ValueError
+                    decoded.append(
+                        ToolCall(
+                            selected,
+                            json.dumps(proposal[selected], ensure_ascii=False),
+                            call.call_id,
+                        )
+                    )
+                return ModelReply(decoded[0], reply.usage, tuple(decoded[1:]))
             except (ValueError, TypeError, KeyError):
                 raise ModelError(ModelErrorCode.RESPONSE) from None
-            return ModelReply(
-                ToolCall(
-                    selected,
-                    json.dumps(proposal[selected], ensure_ascii=False),
-                    reply.call.call_id,
-                ),
-                reply.usage,
-            )
         finally:
             if self.ledger.attempts():
                 self.ledger.complete(

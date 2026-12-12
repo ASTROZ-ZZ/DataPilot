@@ -49,8 +49,38 @@ class ToolCall:
 
 @dataclass(frozen=True)
 class ModelReply:
-    call: ToolCall
+    first: ToolCall
     usage: TokenUsage | None = None
+    additional: tuple[ToolCall, ...] = ()
+
+    @property
+    def calls(self):
+        return (self.first, *self.additional)
+
+    @property
+    def call(self):
+        # Consumers without a batch executor must never drop a suffix.
+        if self.additional:
+            raise ModelError(ModelErrorCode.RESPONSE)
+        return self.first
+
+
+def validate_ids(calls, *, required=True):
+    ids = [item.call_id for item in calls]
+    if len(ids) == 1 and not required and ids[0] is None:
+        return
+    if (
+        not 1 <= len(ids) <= 4
+        or any(
+            not isinstance(key, str)
+            or not 1 <= len(key) <= 256
+            or not key.isprintable()
+            or key.strip() != key
+            for key in ids
+        )
+        or len(ids) != len(set(ids))
+    ):
+        raise ModelError(ModelErrorCode.RESPONSE)
 
 
 @dataclass(frozen=True)
@@ -63,6 +93,7 @@ class ModelInput:
     system_prompt: str | None = field(default=None, repr=False)
     last_tool_call: ToolCall | None = field(default=None, repr=False)
     max_input_bytes: int = 4096
+    previous_tools: tuple[tuple[ToolCall, str], ...] = field(default=(), repr=False)
 
     def to_json(self) -> str:
         return json.dumps(
@@ -88,7 +119,8 @@ class Model(Protocol):
     ) -> ModelReply: ...
 
 
-type ScriptStep = ToolCall | ModelErrorCode | Callable[[ModelInput], ToolCall]
+type ScriptResult = ToolCall | ModelReply
+type ScriptStep = ScriptResult | ModelErrorCode | Callable[[ModelInput], ScriptResult]
 
 
 class ScriptedModel:
@@ -103,4 +135,5 @@ class ScriptedModel:
         step = next(self._steps, ModelErrorCode.RESPONSE)
         if isinstance(step, ModelErrorCode):
             raise ModelError(step)
-        return ModelReply(step(context) if callable(step) else step)
+        result = step(context) if callable(step) else step
+        return result if isinstance(result, ModelReply) else ModelReply(result)

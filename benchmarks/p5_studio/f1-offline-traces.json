@@ -1,0 +1,421 @@
+{
+  "scope": "F1 offline only. Reconstructed tool calls and scripted strategy text, actual local SQL on existing synthetic snapshots. No provider request.",
+  "runs": [
+    {
+      "run_id": "c4828084c81349d5b8b4e09393e7d05e",
+      "source": "custom_applications",
+      "snapshot": "4b62ea17779a440a945b57f693b351a9",
+      "mode": "scripted",
+      "model_calls": 3,
+      "query_calls": 8,
+      "status": "completed",
+      "stop_reason": null,
+      "completion": {
+        "ready": true,
+        "missing": [],
+        "task_ids": [
+          "task_1",
+          "task_2",
+          "task_3",
+          "task_4"
+        ]
+      },
+      "case": "custom_applications-batch",
+      "trace": [
+        {
+          "reconstructed_call": "plan",
+          "task": "task_1",
+          "kind": "compare",
+          "metric": "fulfillment_rate",
+          "fact": "fact_c4828084c81349d5_1",
+          "basis": [],
+          "queries": [
+            {
+              "id": "fc49ab6125c64f0d831a845517bf0887",
+              "role": "baseline",
+              "fingerprint": "d585a89a5ad7c041623b673b2735a55e7fb2d50f0027340c54a61f615f168bf0"
+            },
+            {
+              "id": "884d935658ca45b8b1ecf42334eb8e29",
+              "role": "target",
+              "fingerprint": "1c707b1ecb79caac99101fe82fae8bea417073c147b034d9ee430fdbd69c4efb"
+            }
+          ]
+        },
+        {
+          "reconstructed_call": "member_0",
+          "task": "task_2",
+          "kind": "dimension_compare",
+          "metric": "fulfillment_rate",
+          "fact": "fact_c4828084c81349d5_2",
+          "basis": [
+            "fact_c4828084c81349d5_1"
+          ],
+          "queries": [
+            {
+              "id": "8a122652a6474072b7c1187a9bb5a0ce",
+              "role": "baseline",
+              "fingerprint": "d585a89a5ad7c041623b673b2735a55e7fb2d50f0027340c54a61f615f168bf0"
+            },
+            {
+              "id": "9c56f9de5311449190d3cc4c4ea34e4d",
+              "role": "target",
+              "fingerprint": "1c707b1ecb79caac99101fe82fae8bea417073c147b034d9ee430fdbd69c4efb"
+            },
+            {
+              "id": "f153e81b74414822bcf6d05e53c8f9e2",
+              "role": "baseline_dimensions",
+              "fingerprint": "2325edd01ff32e00c8672cbb8993a425161648c9fc52ed12d61edbaf77afde35"
+            },
+            {
+              "id": "606530f977bc41f9acc0a6426faba174",
+              "role": "target_dimensions",
+              "fingerprint": "008183d0b23eae142572439906cf81b69eaaedb7f733e5eaa74846b81ec7eb9b"
+            }
+          ]
+        },
+        {
+          "reconstructed_call": "member_1",
+          "task": "task_3",
+          "kind": "breakdown",
+          "metric": "fulfillment_rate",
+          "fact": "fact_c4828084c81349d5_3",
+          "basis": [
+            "fact_c4828084c81349d5_1"
+          ],
+          "queries": [
+            {
+              "id": "7179cc6aed394bc3899bb7807c1dce3c",
+              "role": "aggregate",
+              "fingerprint": "008183d0b23eae142572439906cf81b69eaaedb7f733e5eaa74846b81ec7eb9b"
+            }
+          ]
+        },
+        {
+          "reconstructed_call": "member_2",
+          "task": "task_4",
+          "kind": "trend",
+          "metric": "fulfillment_rate",
+          "fact": "fact_c4828084c81349d5_4",
+          "basis": [
+            "fact_c4828084c81349d5_1"
+          ],
+          "queries": [
+            {
+              "id": "0be7825aa9cf4eda925f012a46b239a9",
+              "role": "aggregate",
+              "fingerprint": "37348cb46c05fc432038e1f1a2c79e147941af92cd43f0053eec80dd2333547c"
+            }
+          ]
+        }
+      ],
+      "rendered_markdown": "## 已验证数据事实\n- ［证据 1］ 申请完成率 · 总体 50% → 40%（变化 -10 个百分点，相对变化 -20%）。本期 2025-03-01 至 2025-04-01（不含结束日），基期 2025-02-01 至 2025-03-01（不含结束日）。查询 `fc49ab6125c64f0d831a845517bf0887`、`884d935658ca45b8b1ecf42334eb8e29`。\n- ［证据 2］ 申请完成率 · plus 0% → 50%（变化 50 个百分点，相对变化 未定义）；standard 100% → 约 33.33%（变化 约 -66.67 个百分点，相对变化 约 -66.67%）。本期 2025-03-01 至 2025-04-01（不含结束日），基期 2025-02-01 至 2025-03-01（不含结束日）。查询 `8a122652a6474072b7c1187a9bb5a0ce`、`9c56f9de5311449190d3cc4c4ea34e4d`、`f153e81b74414822bcf6d05e53c8f9e2`、`606530f977bc41f9acc0a6426faba174`。\n- ［证据 3］ 申请完成率 · plus 50%；standard 约 33.33%。本期 2025-03-01 至 2025-04-01（不含结束日）。查询 `7179cc6aed394bc3899bb7807c1dce3c`。\n- ［证据 4］ 申请完成率 · 2025-03-01 40%。本期 2025-03-01 至 2025-04-01（不含结束日）。查询 `0be7825aa9cf4eda925f012a46b239a9`。\n\n## 经营发现与判断\n- **发现** 总体指标下降［证据 1］［证据 2］［证据 3］［证据 4］\n- **判断** 分组差异值得复核［证据 1］［证据 2］［证据 3］［证据 4］\n\n## 待验证假设\n可能存在渠道或类别结构变化\n\n## 建议行动\n- **高优先级** 抽样核对各分组记录［证据 1］［证据 2］［证据 3］［证据 4］。负责人 运营。频率 每周。监控指标 申请完成率。\n\n## 数据和证据限制\n- 缺少流程日志\n- 描述性比较只能定位需核查的现象。行动由负责人审核。"
+    },
+    {
+      "run_id": "2f00ab03657641c28b0c3cab42a56222",
+      "source": "custom_storefront",
+      "snapshot": "ba1bdf59202c43d6acdcb31be603ac6a",
+      "mode": "scripted",
+      "model_calls": 3,
+      "query_calls": 10,
+      "status": "partial",
+      "stop_reason": "model_contract",
+      "completion": {
+        "ready": false,
+        "missing": [
+          "requirement_3"
+        ],
+        "task_ids": [
+          "task_1",
+          "task_2"
+        ]
+      },
+      "case": "custom_storefront-batch",
+      "trace": [
+        {
+          "reconstructed_call": "plan",
+          "task": "task_1",
+          "kind": "compare",
+          "metric": "payers",
+          "fact": "fact_2f00ab03657641c2_1",
+          "basis": [],
+          "queries": [
+            {
+              "id": "19afc8e83e934be98f978e08bbdb7d53",
+              "role": "baseline",
+              "fingerprint": "7205f930a93b0720edf9b30740c367cc55699ae6663fa268de5b32d7b7e795aa"
+            },
+            {
+              "id": "781d63bfe1c44c67834144b19881a9ca",
+              "role": "target",
+              "fingerprint": "cf5530f78301c592e1947bee977799eb6c5ef6781eb3784c6d7543b3bbe53520"
+            }
+          ]
+        },
+        {
+          "reconstructed_call": "member_0",
+          "task": "task_2",
+          "kind": "dimension_compare",
+          "metric": "payers",
+          "fact": "fact_2f00ab03657641c2_2",
+          "basis": [
+            "fact_2f00ab03657641c2_1"
+          ],
+          "queries": [
+            {
+              "id": "216701e1d4184465bd13e78168eea8c6",
+              "role": "baseline",
+              "fingerprint": "7205f930a93b0720edf9b30740c367cc55699ae6663fa268de5b32d7b7e795aa"
+            },
+            {
+              "id": "3b84128f00294f049108f8e16e0db498",
+              "role": "target",
+              "fingerprint": "cf5530f78301c592e1947bee977799eb6c5ef6781eb3784c6d7543b3bbe53520"
+            },
+            {
+              "id": "47e213b824f2401c8b6ac0ba4f66262b",
+              "role": "baseline_dimensions",
+              "fingerprint": "3c3b54c74f1c02090b13f9ed912f5fb159e98273aff4675ef41b42db893b1b3c"
+            },
+            {
+              "id": "b3a21e04efc445bc86e43b7e91515a65",
+              "role": "target_dimensions",
+              "fingerprint": "c5d34788c6c92f82324de6cf02c19a6e59a8c4f6b89111d1c1c9d06dfd00c8be"
+            }
+          ]
+        },
+        {
+          "reconstructed_call": "member_1",
+          "task": "task_3",
+          "kind": "dimension_compare",
+          "metric": "purchase_rate",
+          "fact": "fact_2f00ab03657641c2_3",
+          "basis": [
+            "fact_2f00ab03657641c2_1"
+          ],
+          "queries": [
+            {
+              "id": "2c883ba7f2064438b88badefc8dd5047",
+              "role": "baseline",
+              "fingerprint": "b8dee561341bb671e61e537e10267c796957ae2798d93d8a478deac51bc1c97b"
+            },
+            {
+              "id": "366cf10a2ad14084adc764c5850c8264",
+              "role": "target",
+              "fingerprint": "d3766f4a65697af5f8e912fbeae75f2fd74425b59f6d792813e7eab7daac188f"
+            },
+            {
+              "id": "9b4f04860620461a9bb35e48109a6b2b",
+              "role": "baseline_dimensions",
+              "fingerprint": "1f33db2926c2a26c193851781bb7e250d5ceb1c775db005f9bbae0f0d639bd7c"
+            },
+            {
+              "id": "dbfbce1c83154fb08003119225dd0b00",
+              "role": "target_dimensions",
+              "fingerprint": "db0e776b07222aef9ee3da6b0b52d4ae3dc5127b0635847a06a22d254b0a44d3"
+            }
+          ]
+        }
+      ],
+      "rendered_markdown": null
+    },
+    {
+      "run_id": "42a519fc79f24d31a9289213589a4439",
+      "source": "custom_storefront",
+      "snapshot": "ba1bdf59202c43d6acdcb31be603ac6a",
+      "mode": "scripted",
+      "model_calls": 4,
+      "query_calls": 12,
+      "status": "completed",
+      "stop_reason": null,
+      "completion": {
+        "ready": true,
+        "missing": [],
+        "task_ids": [
+          "task_1",
+          "task_2",
+          "task_3"
+        ]
+      },
+      "case": "custom_storefront-extra",
+      "trace": [
+        {
+          "reconstructed_call": "plan",
+          "task": "task_1",
+          "kind": "compare",
+          "metric": "payers",
+          "fact": "fact_42a519fc79f24d31_1",
+          "basis": [],
+          "queries": [
+            {
+              "id": "4a3b106fd8e84a50bbf4664410ed628e",
+              "role": "baseline",
+              "fingerprint": "7205f930a93b0720edf9b30740c367cc55699ae6663fa268de5b32d7b7e795aa"
+            },
+            {
+              "id": "0239508c83774ceaaf77417aeba9d7ab",
+              "role": "target",
+              "fingerprint": "cf5530f78301c592e1947bee977799eb6c5ef6781eb3784c6d7543b3bbe53520"
+            }
+          ]
+        },
+        {
+          "reconstructed_call": "member_0",
+          "task": "task_2",
+          "kind": "dimension_compare",
+          "metric": "payers",
+          "fact": "fact_42a519fc79f24d31_2",
+          "basis": [
+            "fact_42a519fc79f24d31_1"
+          ],
+          "queries": [
+            {
+              "id": "1a03fb20440a4cc9adb17db33fc11330",
+              "role": "baseline",
+              "fingerprint": "7205f930a93b0720edf9b30740c367cc55699ae6663fa268de5b32d7b7e795aa"
+            },
+            {
+              "id": "0516572a85784225973d405645f9b470",
+              "role": "target",
+              "fingerprint": "cf5530f78301c592e1947bee977799eb6c5ef6781eb3784c6d7543b3bbe53520"
+            },
+            {
+              "id": "880dc9722ebe44bf8c682a985f4ba6cb",
+              "role": "baseline_dimensions",
+              "fingerprint": "3c3b54c74f1c02090b13f9ed912f5fb159e98273aff4675ef41b42db893b1b3c"
+            },
+            {
+              "id": "3039c88577e64573a18f006ab5debbf0",
+              "role": "target_dimensions",
+              "fingerprint": "c5d34788c6c92f82324de6cf02c19a6e59a8c4f6b89111d1c1c9d06dfd00c8be"
+            }
+          ]
+        },
+        {
+          "reconstructed_call": "member_1",
+          "task": "task_3",
+          "kind": "dimension_compare",
+          "metric": "purchase_rate",
+          "fact": "fact_42a519fc79f24d31_3",
+          "basis": [
+            "fact_42a519fc79f24d31_1"
+          ],
+          "queries": [
+            {
+              "id": "63bba00305d34911af52e5598f3a9592",
+              "role": "baseline",
+              "fingerprint": "b8dee561341bb671e61e537e10267c796957ae2798d93d8a478deac51bc1c97b"
+            },
+            {
+              "id": "d669dbec20614d45b719d6f63dca92e9",
+              "role": "target",
+              "fingerprint": "d3766f4a65697af5f8e912fbeae75f2fd74425b59f6d792813e7eab7daac188f"
+            },
+            {
+              "id": "d17d2db513d1478181d9ecad11d829a0",
+              "role": "baseline_dimensions",
+              "fingerprint": "1f33db2926c2a26c193851781bb7e250d5ceb1c775db005f9bbae0f0d639bd7c"
+            },
+            {
+              "id": "3dc9f6fb83294c01bda1d9b60879a292",
+              "role": "target_dimensions",
+              "fingerprint": "db0e776b07222aef9ee3da6b0b52d4ae3dc5127b0635847a06a22d254b0a44d3"
+            }
+          ]
+        },
+        {
+          "reconstructed_call": "extra",
+          "task": "task_4",
+          "kind": "compare",
+          "metric": "purchase_rate",
+          "fact": "fact_42a519fc79f24d31_4",
+          "basis": [
+            "fact_42a519fc79f24d31_1",
+            "fact_42a519fc79f24d31_2",
+            "fact_42a519fc79f24d31_3"
+          ],
+          "queries": [
+            {
+              "id": "3e42a349a53c459d8df63f9c8811418a",
+              "role": "baseline",
+              "fingerprint": "b8dee561341bb671e61e537e10267c796957ae2798d93d8a478deac51bc1c97b"
+            },
+            {
+              "id": "64a49010ba6f4b99a9657f794537c37e",
+              "role": "target",
+              "fingerprint": "d3766f4a65697af5f8e912fbeae75f2fd74425b59f6d792813e7eab7daac188f"
+            }
+          ]
+        }
+      ],
+      "rendered_markdown": "## 已验证数据事实\n- ［证据 1］ 购买用户数 · 总体 3 → 1（变化 -2，相对变化 约 -66.67%）。本期 2025-03-01 至 2025-04-01（不含结束日），基期 2025-02-01 至 2025-03-01（不含结束日）。查询 `4a3b106fd8e84a50bbf4664410ed628e`、`0239508c83774ceaaf77417aeba9d7ab`。\n- ［证据 2］ 购买用户数 · partner 1 → 1（变化 0，相对变化 0%）；web 2 → 0（变化 -2，相对变化 -100%）。本期 2025-03-01 至 2025-04-01（不含结束日），基期 2025-02-01 至 2025-03-01（不含结束日）。查询 `1a03fb20440a4cc9adb17db33fc11330`、`0516572a85784225973d405645f9b470`、`880dc9722ebe44bf8c682a985f4ba6cb`、`3039c88577e64573a18f006ab5debbf0`。\n- ［证据 3］ 购买转化率 · partner 50% → 50%（变化 0 个百分点，相对变化 0%）；web 100% → 0%（变化 -100 个百分点，相对变化 -100%）。本期 2025-03-01 至 2025-04-01（不含结束日），基期 2025-02-01 至 2025-03-01（不含结束日）。查询 `63bba00305d34911af52e5598f3a9592`、`d669dbec20614d45b719d6f63dca92e9`、`d17d2db513d1478181d9ecad11d829a0`、`3dc9f6fb83294c01bda1d9b60879a292`。\n\n## 经营发现与判断\n- **发现** 总体指标下降［证据 1］［证据 2］［证据 3］\n- **判断** 分组差异值得复核［证据 1］［证据 2］［证据 3］\n\n## 待验证假设\n可能存在渠道或类别结构变化\n\n## 建议行动\n- **高优先级** 抽样核对各分组记录［证据 1］［证据 2］［证据 3］。负责人 运营。频率 每周。监控指标 购买用户数。\n\n## 数据和证据限制\n- 缺少流程日志\n- 描述性比较只能定位需核查的现象。行动由负责人审核。"
+    },
+    {
+      "run_id": "112f73216d334ba58706fbde03139644",
+      "source": "custom_storefront",
+      "snapshot": "ba1bdf59202c43d6acdcb31be603ac6a",
+      "mode": "scripted",
+      "model_calls": 3,
+      "query_calls": 6,
+      "status": "completed",
+      "stop_reason": null,
+      "completion": null,
+      "case": "custom_storefront-r4",
+      "trace": [
+        {
+          "reconstructed_call": "task_1",
+          "task": "task_1",
+          "kind": "compare",
+          "metric": "payers",
+          "fact": "fact_1",
+          "basis": [],
+          "queries": [
+            {
+              "id": "69c8c2c742fe48ddad001c5c6a1ad9ce",
+              "role": "baseline",
+              "fingerprint": "7205f930a93b0720edf9b30740c367cc55699ae6663fa268de5b32d7b7e795aa"
+            },
+            {
+              "id": "cfb74b62d54b441db0864dfb46de3977",
+              "role": "target",
+              "fingerprint": "cf5530f78301c592e1947bee977799eb6c5ef6781eb3784c6d7543b3bbe53520"
+            }
+          ]
+        },
+        {
+          "reconstructed_call": "task_2",
+          "task": "task_2",
+          "kind": "dimension_compare",
+          "metric": "payers",
+          "fact": "fact_2",
+          "basis": [
+            "task_1"
+          ],
+          "queries": [
+            {
+              "id": "92fdd045b5314cf4bb7060907aa0a10f",
+              "role": "baseline",
+              "fingerprint": "7205f930a93b0720edf9b30740c367cc55699ae6663fa268de5b32d7b7e795aa"
+            },
+            {
+              "id": "be215ee661244dabbada4e48e29e44c5",
+              "role": "target",
+              "fingerprint": "cf5530f78301c592e1947bee977799eb6c5ef6781eb3784c6d7543b3bbe53520"
+            },
+            {
+              "id": "1755988b7726401da27e44778f1165c6",
+              "role": "baseline_dimensions",
+              "fingerprint": "3c3b54c74f1c02090b13f9ed912f5fb159e98273aff4675ef41b42db893b1b3c"
+            },
+            {
+              "id": "60610facb4b74a518576f9c876ebd2e1",
+              "role": "target_dimensions",
+              "fingerprint": "c5d34788c6c92f82324de6cf02c19a6e59a8c4f6b89111d1c1c9d06dfd00c8be"
+            }
+          ]
+        }
+      ],
+      "rendered_markdown": null
+    }
+  ]
+}

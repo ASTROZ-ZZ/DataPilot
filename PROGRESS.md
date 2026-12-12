@@ -409,8 +409,14 @@ R5-R1 完成一次真实复验后停止。原题 0/2、新题 0/2。四题各 2 
 
 策略证据真实复验已完成一次并停止。浏览器两个同题场景各 2 次 HTTP 200、2 条 SQL。服务总体完成率 50%→40%，电商购买用户 3→1。服务／电商第二轮分别返回 3／2 个工具，单工具门禁拒绝整批。两个报告均为 partial，完整 0/2。已在从同轮持久台账保留查询证据、事实和模型请求摘要。最新全量 335/335，双引擎各 36/36、NYC 各 8/8。专项消耗 4 次，4,000 入／998 出，US$0.001833120；扩展 43/76、余 33，P5 530 次。实现 `19dac5d`，报告所在提交保存验收证据。P5-02 review、18/19。Docker deferred，P6 未启动。[专项验收](docs/P5_STRATEGY_EVIDENCE_ACCEPTANCE.md)
 
-## Final Closeout · F4 产品环境与一键启动 · review
+## Final Closeout · F4 产品环境与一键启动 · done
 
 2026-12-12，基线 `791a253`，开工工作区干净。已确认四个既有独立验收环境仍存在，完整 UI 在 data/p5-product-env；根目录原缺 29 个可选包。项目缓存 .uv-cache 930 MiB 与用户缓存均保留，未查询到确切的历史 UI 卸载命令；只读预演确认不带 extras 同步会移除可选依赖。普通 Shell 的 streamlit 指向 Anaconda，其 shebang 也指向 Anaconda，项目缺入口导致 PATH 继续查找。镜像临时切换会触发不同来源解析，本轮原锁离线同步一致。
 
-使用 UV_PROJECT_ENVIRONMENT=.venv、UV_CACHE_DIR=.uv-cache 完成 locked/offline/ui/api/xlsx 同步，新增下载 0 字节。保留旧环境，锁文件不变；产品 .venv 约 519 MiB。新增 start.sh 固定项目解释器并预检导入，从项目外目录、Anaconda 优先的 PATH 启动成功，宿主健康 ok，实际浏览器六页打开成功。UI、产品及 smoke 专项 10/10，11.76 秒；Ruff、格式与 Git 差异通过。AGENTS 和使用指南记录产品长期保留及测试隔离要求。F4 等待负责人验收，P5-02 review、18/19，F1 未启动。[F4 详情](docs/F4_ENVIRONMENT.md)
+使用 UV_PROJECT_ENVIRONMENT=.venv、UV_CACHE_DIR=.uv-cache 完成 locked/offline/ui/api/xlsx 同步，新增下载 0 字节。保留旧环境，锁文件不变；产品 .venv 约 519 MiB。新增 start.sh 固定项目解释器并预检导入，从项目外目录、Anaconda 优先的 PATH 启动成功，宿主健康 ok，实际浏览器六页打开成功。UI、产品及 smoke 专项 10/10，11.76 秒；Ruff、格式与 Git 差异通过。AGENTS 和使用指南记录产品长期保留及测试隔离要求。负责人已验收 F4（cb57975），P5-02 review、18/19。[F4 详情](docs/F4_ENVIRONMENT.md)
+
+## Final Closeout · F1 工具调用协议 · review
+
+2026-12-12，从 cb57975 核对 R5 首轮及 791a253 记录。历史只有计数，无逐项原文。新增分析批次预检、串行队列、关联回传和中断保护。首轮离线既有专项 91/91，新测试 21/21。复用原合成快照，隔离复制元数据库，R4 重新执行 6 条 SQL，结果和已存策略一致。服务三项重建 8 条 SQL 完成，电商两项重建 10 条 SQL 时缺转化率比较，追加比较后 12 条完成。均为离线脚本，未改变原验收结果。下一步核对协议边界并执行全量回归。
+
+F1 最终断点，隔离环境 data/p5-product-env 运行 python -I -m pytest -q --tb=short，359 项中 348 通过、11 项未配置 ClickHouse 跳过（225.65 秒）。用既有实例和绑定补跑该 11 项，11 通过（4.45 秒），临时服务已回收。合计 359/359，含 F1 新增 24 项。Ruff、格式、Git 差异和暂存扫描通过。产品 .venv 可导入全部 extras，./start.sh 实测 127.0.0.1:8501 健康 ok 后停止。未同步依赖。真实请求新增 0，扩展 43/76，余 33；P5 累计 530。未重跑付费验收、性能实验或双引擎大批评估。保留历史报告。详见 [F1 协议和离线记录](docs/F1_TOOL_BATCHES.md)。P5-02 review，18/19，Docker deferred，等待 F1 审核。
