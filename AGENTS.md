@@ -27,3 +27,10 @@ Python + SQL；LangGraph 组织单 Agent 状态；DuckDB + Parquet 优先；Clic
 
 ## 完成标准
 相关测试实际通过；可复现运行方法；文档同步；无新增密钥；没有无关修改。遇到缺密钥、环境或权限等阻塞，给出可运行的离线替代测试并诚实标记真实集成未验证。用户审核通过后才标记 done。
+
+## F4 产品环境与隔离验收
+
+- 根目录 .venv 为负责人长期使用的产品环境，必须保留核心、ui、api、xlsx 依赖。日常启动使用 ./start.sh，直接调用项目 .venv/bin/python -m streamlit。
+- 不在日常启动时同步、下载或更新锁文件。手工维护产品环境必须使用全部产品 extras：uv sync --locked --extra ui --extra api --extra xlsx，优先指定已有项目 .uv-cache 并加 --offline。
+- 后续 Codex 验收优先显式指定独立 UV_PROJECT_ENVIRONMENT（例如 data/p5-product-env），共享现有 UV_CACHE_DIR。不得对产品 .venv 执行省略产品 extras 的精确同步，也不得在其中执行可能剔除可选依赖的默认 uv run 同步。
+- 测试结束关闭临时服务，保留产品环境、既有隔离环境与缓存。不得修改 Anaconda 或系统 Python。

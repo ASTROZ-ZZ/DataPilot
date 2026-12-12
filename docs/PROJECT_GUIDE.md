@@ -1,16 +1,36 @@
 # 使用、演示和复现指南
 
-## 隔离安装
+## 产品环境初始化与日常启动
 
-从仓库根目录操作。首次安装需要访问 Python 和 PyPI 的分发源。已有包缓存时可使用 `--offline`。
+项目根目录 `.venv` 是负责人长期保留的产品运行环境。当前锁定 Python 3.12.14。初始化或修复时，从项目根目录执行一次以下命令，优先使用已有缓存并禁止联网。
 
 ```bash
-uv python install 3.12.14 --no-bin
-export UV_PROJECT_ENVIRONMENT="$PWD/data/repro-env"
-uv sync --locked --extra ui --extra api --extra xlsx
-uv run --no-sync python -V
-uv run --no-sync python -c 'import datapilot'
+UV_CACHE_DIR="$PWD/.uv-cache" UV_PROJECT_ENVIRONMENT="$PWD/.venv" \
+  uv sync --locked --offline --extra ui --extra api --extra xlsx
 ```
+
+离线同步若报告具体缺失的软件包，应先核对版本、大小和缓存，再决定联网补齐。锁文件使用 PyPI 来源，临时切换 `--default-index` 或 `--index-url` 会改变解析来源，可能触发重新解析与锁文件更新要求。日常运行使用下面的独立入口，不需要手工激活环境。
+
+```bash
+./start.sh
+```
+
+打开 `http://127.0.0.1:8501`，在终端按 Ctrl+C 停止。脚本自动定位根目录，检查项目 Python 和依赖，使用 `.venv/bin/python -I -m streamlit`，默认仅监听回环，关闭使用统计。启动不执行 uv 或安装操作；参数或依赖异常时显示修复指令。脚本不会自动读取 `.env`，模型配置沿用宿主显式环境变量和既有授权。只启动本地页面不会消耗模型额度。
+
+维护产品环境时必须保留 `ui`、`api`、`xlsx` extras。不要在产品 `.venv` 执行省略 extras 的精确同步。若需要直接使用 uv 启动，也必须指定 `--no-sync` 和项目环境，并通过 `python -m streamlit` 确认解释器归属。
+
+## Codex 隔离验收环境
+
+既有 `data/p5-product-env` 与 `data/p5-isolated-env` 可继续用于验收。以下命令只作用于指定的独立测试环境，共享项目缓存。
+
+```bash
+UV_CACHE_DIR="$PWD/.uv-cache" UV_PROJECT_ENVIRONMENT="$PWD/data/p5-product-env" \
+  uv sync --locked --offline --extra ui --extra api --extra xlsx
+UV_CACHE_DIR="$PWD/.uv-cache" UV_PROJECT_ENVIRONMENT="$PWD/data/p5-product-env" \
+  uv run --no-sync pytest
+```
+
+测试后关闭临时服务，保留产品环境、既有独立验收环境和缓存。[F4 核查及验收](F4_ENVIRONMENT.md)
 
 合成零售和出行金标随仓库提供。生成独立的零售练习文件可使用以下命令，目标应是新目录。产品公开入口绑定独立金标，生成数据请由可信导入工具单独注册。
 
@@ -39,8 +59,7 @@ export DATAPILOT_CLICKHOUSE_RIDES_GOLD_DB=your_registered_rides_database
 ### Streamlit
 
 ```bash
-uv run --no-sync streamlit run app/streamlit_app.py \
-  --server.address 127.0.0.1 --browser.gatherUsageStats false
+./start.sh
 ```
 
 1. 合成零售使用默认参考日，运行默认问题。查看净营收 380.00 CNY、趋势、渠道拆解和变化贡献。
@@ -181,8 +200,7 @@ Strategy Advisor 显示完整、部分及失败报告，保留实际 Query ID、
 默认本地。数据源可查询与可出站分别授权。真实模型需要项目负责人审批后，由宿主提供权限为 600 的本地许可文件，明确当前来源、快照、版本、指标签名、允许的问题、字段、聚合和有效期；同时以环境变量注入 API Key 和启用开关。在界面只选择「真实模型」，密钥不进入浏览器。禁止把本轮合成许可或专项预算复制给用户的新数据源。具体许可结构见 [Strategy Advisor](STUDIO_ANALYST.md)。
 
 ```bash
-uv sync --locked --extra ui --extra api --extra xlsx
-uv run --no-sync streamlit run app/streamlit_app.py --server.address 127.0.0.1 --browser.gatherUsageStats false
+./start.sh
 ```
 
 ### 策略报告中的事实与证据

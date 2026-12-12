@@ -11,10 +11,11 @@ DataPilot 将自然语言问题转成受控 SQL、可核对的商业指标和报
 从项目根目录运行，使用 uv 管理 Python 3.12.14 和锁定依赖。
 
 ```bash
-uv python install 3.12.14 --no-bin
-uv sync --locked --extra ui --extra api --extra xlsx
-uv run --no-sync streamlit run app/streamlit_app.py \
-  --server.address 127.0.0.1 --browser.gatherUsageStats false
+# 首次初始化，优先复用已有缓存
+UV_CACHE_DIR="$PWD/.uv-cache" UV_PROJECT_ENVIRONMENT="$PWD/.venv" \
+  uv sync --locked --offline --extra ui --extra api --extra xlsx
+# 日常启动
+./start.sh
 ```
 
 打开工作台显示的回环地址，选择合成零售、本地离线，运行默认的净营收及渠道问题。用证据折叠区查看 Query ID、快照与编译 SQL，并下载 Markdown。
