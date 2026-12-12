@@ -76,11 +76,23 @@ class Relation(Definition):
     key: Identifier
 
 
+class Coverage(Definition):
+    start: date
+    end: date
+
+    @model_validator(mode="after")
+    def ordered(self):
+        if self.start >= self.end:
+            raise ValueError("Coverage must be a nonempty half-open interval.")
+        return self
+
+
 class SourceSpec(Definition):
     source_id: SourceId
     label: Text
     timezone: Text = "UTC"
     tables: tuple[TableSpec, ...] = Field(min_length=1, max_length=MAX_FILES)
+    coverage: dict[FieldRef, Coverage] = Field(default_factory=dict, max_length=8)
     relations: tuple[Relation, ...] = Field(default=(), max_length=12)
 
     @model_validator(mode="after")
@@ -88,6 +100,13 @@ class SourceSpec(Definition):
         tables = {table.name: table for table in self.tables}
         if len(tables) != len(self.tables):
             raise ValueError("Table identifiers must be unique.")
+        for ref in self.coverage:
+            table, field = ref.split(".")
+            if table not in tables or not any(
+                c.name == field and c.allowed and c.type in {"date", "timestamp"}
+                for c in tables[table].columns
+            ):
+                raise ValueError("Coverage requires an authorized time column.")
         links = set()
         for link in self.relations:
             child, parent = tables.get(link.child), tables.get(link.parent)

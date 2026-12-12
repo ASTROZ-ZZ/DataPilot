@@ -202,6 +202,9 @@ class HostPolicy(Definition):
 
 def signature(store, snapshot):
     definition = snapshot.definition.model_dump(mode="json")
+    # Preserve permits for pre-coverage snapshots. A real declaration remains signed.
+    if not definition.get("coverage"):
+        definition.pop("coverage", None)
     for table in definition["tables"]:
         table["file_id"] = snapshot.digests[table["file_id"]]
     data = (

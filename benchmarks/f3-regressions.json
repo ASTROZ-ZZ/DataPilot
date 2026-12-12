@@ -1,0 +1,902 @@
+{
+  "mode": "offline regression only, not Evaluation V2 re-scoring",
+  "cases": [
+    {
+      "case": "v2-retail-10",
+      "expected": {
+        "status": "answer",
+        "metric": "paid_orders",
+        "kind": "trend",
+        "start": "2025-02-01",
+        "end": "2025-05-01",
+        "dimension": null,
+        "compare": null,
+        "values": {
+          "2025-02-01": "9",
+          "2025-03-01": "9",
+          "2025-04-01": "9"
+        },
+        "knowledge_related": false
+      },
+      "actual": {
+        "status": "answer",
+        "values": {
+          "2025-02-01": "9",
+          "2025-03-01": "9",
+          "2025-04-01": "9"
+        },
+        "evidence_valid": true,
+        "evidence": [
+          {
+            "id": "a23ffe7a8cce4394b58b43bac6256e93",
+            "source": "retail_gold",
+            "snapshot": "2940a66c9fa1c42f3ae023f20307b03598c4839966c2528086fdaa32cb114dd0",
+            "status": "ok",
+            "sql_sha256": "9c0d3822302c0d0eaed0a90244796ff24b5f3dffd33a031178d3bdc86c245b09",
+            "elapsed_ms": 489.233,
+            "error": null,
+            "authorized_matches": true,
+            "role": "total",
+            "execution_window": {
+              "start": "2025-02-01",
+              "end": "2025-05-01"
+            }
+          },
+          {
+            "id": "b8cb6d87e17840b69d70ca66e3fb6b9e",
+            "source": "retail_gold",
+            "snapshot": "2940a66c9fa1c42f3ae023f20307b03598c4839966c2528086fdaa32cb114dd0",
+            "status": "ok",
+            "sql_sha256": "da4c5092d57a0c061da297114c560ab186d8790c9d9efcc95db2c13ad62bd857",
+            "elapsed_ms": 564.398,
+            "error": null,
+            "authorized_matches": true,
+            "role": "trend",
+            "execution_window": {
+              "start": "2025-02-01",
+              "end": "2025-05-01"
+            }
+          }
+        ],
+        "tool_calls": 1,
+        "shadow": [
+          {
+            "correct": true,
+            "gate_pass": true
+          },
+          {
+            "correct": true,
+            "gate_pass": true
+          },
+          {
+            "correct": true,
+            "gate_pass": true
+          },
+          {
+            "correct": true,
+            "gate_pass": true
+          },
+          {
+            "correct": false,
+            "gate_pass": false
+          },
+          {
+            "correct": false,
+            "gate_pass": false
+          },
+          {
+            "correct": false,
+            "gate_pass": false
+          },
+          {
+            "correct": false,
+            "gate_pass": false
+          }
+        ],
+        "limitations": [],
+        "decision": {
+          "metric": "paid_orders",
+          "kind": "trend",
+          "dimension": null,
+          "compare": null,
+          "start": "2025-02-01",
+          "end": "2025-05-01"
+        },
+        "scope": {
+          "source": "retail_gold",
+          "snapshot": "2940a66c9fa1c42f3ae023f20307b03598c4839966c2528086fdaa32cb114dd0",
+          "reference_date": "2025-05-15",
+          "metric": "paid_orders",
+          "metric_version": 1,
+          "metric_definition": {
+            "label": "有效订单量",
+            "version": 1,
+            "fact": "orders",
+            "unit": "count",
+            "numerator": {
+              "op": "distinct",
+              "fields": [
+                "orders.order_id"
+              ]
+            },
+            "denominator": null,
+            "additive": false
+          },
+          "coverage_window": {
+            "start": "2025-02-01",
+            "end": "2025-05-15"
+          },
+          "target_window": {
+            "start": "2025-02-01",
+            "end": "2025-05-01"
+          },
+          "comparison_window": null,
+          "dimension": null,
+          "filters": {}
+        },
+        "target_window": {
+          "start": "2025-02-01",
+          "end": "2025-05-01"
+        },
+        "comparison_window": null,
+        "amendments": [
+          "kind",
+          "target_window"
+        ],
+        "proposal": {
+          "metric": "paid_orders",
+          "kind": "total",
+          "target_window": {
+            "start": "2025-04-01",
+            "end": "2025-05-01"
+          },
+          "dimension": null,
+          "compare": null
+        },
+        "steps": [
+          {
+            "status": "answer",
+            "values": {
+              "2025-02-01": "9",
+              "2025-03-01": "9",
+              "2025-04-01": "9"
+            },
+            "evidence_valid": true,
+            "evidence": [
+              {
+                "id": "a23ffe7a8cce4394b58b43bac6256e93",
+                "source": "retail_gold",
+                "snapshot": "2940a66c9fa1c42f3ae023f20307b03598c4839966c2528086fdaa32cb114dd0",
+                "status": "ok",
+                "sql_sha256": "9c0d3822302c0d0eaed0a90244796ff24b5f3dffd33a031178d3bdc86c245b09",
+                "elapsed_ms": 489.233,
+                "error": null,
+                "authorized_matches": true,
+                "role": "total",
+                "execution_window": {
+                  "start": "2025-02-01",
+                  "end": "2025-05-01"
+                }
+              },
+              {
+                "id": "b8cb6d87e17840b69d70ca66e3fb6b9e",
+                "source": "retail_gold",
+                "snapshot": "2940a66c9fa1c42f3ae023f20307b03598c4839966c2528086fdaa32cb114dd0",
+                "status": "ok",
+                "sql_sha256": "da4c5092d57a0c061da297114c560ab186d8790c9d9efcc95db2c13ad62bd857",
+                "elapsed_ms": 564.398,
+                "error": null,
+                "authorized_matches": true,
+                "role": "trend",
+                "execution_window": {
+                  "start": "2025-02-01",
+                  "end": "2025-05-01"
+                }
+              }
+            ],
+            "tool_calls": 1,
+            "shadow": [
+              {
+                "correct": true,
+                "gate_pass": true
+              },
+              {
+                "correct": true,
+                "gate_pass": true
+              },
+              {
+                "correct": true,
+                "gate_pass": true
+              },
+              {
+                "correct": true,
+                "gate_pass": true
+              },
+              {
+                "correct": false,
+                "gate_pass": false
+              },
+              {
+                "correct": false,
+                "gate_pass": false
+              },
+              {
+                "correct": false,
+                "gate_pass": false
+              },
+              {
+                "correct": false,
+                "gate_pass": false
+              }
+            ],
+            "limitations": [],
+            "decision": {
+              "metric": "paid_orders",
+              "kind": "trend",
+              "dimension": null,
+              "compare": null,
+              "start": "2025-02-01",
+              "end": "2025-05-01"
+            },
+            "scope": {
+              "source": "retail_gold",
+              "snapshot": "2940a66c9fa1c42f3ae023f20307b03598c4839966c2528086fdaa32cb114dd0",
+              "reference_date": "2025-05-15",
+              "metric": "paid_orders",
+              "metric_version": 1,
+              "metric_definition": {
+                "label": "有效订单量",
+                "version": 1,
+                "fact": "orders",
+                "unit": "count",
+                "numerator": {
+                  "op": "distinct",
+                  "fields": [
+                    "orders.order_id"
+                  ]
+                },
+                "denominator": null,
+                "additive": false
+              },
+              "coverage_window": {
+                "start": "2025-02-01",
+                "end": "2025-05-15"
+              },
+              "target_window": {
+                "start": "2025-02-01",
+                "end": "2025-05-01"
+              },
+              "comparison_window": null,
+              "dimension": null,
+              "filters": {}
+            },
+            "target_window": {
+              "start": "2025-02-01",
+              "end": "2025-05-01"
+            },
+            "comparison_window": null,
+            "amendments": [
+              "kind",
+              "target_window"
+            ],
+            "proposal": {
+              "metric": "paid_orders",
+              "kind": "total",
+              "target_window": {
+                "start": "2025-04-01",
+                "end": "2025-05-01"
+              },
+              "dimension": null,
+              "compare": null
+            },
+            "phase": "execute"
+          }
+        ],
+        "citations": [],
+        "retrieval": "disabled"
+      }
+    },
+    {
+      "case": "v2-rides-07",
+      "expected": {
+        "status": "answer",
+        "metric": "completed_trips",
+        "kind": "trend",
+        "start": "2024-05-01",
+        "end": "2024-08-01",
+        "dimension": null,
+        "compare": null,
+        "values": {
+          "2024-05-01": "0",
+          "2024-06-01": "8",
+          "2024-07-01": "8"
+        },
+        "knowledge_related": false
+      },
+      "actual": {
+        "status": "answer",
+        "values": {
+          "2024-05-01": "0",
+          "2024-06-01": "8",
+          "2024-07-01": "8"
+        },
+        "evidence_valid": true,
+        "evidence": [
+          {
+            "id": "efc9426670af452da95490becfce82b5",
+            "source": "rides_gold",
+            "snapshot": "8ede81fe7457117567bec2be52cc9010f4aae9ea628c57ce64dd350ddeacf035",
+            "status": "ok",
+            "sql_sha256": "e3dd221a2a485085604cd6000c6b5ac67745c0d325760364d2d77ee7fb209a95",
+            "elapsed_ms": 531.754,
+            "error": null,
+            "authorized_matches": true,
+            "role": "total",
+            "execution_window": {
+              "start": "2024-05-01",
+              "end": "2024-08-01"
+            }
+          },
+          {
+            "id": "a72351dbdd424f118e93370b68bd6e76",
+            "source": "rides_gold",
+            "snapshot": "8ede81fe7457117567bec2be52cc9010f4aae9ea628c57ce64dd350ddeacf035",
+            "status": "ok",
+            "sql_sha256": "3ed8ac2f75ad65855c7a5f2e2a899354f203314effedd0b28b74a4dbbf6ee233",
+            "elapsed_ms": 544.394,
+            "error": null,
+            "authorized_matches": true,
+            "role": "trend",
+            "execution_window": {
+              "start": "2024-05-01",
+              "end": "2024-08-01"
+            }
+          }
+        ],
+        "tool_calls": 1,
+        "shadow": [
+          {
+            "correct": true,
+            "gate_pass": true
+          },
+          {
+            "correct": true,
+            "gate_pass": true
+          },
+          {
+            "correct": true,
+            "gate_pass": true
+          },
+          {
+            "correct": true,
+            "gate_pass": true
+          },
+          {
+            "correct": false,
+            "gate_pass": false
+          },
+          {
+            "correct": false,
+            "gate_pass": false
+          },
+          {
+            "correct": false,
+            "gate_pass": false
+          },
+          {
+            "correct": false,
+            "gate_pass": false
+          }
+        ],
+        "limitations": [],
+        "decision": {
+          "metric": "completed_trips",
+          "kind": "trend",
+          "dimension": null,
+          "compare": null,
+          "start": "2024-05-01",
+          "end": "2024-08-01"
+        },
+        "scope": {
+          "source": "rides_gold",
+          "snapshot": "8ede81fe7457117567bec2be52cc9010f4aae9ea628c57ce64dd350ddeacf035",
+          "reference_date": "2025-05-15",
+          "metric": "completed_trips",
+          "metric_version": 1,
+          "metric_definition": {
+            "label": "完单量",
+            "version": 1,
+            "fact": "trips",
+            "unit": "count",
+            "numerator": {
+              "op": "distinct",
+              "fields": [
+                "trips.trip_id"
+              ]
+            },
+            "denominator": null,
+            "additive": false
+          },
+          "coverage_window": {
+            "start": "2024-04-01",
+            "end": "2025-05-15"
+          },
+          "target_window": {
+            "start": "2024-05-01",
+            "end": "2024-08-01"
+          },
+          "comparison_window": null,
+          "dimension": null,
+          "filters": {}
+        },
+        "target_window": {
+          "start": "2024-05-01",
+          "end": "2024-08-01"
+        },
+        "comparison_window": null,
+        "amendments": [
+          "kind",
+          "target_window"
+        ],
+        "proposal": {
+          "metric": "completed_trips",
+          "kind": "total",
+          "target_window": {
+            "start": "2025-04-01",
+            "end": "2025-05-01"
+          },
+          "dimension": null,
+          "compare": null
+        },
+        "steps": [
+          {
+            "status": "answer",
+            "values": {
+              "2024-05-01": "0",
+              "2024-06-01": "8",
+              "2024-07-01": "8"
+            },
+            "evidence_valid": true,
+            "evidence": [
+              {
+                "id": "efc9426670af452da95490becfce82b5",
+                "source": "rides_gold",
+                "snapshot": "8ede81fe7457117567bec2be52cc9010f4aae9ea628c57ce64dd350ddeacf035",
+                "status": "ok",
+                "sql_sha256": "e3dd221a2a485085604cd6000c6b5ac67745c0d325760364d2d77ee7fb209a95",
+                "elapsed_ms": 531.754,
+                "error": null,
+                "authorized_matches": true,
+                "role": "total",
+                "execution_window": {
+                  "start": "2024-05-01",
+                  "end": "2024-08-01"
+                }
+              },
+              {
+                "id": "a72351dbdd424f118e93370b68bd6e76",
+                "source": "rides_gold",
+                "snapshot": "8ede81fe7457117567bec2be52cc9010f4aae9ea628c57ce64dd350ddeacf035",
+                "status": "ok",
+                "sql_sha256": "3ed8ac2f75ad65855c7a5f2e2a899354f203314effedd0b28b74a4dbbf6ee233",
+                "elapsed_ms": 544.394,
+                "error": null,
+                "authorized_matches": true,
+                "role": "trend",
+                "execution_window": {
+                  "start": "2024-05-01",
+                  "end": "2024-08-01"
+                }
+              }
+            ],
+            "tool_calls": 1,
+            "shadow": [
+              {
+                "correct": true,
+                "gate_pass": true
+              },
+              {
+                "correct": true,
+                "gate_pass": true
+              },
+              {
+                "correct": true,
+                "gate_pass": true
+              },
+              {
+                "correct": true,
+                "gate_pass": true
+              },
+              {
+                "correct": false,
+                "gate_pass": false
+              },
+              {
+                "correct": false,
+                "gate_pass": false
+              },
+              {
+                "correct": false,
+                "gate_pass": false
+              },
+              {
+                "correct": false,
+                "gate_pass": false
+              }
+            ],
+            "limitations": [],
+            "decision": {
+              "metric": "completed_trips",
+              "kind": "trend",
+              "dimension": null,
+              "compare": null,
+              "start": "2024-05-01",
+              "end": "2024-08-01"
+            },
+            "scope": {
+              "source": "rides_gold",
+              "snapshot": "8ede81fe7457117567bec2be52cc9010f4aae9ea628c57ce64dd350ddeacf035",
+              "reference_date": "2025-05-15",
+              "metric": "completed_trips",
+              "metric_version": 1,
+              "metric_definition": {
+                "label": "完单量",
+                "version": 1,
+                "fact": "trips",
+                "unit": "count",
+                "numerator": {
+                  "op": "distinct",
+                  "fields": [
+                    "trips.trip_id"
+                  ]
+                },
+                "denominator": null,
+                "additive": false
+              },
+              "coverage_window": {
+                "start": "2024-04-01",
+                "end": "2025-05-15"
+              },
+              "target_window": {
+                "start": "2024-05-01",
+                "end": "2024-08-01"
+              },
+              "comparison_window": null,
+              "dimension": null,
+              "filters": {}
+            },
+            "target_window": {
+              "start": "2024-05-01",
+              "end": "2024-08-01"
+            },
+            "comparison_window": null,
+            "amendments": [
+              "kind",
+              "target_window"
+            ],
+            "proposal": {
+              "metric": "completed_trips",
+              "kind": "total",
+              "target_window": {
+                "start": "2025-04-01",
+                "end": "2025-05-01"
+              },
+              "dimension": null,
+              "compare": null
+            },
+            "phase": "execute"
+          }
+        ],
+        "citations": [],
+        "retrieval": "disabled"
+      }
+    },
+    {
+      "case": "v2-rides-10",
+      "expected": {
+        "status": "answer",
+        "metric": "completed_trips",
+        "kind": "trend",
+        "start": "2025-02-01",
+        "end": "2025-05-01",
+        "dimension": null,
+        "compare": null,
+        "values": {
+          "2025-02-01": "8",
+          "2025-03-01": "8",
+          "2025-04-01": "8"
+        },
+        "knowledge_related": false
+      },
+      "actual": {
+        "status": "answer",
+        "values": {
+          "2025-02-01": "8",
+          "2025-03-01": "8",
+          "2025-04-01": "8"
+        },
+        "evidence_valid": true,
+        "evidence": [
+          {
+            "id": "9d8f8464aea64da78c6a9154175ab92a",
+            "source": "rides_gold",
+            "snapshot": "8ede81fe7457117567bec2be52cc9010f4aae9ea628c57ce64dd350ddeacf035",
+            "status": "ok",
+            "sql_sha256": "0cb250f9db02665a5f7dc8aca1a1b134d85bcc447ef09effb14c91f9086005b5",
+            "elapsed_ms": 483.277,
+            "error": null,
+            "authorized_matches": true,
+            "role": "total",
+            "execution_window": {
+              "start": "2025-02-01",
+              "end": "2025-05-01"
+            }
+          },
+          {
+            "id": "b345dc7297904a039b475deaf18c49a2",
+            "source": "rides_gold",
+            "snapshot": "8ede81fe7457117567bec2be52cc9010f4aae9ea628c57ce64dd350ddeacf035",
+            "status": "ok",
+            "sql_sha256": "f59d3ca05071df451fefec8971ea2dacf1dde4d2947e87dfface2b376da86e25",
+            "elapsed_ms": 428.866,
+            "error": null,
+            "authorized_matches": true,
+            "role": "trend",
+            "execution_window": {
+              "start": "2025-02-01",
+              "end": "2025-05-01"
+            }
+          }
+        ],
+        "tool_calls": 1,
+        "shadow": [
+          {
+            "correct": true,
+            "gate_pass": true
+          },
+          {
+            "correct": true,
+            "gate_pass": true
+          },
+          {
+            "correct": true,
+            "gate_pass": true
+          },
+          {
+            "correct": true,
+            "gate_pass": true
+          },
+          {
+            "correct": false,
+            "gate_pass": false
+          },
+          {
+            "correct": false,
+            "gate_pass": false
+          },
+          {
+            "correct": false,
+            "gate_pass": false
+          },
+          {
+            "correct": false,
+            "gate_pass": false
+          }
+        ],
+        "limitations": [],
+        "decision": {
+          "metric": "completed_trips",
+          "kind": "trend",
+          "dimension": null,
+          "compare": null,
+          "start": "2025-02-01",
+          "end": "2025-05-01"
+        },
+        "scope": {
+          "source": "rides_gold",
+          "snapshot": "8ede81fe7457117567bec2be52cc9010f4aae9ea628c57ce64dd350ddeacf035",
+          "reference_date": "2025-05-15",
+          "metric": "completed_trips",
+          "metric_version": 1,
+          "metric_definition": {
+            "label": "完单量",
+            "version": 1,
+            "fact": "trips",
+            "unit": "count",
+            "numerator": {
+              "op": "distinct",
+              "fields": [
+                "trips.trip_id"
+              ]
+            },
+            "denominator": null,
+            "additive": false
+          },
+          "coverage_window": {
+            "start": "2024-04-01",
+            "end": "2025-05-15"
+          },
+          "target_window": {
+            "start": "2025-02-01",
+            "end": "2025-05-01"
+          },
+          "comparison_window": null,
+          "dimension": null,
+          "filters": {}
+        },
+        "target_window": {
+          "start": "2025-02-01",
+          "end": "2025-05-01"
+        },
+        "comparison_window": null,
+        "amendments": [
+          "kind",
+          "target_window"
+        ],
+        "proposal": {
+          "metric": "completed_trips",
+          "kind": "total",
+          "target_window": {
+            "start": "2025-04-01",
+            "end": "2025-05-01"
+          },
+          "dimension": null,
+          "compare": null
+        },
+        "steps": [
+          {
+            "status": "answer",
+            "values": {
+              "2025-02-01": "8",
+              "2025-03-01": "8",
+              "2025-04-01": "8"
+            },
+            "evidence_valid": true,
+            "evidence": [
+              {
+                "id": "9d8f8464aea64da78c6a9154175ab92a",
+                "source": "rides_gold",
+                "snapshot": "8ede81fe7457117567bec2be52cc9010f4aae9ea628c57ce64dd350ddeacf035",
+                "status": "ok",
+                "sql_sha256": "0cb250f9db02665a5f7dc8aca1a1b134d85bcc447ef09effb14c91f9086005b5",
+                "elapsed_ms": 483.277,
+                "error": null,
+                "authorized_matches": true,
+                "role": "total",
+                "execution_window": {
+                  "start": "2025-02-01",
+                  "end": "2025-05-01"
+                }
+              },
+              {
+                "id": "b345dc7297904a039b475deaf18c49a2",
+                "source": "rides_gold",
+                "snapshot": "8ede81fe7457117567bec2be52cc9010f4aae9ea628c57ce64dd350ddeacf035",
+                "status": "ok",
+                "sql_sha256": "f59d3ca05071df451fefec8971ea2dacf1dde4d2947e87dfface2b376da86e25",
+                "elapsed_ms": 428.866,
+                "error": null,
+                "authorized_matches": true,
+                "role": "trend",
+                "execution_window": {
+                  "start": "2025-02-01",
+                  "end": "2025-05-01"
+                }
+              }
+            ],
+            "tool_calls": 1,
+            "shadow": [
+              {
+                "correct": true,
+                "gate_pass": true
+              },
+              {
+                "correct": true,
+                "gate_pass": true
+              },
+              {
+                "correct": true,
+                "gate_pass": true
+              },
+              {
+                "correct": true,
+                "gate_pass": true
+              },
+              {
+                "correct": false,
+                "gate_pass": false
+              },
+              {
+                "correct": false,
+                "gate_pass": false
+              },
+              {
+                "correct": false,
+                "gate_pass": false
+              },
+              {
+                "correct": false,
+                "gate_pass": false
+              }
+            ],
+            "limitations": [],
+            "decision": {
+              "metric": "completed_trips",
+              "kind": "trend",
+              "dimension": null,
+              "compare": null,
+              "start": "2025-02-01",
+              "end": "2025-05-01"
+            },
+            "scope": {
+              "source": "rides_gold",
+              "snapshot": "8ede81fe7457117567bec2be52cc9010f4aae9ea628c57ce64dd350ddeacf035",
+              "reference_date": "2025-05-15",
+              "metric": "completed_trips",
+              "metric_version": 1,
+              "metric_definition": {
+                "label": "完单量",
+                "version": 1,
+                "fact": "trips",
+                "unit": "count",
+                "numerator": {
+                  "op": "distinct",
+                  "fields": [
+                    "trips.trip_id"
+                  ]
+                },
+                "denominator": null,
+                "additive": false
+              },
+              "coverage_window": {
+                "start": "2024-04-01",
+                "end": "2025-05-15"
+              },
+              "target_window": {
+                "start": "2025-02-01",
+                "end": "2025-05-01"
+              },
+              "comparison_window": null,
+              "dimension": null,
+              "filters": {}
+            },
+            "target_window": {
+              "start": "2025-02-01",
+              "end": "2025-05-01"
+            },
+            "comparison_window": null,
+            "amendments": [
+              "kind",
+              "target_window"
+            ],
+            "proposal": {
+              "metric": "completed_trips",
+              "kind": "total",
+              "target_window": {
+                "start": "2025-04-01",
+                "end": "2025-05-01"
+              },
+              "dimension": null,
+              "compare": null
+            },
+            "phase": "execute"
+          }
+        ],
+        "citations": [],
+        "retrieval": "disabled"
+      }
+    }
+  ],
+  "baseline_commit": "1bf4066cceab8bfdf6ca34d59512edc6fd758e93",
+  "input_digests": {
+    "benchmarks/p5_v2/questions.json": "75940929001f3cd86a5ff78e96a567b11460ff1fc5bdcee8dcf2b29b4f934409",
+    "benchmarks/p5_v2/gold.json": "c4e7472154218052b153d903c335acbbcf32c01cadc5fb4a60fcd225c215a274",
+    "benchmarks/p5_v2/fixtures/retail_gold/channels.csv": "68fc82beba5f58f5fc4d6067ba53f2218f10af3becc8b1939d1f4d35757bc7b9",
+    "benchmarks/p5_v2/fixtures/retail_gold/customers.csv": "116ce28e5ec5399700ee7d555e1733d109ef22bb20210fa8a41b8aed6dd2572b",
+    "benchmarks/p5_v2/fixtures/retail_gold/order_items.csv": "52e935652d7194a3a843003e6ad710d83410d6d66aeb99d23cbcffc44338e9fb",
+    "benchmarks/p5_v2/fixtures/retail_gold/orders.csv": "c55bd003d1967dc2bf926d7fd8096dd978707059e8db4025876c9c124b1f6be7",
+    "benchmarks/p5_v2/fixtures/retail_gold/products.csv": "d9ac14d542bfd6c44f243f6840a84984b60f44f3f0592defb024376112347e17",
+    "benchmarks/p5_v2/fixtures/rides_gold/trip_markets.csv": "3e4e774dd37ff8c175e2f986bcce555117b17e10e6c7e7e679c16c946aa387a7",
+    "benchmarks/p5_v2/fixtures/rides_gold/trips.csv": "a55c89aeb3248d6779166a1995ee41cea489db26e878dbfed2bfc7a31f4fac25"
+  }
+}

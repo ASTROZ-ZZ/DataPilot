@@ -230,6 +230,8 @@ def operator_studio(service):
             request = OperatorRequest.model_validate_json(raw)
             result = service.operator(request)
             st.write(f"状态 {result['status']} · 快照 {result['snapshot']}")
+            with st.expander("分析口径与数据覆盖"):
+                st.json(result.get("scope", {}))
             st.dataframe(result["rows"])
             with st.expander("查询证据"):
                 st.json(result["evidence"])
@@ -254,6 +256,10 @@ def show_board(run):
         with area:
             st.subheader(component["title"])
             data = component["data"]
+            with st.expander("分析口径与数据覆盖"):
+                st.json(data.get("scope", {}))
+            if data["status"] != "ok":
+                st.warning(f"数据状态 {data['status']}，请检查覆盖和不可计算结果。")
             rows, kind = data["rows"], component["chart"]
             if not rows:
                 st.info(f"状态 {data['status']}")
@@ -553,6 +559,7 @@ def strategy_studio(service):
             with st.expander(task["id"] + " · " + task["request"]["kind"]):
                 st.write(task["reason"])
                 st.write(task["basis"])
+                st.json(task["result"].get("scope", {}), expanded=False)
                 st.dataframe(task["result"]["rows"])
                 st.json(task["result"]["evidence"])
         if report.get("report_status"):

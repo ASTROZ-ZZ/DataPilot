@@ -130,6 +130,13 @@ def _custom_window(text):
 
 
 def _calendar(question, reference, comparing):
+    # Reference-date annotations provide an anchor, never a requested month.
+    question = re.sub(
+        r"(?:基准日|参考日|reference date)(?:为|是|为：|:|：|\s)*20\d{2}(?:年\d{1,2}月\d{1,2}日?|-\d{2}-\d{2})",
+        "",
+        question,
+        flags=re.I,
+    )
     exact = _custom_window(question)
     if exact is not None:
         if comparing and (
@@ -145,6 +152,17 @@ def _calendar(question, reference, comparing):
             else None
         )
         return exact, mode, None, None
+    if re.search(r"本月|当前自然月", question):
+        if reference.day == 1:
+            return None, None, None, "no_elapsed_current_month"
+        return Window(start=reference.replace(day=1), end=reference), None, None, None
+    if re.search(r"最近\s*30\s*天", question):
+        return (
+            Window(start=reference - timedelta(days=30), end=reference),
+            None,
+            None,
+            None,
+        )
     text, dates = _mentions(question, reference)
     anchor = reference.replace(day=1)
     mode = (
@@ -194,13 +212,13 @@ def _calendar(question, reference, comparing):
             return Window(start=first, end=shift_month(last, 1)), None, None, None
         return None, None, None, "disjoint_months"
     relative = re.search(
-        r"(?:最近|过去)([1-9]|1[0-9]|2[0-4]|[一两二三四五六])个?完整月", text
+        r"(?:最近|过去|近)([1-9]|1[0-9]|2[0-4]|[一两二三四五六])个?完整月", text
     )
     if relative:
         value = relative[1]
         count = int(value) if value.isdigit() else _NUMBERS[value]
         return Window(start=shift_month(anchor, -count), end=anchor), None, None, None
-    if re.search(r"上(?:一个|个)?月|上个完整月", text):
+    if re.search(r"上(?:一个|个)?(?:完整)?月", text):
         return month_window(shift_month(anchor, -1)), None, None, None
     return None, None, None, None
 
@@ -231,6 +249,10 @@ def resolve_facts(question, reference: date, registry: MetricRegistry) -> Facts:
     text = unicodedata.normalize("NFKC", question).casefold()
     if _SAFE_DENIAL.search(text):
         return Facts(denied=True)
+    # Equal display labels may represent different registered definitions.
+    labels = [m.label.casefold() for m in registry.metrics.values()]
+    if any(label in text and labels.count(label) > 1 for label in labels):
+        return Facts(clarify="ambiguous_metric")
     # Labels from authorization data are authoritative and scoped to this source.
     metric = _metric(text, registry)
     dimensions = {
@@ -253,10 +275,14 @@ def resolve_facts(question, reference: date, registry: MetricRegistry) -> Facts:
         )
     elif dimension:
         kind = "breakdown"
-    elif _TREND.search(text):
+    elif _TREND.search(text) or re.search(r"每个完整月.*一行", text):
         kind = "trend"
     elif metric and target and not dimensions:
         kind = "total"
     else:
         kind = None
+    if target is None and not concern:
+        concern = "ambiguous_period"
+    if comparing and mode is None and baseline is None:
+        concern = "ambiguous_comparison"
     return Facts(metric, dimension, kind, target, mode, baseline, concern)

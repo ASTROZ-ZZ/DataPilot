@@ -1,5 +1,6 @@
 """Budgeted analytic operators over local published metrics and event mappings."""
 
+from datetime import timedelta
 from fractions import Fraction
 from typing import Literal
 
@@ -332,6 +333,8 @@ def run_operator(store, request, *, engine=None, query_hook=None):
 
     limitations = []
     version = None
+    metric = None
+    coverage_states = {}
     compared = None
     unit = "%"
     status = "ok"
@@ -392,7 +395,60 @@ def run_operator(store, request, *, engine=None, query_hook=None):
         def aggregate(window, dims=(), grain=None, role="aggregate"):
             compiler = Compiler(snapshot, metric.fact)
             sql = compiler.metric(metric, window, dims, grain, request.filters)
+            # Row count distinguishes an empty period from all-NULL values without another query.
+            sql = sql.replace(" FROM ", ", COUNT(*) AS observed_rows FROM ", 1)
             raw = execute(sql, role)
+            coverage = snapshot.definition.coverage.get(metric.time)
+            covered = (
+                coverage is not None
+                and coverage.start <= window.start
+                and window.end <= coverage.end
+            )
+            coverage_states[role] = (
+                "covered"
+                if covered
+                else ("outside_coverage" if coverage else "unknown")
+            )
+            if coverage is not None and not covered:
+                return [(tuple(row[: len(dims) + bool(grain)]), None) for row in raw]
+            if raw and not dims and not grain and raw[0][-1] == 0 and not covered:
+                return [((), None)]
+            if grain and not dims and (grain == "month" or coverage is not None):
+                observed = {str(row[0]): row for row in raw}
+                cursor = (
+                    window.start
+                    if grain == "day"
+                    else (
+                        window.start - timedelta(days=window.start.weekday())
+                        if grain == "week"
+                        else window.start.replace(day=1)
+                    )
+                )
+                filled = []
+                counts = (
+                    metric.value.op in {"count", "count_rows", "count_distinct"}
+                    and metric.combine == "identity"
+                )
+                while cursor < window.end:
+                    key = cursor.isoformat()
+                    if key in observed:
+                        filled.append(observed[key])
+                    else:
+                        # Empty buckets have no proof of zero without declared coverage.
+                        values = [0 if counts and covered else None] * len(
+                            compiler.aggregate(metric.value, metric.null_policy)
+                        )
+                        if metric.other:
+                            values += [None] * len(
+                                compiler.aggregate(metric.other, metric.null_policy)
+                            )
+                        filled.append((key, *values, 0))
+                    cursor = (
+                        shift_month(cursor, 1)
+                        if grain == "month"
+                        else cursor + timedelta(days=7 if grain == "week" else 1)
+                    )
+                raw = filled
             width = len(dims) + bool(grain)
             return [
                 (tuple(row[:width]), evaluate_value(metric, row[width:])) for row in raw
@@ -532,6 +588,13 @@ def run_operator(store, request, *, engine=None, query_hook=None):
                     {"key": list(key) or ["total"], "value": shown(value)}
                     for key, value in groups
                 ]
+    if "unknown" in coverage_states.values():
+        limitations.append("coverage_unknown_no_record_is_not_proof_of_zero")
+    if "outside_coverage" in coverage_states.values():
+        limitations.append("period_outside_declared_coverage")
+    if result and any(row.get("value") is None for row in result):
+        status = "insufficient_data"
+        limitations.append("missing_or_undefined_value")
     if not result:
         status = "no_data"
     if store.snapshot(request.source, snapshot.id).revision != snapshot.revision:
@@ -551,4 +614,25 @@ def run_operator(store, request, *, engine=None, query_hook=None):
         "rows": result,
         "evidence": evidence,
         "limitations": limitations,
+        "scope": {
+            "source": request.source,
+            "snapshot": snapshot.id,
+            "metric": request.metric,
+            "metric_version": version,
+            "definition": metric.model_dump(mode="json") if metric else None,
+            "target_window": request.window.model_dump(mode="json"),
+            "comparison_window": compared.model_dump(mode="json") if compared else None,
+            "execution_windows": [
+                request.window.model_dump(mode="json"),
+                *([compared.model_dump(mode="json")] if compared else []),
+            ],
+            "coverage_window": snapshot.definition.coverage[metric.time].model_dump(
+                mode="json"
+            )
+            if metric and metric.time in snapshot.definition.coverage
+            else None,
+            "coverage_status": coverage_states,
+            "dimensions": list(request.dimensions),
+            "filters": [item.model_dump(mode="json") for item in request.filters],
+        },
     }

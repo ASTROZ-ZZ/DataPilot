@@ -369,6 +369,21 @@ def evaluate_r1(engine, model, case, retriever, *, limit, use_rag):
                         "compare": proposal.compare,
                         **window,
                     },
+                    scope={
+                        "source": source,
+                        "snapshot": schema.snapshot_id,
+                        "reference_date": reference.isoformat(),
+                        "metric": proposal.metric,
+                        "metric_version": registry.metrics[proposal.metric].version,
+                        "metric_definition": registry.metrics[
+                            proposal.metric
+                        ].model_dump(mode="json"),
+                        "coverage_window": _window_json(registry.coverage),
+                        "target_window": window,
+                        "comparison_window": _window_json(baseline),
+                        "dimension": proposal.dimension,
+                        "filters": {},
+                    },
                     target_window=window,
                     comparison_window=_window_json(baseline),
                     amendments=amendments,

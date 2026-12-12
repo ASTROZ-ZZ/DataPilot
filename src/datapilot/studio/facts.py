@@ -13,7 +13,9 @@ def register_fact(run_id, task, result):
     request = task["request"]
     required = ("source", "snapshot", "window", "metric", "metric_version")
     if (
-        any(result[key] != request[key] for key in required)
+        result.get("status") != "ok"
+        or any(row.get("value") is None for row in result.get("rows", []))
+        or any(result[key] != request[key] for key in required)
         or not result["evidence"]
         or any(
             item["source_id"] != request["source"]
@@ -49,6 +51,7 @@ def register_fact(run_id, task, result):
             }
         )
     return {
+        **({"scope": result["scope"]} if "scope" in result else {}),
         "fact_id": f"fact_{run_id[:16]}_{task['id'].removeprefix('task_')}",
         "run_id": run_id,
         "task_id": task["id"],
@@ -243,6 +246,17 @@ def render_strategy(proposal, available, metric_labels):
         (
             "",
             "## 数据和证据限制",
+            *(
+                [
+                    "- 部分事实的数据覆盖未声明，数值仅表示已提供记录的观察结果，不能证明期间数据完整。"
+                ]
+                if any(
+                    "unknown"
+                    in fact.get("scope", {}).get("coverage_status", {}).values()
+                    for fact in available.values()
+                )
+                else []
+            ),
             *(
                 f"- {safe(item, f'missing_data[{index}]')}"
                 for index, item in enumerate(proposal.missing_data)

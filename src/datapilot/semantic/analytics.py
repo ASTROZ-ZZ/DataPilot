@@ -133,13 +133,13 @@ def group_values(result: MetricResult) -> dict[str, Fraction | None]:
 
 
 def month_series(
-    window: Window, groups: dict[str, Fraction | None]
+    window: Window, groups: dict[str, Fraction | None], *, empty=None
 ) -> tuple[tuple[str, Fraction | None], ...]:
     month = window.start
     points = []
     while month < window.end:
         key = month.isoformat()
-        points.append((key, groups.get(key)))
+        points.append((key, groups.get(key, empty)))
         month = shift_month(month, 1)
     return tuple(points)
 
@@ -159,7 +159,17 @@ def summarize(
     queries = dict(components)
     limitations = []
     total = scalar(queries["total"])
-    trend = month_series(study.plan.window, group_values(queries["trend"]))
+    trend_query = queries["trend"]
+    # compile_query already enforces declared coverage. Only pure counts have a defined empty value.
+    count_empty = (
+        trend_query.query.metric.numerator.op == "distinct"
+        and trend_query.query.metric.denominator is None
+    )
+    trend = month_series(
+        study.plan.window,
+        group_values(trend_query),
+        empty=Fraction(0) if count_empty else None,
+    )
     breakdown = (
         tuple(group_values(queries["breakdown"]).items())
         if "breakdown" in queries
