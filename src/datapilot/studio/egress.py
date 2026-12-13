@@ -2,7 +2,9 @@
 
 import json
 import os
+import re
 from contextlib import contextmanager, suppress
+from copy import deepcopy
 from dataclasses import replace
 from datetime import date
 from decimal import Decimal
@@ -31,6 +33,7 @@ from datapilot.llm.p5_budget import (
 from datapilot.llm.product_budget import ProductLedger
 from datapilot.llm.r1_budget import ACTUAL_INPUT_CAP, NOMINAL_INPUT_CAP, REQUEST_CAP
 from datapilot.semantic.registry import Definition
+from datapilot.studio.facts import ReportFieldError
 from datapilot.studio.metrics import metrics
 from datapilot.studio.specs import FieldRef, Key, SourceId, StudioError, Text
 
@@ -91,6 +94,19 @@ class StudioAdapter(OpenAICompatibleModel):
         try:
             [choice] = response.choices
             raw = choice.message.tool_calls or []
+            if (
+                choice.finish_reason == "length"
+                and tool.name == "submit_strategy"
+                and len(raw) == 1
+                and raw[0].type == "function"
+                and raw[0].function.name == tool.name
+            ):
+                # Discard the fragment. Only the existing bounded report repair may retry.
+                raise ReportFieldError(
+                    "report_truncated",
+                    "submit_strategy.arguments",
+                    "Output limit reached.",
+                )
             if choice.finish_reason != "tool_calls" or not 1 <= len(raw) <= 4:
                 raise ValueError
             calls = []
@@ -112,6 +128,8 @@ class StudioAdapter(OpenAICompatibleModel):
                 calls.append(ToolCall(tool.name, args, item.id))
             validate_ids(calls)
             return ModelReply(calls[0], usage, tuple(calls[1:]))
+        except ReportFieldError:
+            raise
         except (ValueError, TypeError, AttributeError, RecursionError):
             raise ModelError(ModelErrorCode.RESPONSE) from None
 
@@ -260,6 +278,22 @@ def permit_for(store, source, question):
     )
 
 
+def _reportable_tool(tool, permit):
+    # A trend always has ISO date keys. Without a permitted date no trend
+    # can receive a fact ID. Never change the shared schema or disclose new keys.
+    if tool.name not in {"plan", "analyze"} or any(
+        re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", value)
+        for value in permit.group_values
+    ):
+        return tool
+    schema = deepcopy(tool.parameters)
+    for node in (schema, *schema.get("$defs", {}).values()):
+        kinds = node.get("properties", {}).get("kind", {}).get("enum", [])
+        if "trend" in kinds:
+            kinds.remove("trend")
+    return replace(tool, parameters=schema)
+
+
 class GovernedModel:
     def __init__(self, store, permit, ledger, client, purpose, run_id, limit):
         self.store, self.permit, self.ledger, self.client = (
@@ -406,6 +440,8 @@ class GovernedModel:
                 system_prompt=(context.system_prompt or "")
                 + " Use choose_next with only the matching object. Independent analyses may share a turn. Finish alone.",
             )
+        if not folded:
+            tools = tuple(_reportable_tool(t, self.permit) for t in tools)
         name = f"{self.purpose}:{self.run_id}:{self.counter}"
         existing = self.ledger.begin(STAGE, name, 1)
         if existing is not None:

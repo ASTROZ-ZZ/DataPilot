@@ -121,27 +121,42 @@ def task_matches(requirement, task):
     )
 
 
+def decline_basis(requirement, tasks):
+    """A conditional segment needs the same metric and comparison at total grain."""
+    baseline = requirement | {"kind": "compare", "dimensions": [], "when": "always"}
+    return next(
+        (
+            task
+            for task in tasks
+            if task_matches(baseline, task)
+            and task["result"]["rows"][0].get("change") is not None
+        ),
+        None,
+    )
+
+
+def missing_analyses(requirements, tasks, missing):
+    pending = []
+    for name in missing:
+        item = requirements[int(name.rsplit("_", 1)[1]) - 1]
+        if item["when"] == "decline" and decline_basis(item, tasks) is None:
+            item = item | {"kind": "compare", "dimensions": [], "when": "always"}
+        if item not in pending:
+            pending.append(item)
+    return pending
+
+
 def completion_check(requirements, tasks, goal):
     missing = []
     satisfied = []
     for index, requirement in enumerate(requirements):
         name = f"requirement_{index + 1}"
         if requirement["when"] == "decline":
-            overall = next(
-                (
-                    task
-                    for task in tasks
-                    if task["request"]["kind"] == "compare"
-                    and not task["request"]["dimensions"]
-                    and task["request"]["metric"] == requirement["metric"]
-                    and task["result"]["status"] == "ok"
-                    and task["result"]["rows"]
-                ),
-                None,
-            )
-            if overall is None or overall["result"]["rows"][0].get("change") is None:
+            overall = decline_basis(requirement, tasks)
+            if overall is None:
                 missing.append(name)
                 continue
+            satisfied.append(overall["id"])
             if not overall["result"]["rows"][0]["change"].startswith("-"):
                 continue
         match = next((task for task in tasks if task_matches(requirement, task)), None)

@@ -27,6 +27,7 @@ from datapilot.studio.completion import (
     RequiredAnalysis,
     completion_check,
     goal_checks,
+    missing_analyses,
     validate_strategy,
 )
 from datapilot.studio.contract_feedback import validation_feedback
@@ -516,10 +517,9 @@ def run_analysis(
             )
             feedback = json.dumps(
                 {
-                    "missing": [
-                        state_["requirements"][int(name.rsplit("_", 1)[1]) - 1]
-                        for name in current["missing"]
-                    ],
+                    "missing": missing_analyses(
+                        state_["requirements"], completed, current["missing"]
+                    ),
                     "correction": state_["report_feedback"],
                 },
                 ensure_ascii=False,
@@ -532,7 +532,8 @@ def run_analysis(
                 "The host prints numeric evidence and query IDs. Use qualitative action and rationale text, without written "
                 "numbers or dates. To include a value, use {{fact_id}} replacing fact_id with a cited ID. "
                 "Give a specific uncertain hypothesis, missing data, prioritized action, owner, cadence and registered monitoring metric. "
-                "No asserted causes or promised outcomes."
+                "No asserted causes or promised outcomes. Fit the entire JSON in 512 tokens: "
+                "one concise priority action, short clauses, no repeated figures."
             )
         elif fact_references and not initial:
             singleton = len(available) == 1
@@ -704,6 +705,7 @@ def run_analysis(
                 and code
                 in {
                     "report_format",
+                    "report_truncated",
                     "report_references",
                     "report_monitoring",
                     "report_numeric_text",

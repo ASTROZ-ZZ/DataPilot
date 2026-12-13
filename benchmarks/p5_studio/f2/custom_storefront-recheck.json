@@ -1,0 +1,1162 @@
+{
+  "independent": {
+    "payers": {
+      "total": [
+        "3",
+        "1"
+      ],
+      "web": [
+        "2",
+        "0"
+      ],
+      "partner": [
+        "1",
+        "1"
+      ]
+    },
+    "purchase_rate": {
+      "total": [
+        "75",
+        "25"
+      ],
+      "web": [
+        "100",
+        "0"
+      ],
+      "partner": [
+        "50",
+        "50"
+      ]
+    }
+  },
+  "observed": {
+    "payers": {
+      "total": [
+        "3",
+        "1"
+      ],
+      "partner": [
+        "1",
+        "1"
+      ],
+      "web": [
+        "2",
+        "0"
+      ]
+    }
+  },
+  "trace": [
+    {
+      "run_id": "0c60fe7555064cc7b533a6008a697b9a",
+      "source": "custom_storefront",
+      "elapsed": 0.0,
+      "snapshot": "ba1bdf59202c43d6acdcb31be603ac6a",
+      "question": "三月购买用户变动对运营意味着什么？先和上月比，若下滑请定位渠道并建议如何查证。"
+    },
+    {
+      "run_id": "0c60fe7555064cc7b533a6008a697b9a",
+      "source": "custom_storefront",
+      "elapsed": 0.357,
+      "turn": {
+        "turn": 1,
+        "phase": "plan",
+        "decision": "inflight",
+        "analysis_requests_left": 3,
+        "model_requests_left": 5,
+        "tools_left": 8,
+        "queries_left": 20
+      },
+      "sql": 0,
+      "facts": 0,
+      "tasks": 0,
+      "completion": {
+        "ready": false,
+        "missing": [
+          "declared_plan"
+        ],
+        "task_ids": []
+      },
+      "bytes": 2982,
+      "digest": "abb1b72aa405ba439f9356112cac3d98686d309e218bad8e308e4571bdc94557",
+      "receipts": [],
+      "tool": "plan"
+    },
+    {
+      "run_id": "0c60fe7555064cc7b533a6008a697b9a",
+      "source": "custom_storefront",
+      "elapsed": 1.137,
+      "usage": {
+        "input_tokens": 1011,
+        "output_tokens": 112,
+        "cache_hit_tokens": 768,
+        "fee_estimate_usd": "0.000211908",
+        "http_statuses": [
+          200
+        ],
+        "request_sizes": [
+          2982
+        ]
+      },
+      "finish": "tool_calls",
+      "calls": [
+        {
+          "id": "call_00_zL1fgVTwtZG5duHPgSKd0650",
+          "name": "plan",
+          "structure": {
+            "requirements": [
+              {
+                "kind": "compare",
+                "metric": "payers",
+                "comparison": "mom",
+                "reason": "str"
+              },
+              {
+                "kind": "dimension_compare",
+                "metric": "payers",
+                "dimensions": [
+                  "routes.channel"
+                ],
+                "comparison": "mom",
+                "when": "decline",
+                "reason": "str"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "run_id": "0c60fe7555064cc7b533a6008a697b9a",
+      "source": "custom_storefront",
+      "elapsed": 2.349,
+      "turn": {
+        "turn": 2,
+        "phase": "analysis",
+        "decision": "inflight",
+        "analysis_requests_left": 2,
+        "model_requests_left": 4,
+        "tools_left": 7,
+        "queries_left": 18
+      },
+      "sql": 2,
+      "facts": 1,
+      "tasks": 1,
+      "completion": {
+        "ready": false,
+        "missing": [
+          "requirement_2"
+        ],
+        "task_ids": [
+          "task_1"
+        ]
+      },
+      "bytes": 3219,
+      "digest": "bc4840727a592af57c83e6effa6ea0582088c7f9c1f8165c6111087b3f000ced",
+      "receipts": [
+        "call_00_zL1fgVTwtZG5duHPgSKd0650"
+      ],
+      "tool": "analyze"
+    },
+    {
+      "run_id": "0c60fe7555064cc7b533a6008a697b9a",
+      "source": "custom_storefront",
+      "elapsed": 3.072,
+      "usage": {
+        "input_tokens": 1041,
+        "output_tokens": 129,
+        "cache_hit_tokens": 640,
+        "fee_estimate_usd": "0.00027894",
+        "http_statuses": [
+          200
+        ],
+        "request_sizes": [
+          3219
+        ]
+      },
+      "finish": "tool_calls",
+      "calls": [
+        {
+          "id": "call_00_nnSkEYpiFCPG4dSISJ1S8767",
+          "name": "analyze",
+          "structure": {
+            "kind": "dimension_compare",
+            "metric": "payers",
+            "dimensions": [
+              "routes.channel"
+            ],
+            "comparison": "mom",
+            "grain": "month",
+            "reason": "str"
+          }
+        }
+      ]
+    },
+    {
+      "run_id": "0c60fe7555064cc7b533a6008a697b9a",
+      "source": "custom_storefront",
+      "elapsed": 5.166,
+      "turn": {
+        "turn": 3,
+        "phase": "report",
+        "decision": "inflight",
+        "analysis_requests_left": 1,
+        "model_requests_left": 3,
+        "tools_left": 6,
+        "queries_left": 14
+      },
+      "sql": 6,
+      "facts": 2,
+      "tasks": 2,
+      "completion": {
+        "ready": true,
+        "missing": [],
+        "task_ids": [
+          "task_1",
+          "task_2"
+        ]
+      },
+      "bytes": 4429,
+      "digest": "5a65a17760a6e93e6d6e85949c8e253004048b6b5386f98b0bc25fe374ae92b6",
+      "receipts": [
+        "call_00_nnSkEYpiFCPG4dSISJ1S8767"
+      ],
+      "tool": "submit_strategy"
+    },
+    {
+      "run_id": "0c60fe7555064cc7b533a6008a697b9a",
+      "source": "custom_storefront",
+      "elapsed": 6.949,
+      "usage": {
+        "input_tokens": 1491,
+        "output_tokens": 420,
+        "cache_hit_tokens": 0,
+        "fee_estimate_usd": "0.0009513",
+        "http_statuses": [
+          200
+        ],
+        "request_sizes": [
+          4429
+        ]
+      },
+      "finish": "tool_calls",
+      "calls": [
+        {
+          "id": "call_00_BFINeBRWsrlmVRqOXxMv2621",
+          "name": "submit_strategy",
+          "structure": {
+            "issue": {
+              "text": "str",
+              "basis": [
+                "fact_0c60fe7555064cc7_1"
+              ]
+            },
+            "judgment": {
+              "text": "str",
+              "basis": [
+                "fact_0c60fe7555064cc7_1",
+                "fact_0c60fe7555064cc7_2"
+              ]
+            },
+            "hypothesis": "str",
+            "missing_data": [
+              "str",
+              "str",
+              "str"
+            ],
+            "actions": [
+              {
+                "action": "str",
+                "owner": "str",
+                "cadence": "str",
+                "priority": "str",
+                "monitoring": "purchase_rate",
+                "basis": [
+                  "fact_0c60fe7555064cc7_2"
+                ]
+              },
+              {
+                "action": "str",
+                "owner": "str",
+                "cadence": "str",
+                "priority": "str",
+                "monitoring": "active_shoppers",
+                "basis": [
+                  "fact_0c60fe7555064cc7_1",
+                  "fact_0c60fe7555064cc7_2"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "run_id": "0c60fe7555064cc7b533a6008a697b9a",
+      "source": "custom_storefront",
+      "elapsed": 6.958,
+      "status": "complete",
+      "stop": null,
+      "sql": 6,
+      "facts": 2,
+      "turns": [
+        {
+          "turn": 1,
+          "phase": "plan",
+          "decision": "plan",
+          "analysis_requests_left": 3,
+          "model_requests_left": 5,
+          "tools_left": 8,
+          "queries_left": 20,
+          "tool": {
+            "kind": "compare",
+            "metric": "payers",
+            "dimensions": [],
+            "basis": []
+          },
+          "tools": [
+            {
+              "kind": "compare",
+              "metric": "payers",
+              "dimensions": [],
+              "basis": []
+            }
+          ]
+        },
+        {
+          "turn": 2,
+          "phase": "analysis",
+          "decision": "analyze",
+          "analysis_requests_left": 2,
+          "model_requests_left": 4,
+          "tools_left": 7,
+          "queries_left": 18,
+          "tool": {
+            "kind": "dimension_compare",
+            "metric": "payers",
+            "dimensions": [
+              "routes.channel"
+            ],
+            "basis": [
+              "task_1"
+            ]
+          },
+          "tools": [
+            {
+              "kind": "dimension_compare",
+              "metric": "payers",
+              "dimensions": [
+                "routes.channel"
+              ],
+              "basis": [
+                "task_1"
+              ]
+            }
+          ]
+        },
+        {
+          "turn": 3,
+          "phase": "report",
+          "decision": "strategy_verified",
+          "analysis_requests_left": 1,
+          "model_requests_left": 3,
+          "tools_left": 6,
+          "queries_left": 14
+        }
+      ]
+    }
+  ],
+  "product_export": {
+    "run_id": "0c60fe7555064cc7b533a6008a697b9a",
+    "status": "completed",
+    "stop_reason": null,
+    "source": "custom_storefront",
+    "snapshot": "ba1bdf59202c43d6acdcb31be603ac6a",
+    "window": {
+      "start": "2025-03-01",
+      "end": "2025-04-01"
+    },
+    "mode": "deepseek",
+    "model_calls": 3,
+    "query_calls": 6,
+    "tasks": [
+      {
+        "id": "task_1",
+        "basis": [],
+        "reason": "执行模型排序的首项必要总体分析",
+        "request": {
+          "kind": "compare",
+          "source": "custom_storefront",
+          "snapshot": "ba1bdf59202c43d6acdcb31be603ac6a",
+          "metric": "payers",
+          "metric_version": 1,
+          "window": {
+            "start": "2025-03-01",
+            "end": "2025-04-01"
+          },
+          "grain": "month",
+          "dimensions": [],
+          "filters": [],
+          "limit": 10,
+          "comparison": "mom",
+          "threshold": 20,
+          "minimum_observations": 2,
+          "event": null,
+          "profile": null
+        },
+        "fact_basis": [],
+        "tool_call_id": "call_00_zL1fgVTwtZG5duHPgSKd0650",
+        "result": {
+          "status": "ok",
+          "kind": "compare",
+          "source": "custom_storefront",
+          "snapshot": "ba1bdf59202c43d6acdcb31be603ac6a",
+          "metric": "payers",
+          "metric_version": 1,
+          "unit": "count",
+          "window": {
+            "start": "2025-03-01",
+            "end": "2025-04-01"
+          },
+          "comparison_window": {
+            "start": "2025-02-01",
+            "end": "2025-03-01"
+          },
+          "rows": [
+            {
+              "key": [
+                "total"
+              ],
+              "value": "1",
+              "baseline": "3",
+              "change": "-2",
+              "change_percent": "-200/3",
+              "anomaly": null
+            }
+          ],
+          "evidence": [
+            {
+              "query_id": "d627578b496d4178b7d049a2c6a766d3",
+              "snapshot_id": "ba1bdf59202c43d6acdcb31be603ac6a",
+              "source_id": "custom_storefront",
+              "source_revision": 1,
+              "sql_sha256": "152848470c3552ba3ce2712f5836babe537da83dcdfc0cb6b909a6e50e0c025a",
+              "rows": 1,
+              "elapsed_ms": 670.784,
+              "role": "baseline"
+            },
+            {
+              "query_id": "c02aea84a2934257b8464c9f40ed4cad",
+              "snapshot_id": "ba1bdf59202c43d6acdcb31be603ac6a",
+              "source_id": "custom_storefront",
+              "source_revision": 1,
+              "sql_sha256": "1af3801f11cc14a60302f60bf9c4a2ad1fd5c8367165a48dd2d8db7fe36c3382",
+              "rows": 1,
+              "elapsed_ms": 506.334,
+              "role": "target"
+            }
+          ],
+          "limitations": [
+            "coverage_unknown_no_record_is_not_proof_of_zero"
+          ],
+          "scope": {
+            "source": "custom_storefront",
+            "snapshot": "ba1bdf59202c43d6acdcb31be603ac6a",
+            "metric": "payers",
+            "metric_version": 1,
+            "definition": {
+              "id": "payers",
+              "label": "购买用户数",
+              "description": "有购买事件的独立用户",
+              "fact": "activity",
+              "time": "activity.at",
+              "dimensions": [
+                "routes.channel",
+                "activity.kind"
+              ],
+              "filters": [],
+              "value": {
+                "op": "count_distinct",
+                "field": "activity.member",
+                "filters": [
+                  {
+                    "field": "activity.kind",
+                    "op": "eq",
+                    "value": "buy"
+                  }
+                ]
+              },
+              "other": null,
+              "combine": "identity",
+              "unit": "count",
+              "scale": 1,
+              "null_policy": "exclude",
+              "zero_denominator": "undefined",
+              "disclose": true
+            },
+            "target_window": {
+              "start": "2025-03-01",
+              "end": "2025-04-01"
+            },
+            "comparison_window": {
+              "start": "2025-02-01",
+              "end": "2025-03-01"
+            },
+            "execution_windows": [
+              {
+                "start": "2025-03-01",
+                "end": "2025-04-01"
+              },
+              {
+                "start": "2025-02-01",
+                "end": "2025-03-01"
+              }
+            ],
+            "coverage_window": null,
+            "coverage_status": {
+              "baseline": "unknown",
+              "target": "unknown"
+            },
+            "dimensions": [],
+            "filters": []
+          }
+        }
+      },
+      {
+        "id": "task_2",
+        "basis": [
+          "task_1"
+        ],
+        "reason": "购买用户数环比下滑，定位渠道",
+        "request": {
+          "kind": "dimension_compare",
+          "source": "custom_storefront",
+          "snapshot": "ba1bdf59202c43d6acdcb31be603ac6a",
+          "metric": "payers",
+          "metric_version": 1,
+          "window": {
+            "start": "2025-03-01",
+            "end": "2025-04-01"
+          },
+          "grain": "month",
+          "dimensions": [
+            "routes.channel"
+          ],
+          "filters": [],
+          "limit": 10,
+          "comparison": "mom",
+          "threshold": 20,
+          "minimum_observations": 2,
+          "event": null,
+          "profile": null
+        },
+        "fact_basis": [
+          "fact_0c60fe7555064cc7_1"
+        ],
+        "tool_call_id": "call_00_nnSkEYpiFCPG4dSISJ1S8767",
+        "result": {
+          "status": "ok",
+          "kind": "dimension_compare",
+          "source": "custom_storefront",
+          "snapshot": "ba1bdf59202c43d6acdcb31be603ac6a",
+          "metric": "payers",
+          "metric_version": 1,
+          "unit": "count",
+          "window": {
+            "start": "2025-03-01",
+            "end": "2025-04-01"
+          },
+          "comparison_window": {
+            "start": "2025-02-01",
+            "end": "2025-03-01"
+          },
+          "rows": [
+            {
+              "key": [
+                "partner"
+              ],
+              "value": "1",
+              "baseline": "1",
+              "change": "0",
+              "presence": "both"
+            },
+            {
+              "key": [
+                "web"
+              ],
+              "value": "0",
+              "baseline": "2",
+              "change": "-2",
+              "presence": "both"
+            }
+          ],
+          "evidence": [
+            {
+              "query_id": "80df8f42074f4b849c88485aefeaf491",
+              "snapshot_id": "ba1bdf59202c43d6acdcb31be603ac6a",
+              "source_id": "custom_storefront",
+              "source_revision": 1,
+              "sql_sha256": "152848470c3552ba3ce2712f5836babe537da83dcdfc0cb6b909a6e50e0c025a",
+              "rows": 1,
+              "elapsed_ms": 517.861,
+              "role": "baseline"
+            },
+            {
+              "query_id": "5aeb5dbe13f6403baf9ef39a5f78fe24",
+              "snapshot_id": "ba1bdf59202c43d6acdcb31be603ac6a",
+              "source_id": "custom_storefront",
+              "source_revision": 1,
+              "sql_sha256": "1af3801f11cc14a60302f60bf9c4a2ad1fd5c8367165a48dd2d8db7fe36c3382",
+              "rows": 1,
+              "elapsed_ms": 510.754,
+              "role": "target"
+            },
+            {
+              "query_id": "c673cf5e73464f3ea9bf0fd992f8fc50",
+              "snapshot_id": "ba1bdf59202c43d6acdcb31be603ac6a",
+              "source_id": "custom_storefront",
+              "source_revision": 1,
+              "sql_sha256": "16738d77d70ddbb01723b3f95fb327f013bb601ddbfc69a69e2ae46b698ff491",
+              "rows": 2,
+              "elapsed_ms": 522.632,
+              "role": "baseline_dimensions"
+            },
+            {
+              "query_id": "02f4f9aa2bc745119b6096bddbca9934",
+              "snapshot_id": "ba1bdf59202c43d6acdcb31be603ac6a",
+              "source_id": "custom_storefront",
+              "source_revision": 1,
+              "sql_sha256": "e34b0064697f5b665be3b3d0bb1d6800da379789f73dcbb5cbaa78db7bfcb1ff",
+              "rows": 2,
+              "elapsed_ms": 506.856,
+              "role": "target_dimensions"
+            }
+          ],
+          "limitations": [
+            "组别独立比较。去重、平均和比率的变化不等于整体贡献。",
+            "coverage_unknown_no_record_is_not_proof_of_zero"
+          ],
+          "scope": {
+            "source": "custom_storefront",
+            "snapshot": "ba1bdf59202c43d6acdcb31be603ac6a",
+            "metric": "payers",
+            "metric_version": 1,
+            "definition": {
+              "id": "payers",
+              "label": "购买用户数",
+              "description": "有购买事件的独立用户",
+              "fact": "activity",
+              "time": "activity.at",
+              "dimensions": [
+                "routes.channel",
+                "activity.kind"
+              ],
+              "filters": [],
+              "value": {
+                "op": "count_distinct",
+                "field": "activity.member",
+                "filters": [
+                  {
+                    "field": "activity.kind",
+                    "op": "eq",
+                    "value": "buy"
+                  }
+                ]
+              },
+              "other": null,
+              "combine": "identity",
+              "unit": "count",
+              "scale": 1,
+              "null_policy": "exclude",
+              "zero_denominator": "undefined",
+              "disclose": true
+            },
+            "target_window": {
+              "start": "2025-03-01",
+              "end": "2025-04-01"
+            },
+            "comparison_window": {
+              "start": "2025-02-01",
+              "end": "2025-03-01"
+            },
+            "execution_windows": [
+              {
+                "start": "2025-03-01",
+                "end": "2025-04-01"
+              },
+              {
+                "start": "2025-02-01",
+                "end": "2025-03-01"
+              }
+            ],
+            "coverage_window": null,
+            "coverage_status": {
+              "baseline": "unknown",
+              "target": "unknown",
+              "baseline_dimensions": "unknown",
+              "target_dimensions": "unknown"
+            },
+            "dimensions": [
+              "routes.channel"
+            ],
+            "filters": []
+          }
+        }
+      }
+    ],
+    "facts": [
+      {
+        "scope": {
+          "source": "custom_storefront",
+          "snapshot": "ba1bdf59202c43d6acdcb31be603ac6a",
+          "metric": "payers",
+          "metric_version": 1,
+          "definition": {
+            "id": "payers",
+            "label": "购买用户数",
+            "description": "有购买事件的独立用户",
+            "fact": "activity",
+            "time": "activity.at",
+            "dimensions": [
+              "routes.channel",
+              "activity.kind"
+            ],
+            "filters": [],
+            "value": {
+              "op": "count_distinct",
+              "field": "activity.member",
+              "filters": [
+                {
+                  "field": "activity.kind",
+                  "op": "eq",
+                  "value": "buy"
+                }
+              ]
+            },
+            "other": null,
+            "combine": "identity",
+            "unit": "count",
+            "scale": 1,
+            "null_policy": "exclude",
+            "zero_denominator": "undefined",
+            "disclose": true
+          },
+          "target_window": {
+            "start": "2025-03-01",
+            "end": "2025-04-01"
+          },
+          "comparison_window": {
+            "start": "2025-02-01",
+            "end": "2025-03-01"
+          },
+          "execution_windows": [
+            {
+              "start": "2025-03-01",
+              "end": "2025-04-01"
+            },
+            {
+              "start": "2025-02-01",
+              "end": "2025-03-01"
+            }
+          ],
+          "coverage_window": null,
+          "coverage_status": {
+            "baseline": "unknown",
+            "target": "unknown"
+          },
+          "dimensions": [],
+          "filters": []
+        },
+        "fact_id": "fact_0c60fe7555064cc7_1",
+        "run_id": "0c60fe7555064cc7b533a6008a697b9a",
+        "task_id": "task_1",
+        "source": "custom_storefront",
+        "snapshot": "ba1bdf59202c43d6acdcb31be603ac6a",
+        "window": {
+          "start": "2025-03-01",
+          "end": "2025-04-01"
+        },
+        "metric": "payers",
+        "metric_version": 1,
+        "comparison_window": {
+          "start": "2025-02-01",
+          "end": "2025-03-01"
+        },
+        "unit": "count",
+        "dimensions": [],
+        "rows": [
+          {
+            "key": [
+              "total"
+            ],
+            "value": "1",
+            "baseline": "3",
+            "change": "-2",
+            "change_percent": "-200/3",
+            "anomaly": null
+          }
+        ],
+        "derived": [
+          {
+            "row": 0,
+            "source_values": [
+              "baseline",
+              "value"
+            ],
+            "change": "-2",
+            "relative_percent": "-200/3",
+            "denominator": "absolute_baseline",
+            "undefined": null
+          }
+        ],
+        "evidence": [
+          {
+            "query_id": "d627578b496d4178b7d049a2c6a766d3",
+            "snapshot_id": "ba1bdf59202c43d6acdcb31be603ac6a",
+            "source_id": "custom_storefront",
+            "source_revision": 1,
+            "sql_sha256": "152848470c3552ba3ce2712f5836babe537da83dcdfc0cb6b909a6e50e0c025a",
+            "rows": 1,
+            "elapsed_ms": 670.784,
+            "role": "baseline"
+          },
+          {
+            "query_id": "c02aea84a2934257b8464c9f40ed4cad",
+            "snapshot_id": "ba1bdf59202c43d6acdcb31be603ac6a",
+            "source_id": "custom_storefront",
+            "source_revision": 1,
+            "sql_sha256": "1af3801f11cc14a60302f60bf9c4a2ad1fd5c8367165a48dd2d8db7fe36c3382",
+            "rows": 1,
+            "elapsed_ms": 506.334,
+            "role": "target"
+          }
+        ],
+        "query_ids": [
+          "d627578b496d4178b7d049a2c6a766d3",
+          "c02aea84a2934257b8464c9f40ed4cad"
+        ]
+      },
+      {
+        "scope": {
+          "source": "custom_storefront",
+          "snapshot": "ba1bdf59202c43d6acdcb31be603ac6a",
+          "metric": "payers",
+          "metric_version": 1,
+          "definition": {
+            "id": "payers",
+            "label": "购买用户数",
+            "description": "有购买事件的独立用户",
+            "fact": "activity",
+            "time": "activity.at",
+            "dimensions": [
+              "routes.channel",
+              "activity.kind"
+            ],
+            "filters": [],
+            "value": {
+              "op": "count_distinct",
+              "field": "activity.member",
+              "filters": [
+                {
+                  "field": "activity.kind",
+                  "op": "eq",
+                  "value": "buy"
+                }
+              ]
+            },
+            "other": null,
+            "combine": "identity",
+            "unit": "count",
+            "scale": 1,
+            "null_policy": "exclude",
+            "zero_denominator": "undefined",
+            "disclose": true
+          },
+          "target_window": {
+            "start": "2025-03-01",
+            "end": "2025-04-01"
+          },
+          "comparison_window": {
+            "start": "2025-02-01",
+            "end": "2025-03-01"
+          },
+          "execution_windows": [
+            {
+              "start": "2025-03-01",
+              "end": "2025-04-01"
+            },
+            {
+              "start": "2025-02-01",
+              "end": "2025-03-01"
+            }
+          ],
+          "coverage_window": null,
+          "coverage_status": {
+            "baseline": "unknown",
+            "target": "unknown",
+            "baseline_dimensions": "unknown",
+            "target_dimensions": "unknown"
+          },
+          "dimensions": [
+            "routes.channel"
+          ],
+          "filters": []
+        },
+        "fact_id": "fact_0c60fe7555064cc7_2",
+        "run_id": "0c60fe7555064cc7b533a6008a697b9a",
+        "task_id": "task_2",
+        "source": "custom_storefront",
+        "snapshot": "ba1bdf59202c43d6acdcb31be603ac6a",
+        "window": {
+          "start": "2025-03-01",
+          "end": "2025-04-01"
+        },
+        "metric": "payers",
+        "metric_version": 1,
+        "comparison_window": {
+          "start": "2025-02-01",
+          "end": "2025-03-01"
+        },
+        "unit": "count",
+        "dimensions": [
+          "routes.channel"
+        ],
+        "rows": [
+          {
+            "key": [
+              "partner"
+            ],
+            "value": "1",
+            "baseline": "1",
+            "change": "0",
+            "presence": "both"
+          },
+          {
+            "key": [
+              "web"
+            ],
+            "value": "0",
+            "baseline": "2",
+            "change": "-2",
+            "presence": "both"
+          }
+        ],
+        "derived": [
+          {
+            "row": 0,
+            "source_values": [
+              "baseline",
+              "value"
+            ],
+            "change": "0",
+            "relative_percent": "0",
+            "denominator": "absolute_baseline",
+            "undefined": null
+          },
+          {
+            "row": 1,
+            "source_values": [
+              "baseline",
+              "value"
+            ],
+            "change": "-2",
+            "relative_percent": "-100",
+            "denominator": "absolute_baseline",
+            "undefined": null
+          }
+        ],
+        "evidence": [
+          {
+            "query_id": "80df8f42074f4b849c88485aefeaf491",
+            "snapshot_id": "ba1bdf59202c43d6acdcb31be603ac6a",
+            "source_id": "custom_storefront",
+            "source_revision": 1,
+            "sql_sha256": "152848470c3552ba3ce2712f5836babe537da83dcdfc0cb6b909a6e50e0c025a",
+            "rows": 1,
+            "elapsed_ms": 517.861,
+            "role": "baseline"
+          },
+          {
+            "query_id": "5aeb5dbe13f6403baf9ef39a5f78fe24",
+            "snapshot_id": "ba1bdf59202c43d6acdcb31be603ac6a",
+            "source_id": "custom_storefront",
+            "source_revision": 1,
+            "sql_sha256": "1af3801f11cc14a60302f60bf9c4a2ad1fd5c8367165a48dd2d8db7fe36c3382",
+            "rows": 1,
+            "elapsed_ms": 510.754,
+            "role": "target"
+          },
+          {
+            "query_id": "c673cf5e73464f3ea9bf0fd992f8fc50",
+            "snapshot_id": "ba1bdf59202c43d6acdcb31be603ac6a",
+            "source_id": "custom_storefront",
+            "source_revision": 1,
+            "sql_sha256": "16738d77d70ddbb01723b3f95fb327f013bb601ddbfc69a69e2ae46b698ff491",
+            "rows": 2,
+            "elapsed_ms": 522.632,
+            "role": "baseline_dimensions"
+          },
+          {
+            "query_id": "02f4f9aa2bc745119b6096bddbca9934",
+            "snapshot_id": "ba1bdf59202c43d6acdcb31be603ac6a",
+            "source_id": "custom_storefront",
+            "source_revision": 1,
+            "sql_sha256": "e34b0064697f5b665be3b3d0bb1d6800da379789f73dcbb5cbaa78db7bfcb1ff",
+            "rows": 2,
+            "elapsed_ms": 506.856,
+            "role": "target_dimensions"
+          }
+        ],
+        "query_ids": [
+          "80df8f42074f4b849c88485aefeaf491",
+          "5aeb5dbe13f6403baf9ef39a5f78fe24",
+          "c673cf5e73464f3ea9bf0fd992f8fc50",
+          "02f4f9aa2bc745119b6096bddbca9934"
+        ]
+      }
+    ],
+    "strategy": {
+      "issue": {
+        "text": "三月购买用户由三降至一，环比明显下滑，需定位渠道成因",
+        "basis": [
+          "fact_0c60fe7555064cc7_1"
+        ]
+      },
+      "judgment": {
+        "text": "下滑集中在web渠道（由二降至零），partner渠道持平，总量降幅几乎全部来自web",
+        "basis": [
+          "fact_0c60fe7555064cc7_1",
+          "fact_0c60fe7555064cc7_2"
+        ]
+      },
+      "hypothesis": "web渠道购买者归零可能源于流量质量或下单环节变化，但样本极小，需查证而非下定论",
+      "missing_data": [
+        "web渠道分日活跃访客与转化率明细",
+        "web各落地页/活动与事件标记对应关系",
+        "partner渠道量级以判断其能否缓冲"
+      ],
+      "actions": [
+        {
+          "action": "先核查web渠道活跃访客与购买转化率分解，确认是流量下降还是转化断裂",
+          "owner": "增长分析负责人",
+          "cadence": "每周复核至趋势稳定",
+          "priority": "high",
+          "monitoring": "purchase_rate",
+          "basis": [
+            "fact_0c60fe7555064cc7_2"
+          ]
+        },
+        {
+          "action": "补齐事件标记与渠道维度对照，排除统计口径差异",
+          "owner": "数据工程负责人",
+          "cadence": "一次性交付后按月校验",
+          "priority": "medium",
+          "monitoring": "active_shoppers",
+          "basis": [
+            "fact_0c60fe7555064cc7_1",
+            "fact_0c60fe7555064cc7_2"
+          ]
+        }
+      ],
+      "hypothesis_status": "unresolved",
+      "markdown": "## 已验证数据事实\n- ［证据 1］ 购买用户数 · 总体 3 → 1（变化 -2，相对变化 约 -66.67%）。本期 2025-03-01 至 2025-04-01（不含结束日），基期 2025-02-01 至 2025-03-01（不含结束日）。查询 `d627578b496d4178b7d049a2c6a766d3`、`c02aea84a2934257b8464c9f40ed4cad`。\n- ［证据 2］ 购买用户数 · partner 1 → 1（变化 0，相对变化 0%）；web 2 → 0（变化 -2，相对变化 -100%）。本期 2025-03-01 至 2025-04-01（不含结束日），基期 2025-02-01 至 2025-03-01（不含结束日）。查询 `80df8f42074f4b849c88485aefeaf491`、`5aeb5dbe13f6403baf9ef39a5f78fe24`、`c673cf5e73464f3ea9bf0fd992f8fc50`、`02f4f9aa2bc745119b6096bddbca9934`。\n\n## 经营发现与判断\n- **发现** 三月购买用户由三降至一，环比明显下滑，需定位渠道成因［证据 1］\n- **判断** 下滑集中在web渠道（由二降至零），partner渠道持平，总量降幅几乎全部来自web［证据 1］［证据 2］\n\n## 待验证假设\nweb渠道购买者归零可能源于流量质量或下单环节变化，但样本极小，需查证而非下定论\n\n## 建议行动\n- **高优先级** 先核查web渠道活跃访客与购买转化率分解，确认是流量下降还是转化断裂［证据 2］。负责人 增长分析负责人。频率 每周复核至趋势稳定。监控指标 购买转化率。\n- **中优先级** 补齐事件标记与渠道维度对照，排除统计口径差异［证据 1］［证据 2］。负责人 数据工程负责人。频率 一次性交付后按月校验。监控指标 活跃访客。\n\n## 数据和证据限制\n- 部分事实的数据覆盖未声明，数值仅表示已提供记录的观察结果，不能证明期间数据完整。\n- web渠道分日活跃访客与转化率明细\n- web各落地页/活动与事件标记对应关系\n- partner渠道量级以判断其能否缓冲\n- 描述性比较只能定位需核查的现象。行动由负责人审核。"
+    },
+    "limitations": [
+      "行动为人工审批建议。描述性结果无法证明业务因果。"
+    ],
+    "report_status": "complete",
+    "strategy_origin": "autonomous_model",
+    "completion": {
+      "ready": true,
+      "missing": [],
+      "task_ids": [
+        "task_1",
+        "task_2"
+      ]
+    },
+    "requirements": [
+      {
+        "kind": "compare",
+        "metric": "payers",
+        "dimensions": [],
+        "comparison": "mom",
+        "grain": "month",
+        "when": "always"
+      },
+      {
+        "kind": "dimension_compare",
+        "metric": "payers",
+        "dimensions": [
+          "routes.channel"
+        ],
+        "comparison": "mom",
+        "grain": "month",
+        "when": "decline"
+      }
+    ],
+    "turns": [
+      {
+        "turn": 1,
+        "phase": "plan",
+        "decision": "plan",
+        "analysis_requests_left": 3,
+        "model_requests_left": 5,
+        "tools_left": 8,
+        "queries_left": 20,
+        "tool": {
+          "kind": "compare",
+          "metric": "payers",
+          "dimensions": [],
+          "basis": []
+        },
+        "tools": [
+          {
+            "kind": "compare",
+            "metric": "payers",
+            "dimensions": [],
+            "basis": []
+          }
+        ]
+      },
+      {
+        "turn": 2,
+        "phase": "analysis",
+        "decision": "analyze",
+        "analysis_requests_left": 2,
+        "model_requests_left": 4,
+        "tools_left": 7,
+        "queries_left": 18,
+        "tool": {
+          "kind": "dimension_compare",
+          "metric": "payers",
+          "dimensions": [
+            "routes.channel"
+          ],
+          "basis": [
+            "task_1"
+          ]
+        },
+        "tools": [
+          {
+            "kind": "dimension_compare",
+            "metric": "payers",
+            "dimensions": [
+              "routes.channel"
+            ],
+            "basis": [
+              "task_1"
+            ]
+          }
+        ]
+      },
+      {
+        "turn": 3,
+        "phase": "report",
+        "decision": "strategy_verified",
+        "analysis_requests_left": 1,
+        "model_requests_left": 3,
+        "tools_left": 6,
+        "queries_left": 14
+      }
+    ]
+  }
+}
