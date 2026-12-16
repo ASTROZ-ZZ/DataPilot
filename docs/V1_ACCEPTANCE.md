@@ -1,6 +1,6 @@
-# DataPilot V1.0 技术交付候选版
+# DataPilot V1.0 最终产品验收记录
 
-2026-12-16，P5-02 review，正式验收 18/19。F2、F5、F6 技术交付记录如下，保留负责人最终验收。
+2026-12-17，负责人正式批准本地单用户 V1.0 产品交付：`P5-02` 标记 `done`，正式任务验收 **19/19**，F2、F5、F6 全部标记 `done`。以下完整保留各阶段原始技术交付、失败诊断与最终真实模型复验记录。
 
 ## 产品能力
 
@@ -43,4 +43,19 @@ README、TECHNICAL_REPORT、PROJECT_GUIDE、TASKS 已同步。参考及许可证
 使用 `.env` 的 DeepSeek（`deepseek / deepseek-flash`，生效来源为环境变量，无工作区本地覆盖）对冻结合成电商问题复验，必需指标 `payers` 与 `purchase_rate` 由确定性计划补全保留。本轮共消耗 8 次真实 API 请求（授权上限 10 次，扩展台账累计 68/76、剩余 8 次），三次运行完整保留：
 - **Run 1（浏览器，`b84786ff83cb461f9b142d43e686d9fb`）**：2 请求、4 SQL，确定性补全成功执行 `payers` 与 `purchase_rate` 总体对比，第 2 轮跟进响应格式无效触发 `model_invalid_response`（`partial`）。
 - **Run 2（浏览器，`cc4613a2e37e434cac62534cf47c50a6`）**：3 请求、12 SQL，完整覆盖两项指标总体与渠道拆解共 4 个任务；报告请求触及 512 输出 tokens 截断，随后唯一预留修复请求因冗余反馈超出 6144 B 线上限在本地钩子被拒（`partial`，未发出第 4 次网络请求）。
-- **局部修复与 Run 3（`367c18f721c44428b1c4b861407cae26`）**：仅对 `report_truncated` 压缩修复提示（离线回放 6044 B → 5833 B，`test_v1_completion.py` 验证通过，全量回归 `380 passed, 11 skipped`）。修复后经同一 `ApplicationService.analyst` 入口执行 Run 3 一次完成（`completed / complete`）：3 请求、12 SQL、4 事实，`autonomous_model`，结果与独立 DuckDB 核算 100% 一致（购买用户 `3 → 1`，`web 2 → 0`、`partner 1 → 1`；购买转化率 `75% → 25%`，`web 100% → 0%`、`partner 50% → 50%`）。本轮费用估算 US\$0.005443536（P5 累计 555 请求、US\$0.182701680）。证据见 [Run 3 报告](../benchmarks/v1/live-final-run3.md) 与 [运行记录](../benchmarks/v1/live-final-run3.json)。三项核心功能均已通过真实模型验证，提交 V1.0（P5-02）最终验收申请（负责人确认前保持 `review`）。
+- **局部修复与 Run 3（`367c18f721c44428b1c4b861407cae26`）**：仅对 `report_truncated` 压缩修复提示（离线回放 6044 B → 5833 B，`test_v1_completion.py` 验证通过，全量回归 `380 passed, 11 skipped`）。修复后经同一 `ApplicationService.analyst` 入口执行 Run 3 一次完成（`completed / complete`）：3 请求、12 SQL、4 事实，`autonomous_model`，结果与独立 DuckDB 核算 100% 一致（购买用户 `3 → 1`，`web 2 → 0`、`partner 1 → 1`；购买转化率 `75% → 25%`，`web 100% → 0%`、`partner 50% → 50%`）。本轮费用估算 US\$0.005443536（P5 累计 555 请求、US\$0.182701680）。证据见 [Run 3 报告](../benchmarks/v1/live-final-run3.md) 与 [运行记录](../benchmarks/v1/live-final-run3.json)。
+
+## 负责人最终验收批准与已知限制（2026-12-17）
+
+项目负责人审阅真实 DeepSeek 复验（`6bbc1da`）及 SaaS 产品化界面全链路检查（`629b18d`）后，确认以下三项核心功能均已通过：
+1. **自然语言商业分析**：真实 DeepSeek 理解业务问题、自主规划并调用工具执行受控 SQL，数值与独立 DuckDB/SQLite 核算完全一致。
+2. **多指标分析需求覆盖**：确定性需求保留与计划补全解决必需指标遗漏问题，明确要求的指标（`payers`、`purchase_rate`）及其渠道跟进均完整覆盖。
+3. **Agent 自主经营诊断与有证据策略报告**：依据中间结果自主追加拆解，生成含真实查询证据、Query ID、行动建议与监控指标的策略报告，明确区分数据事实、经营判断与待验证假设。
+
+**正式验收结论**：批准 DataPilot 作为**本地单用户 V1.0 产品**正式交付，`P5-02` 及 `F2`、`F5`、`F6` 均标记为 `done`，正式任务完成度 **19/19**。
+
+**已确认并接受的已知限制**：
+- 最终成功的真实模型运行（Run 3）在浏览器子代理配额耗尽后通过与网页端一致的 `ApplicationService.analyst` 后端服务入口完成（浏览器内真实触发的 Run 1/Run 2 历史记录原样保留）。
+- 未启动本机 ClickHouse 服务时，11 项 ClickHouse 集成测试按设计跳过（`380 passed, 11 skipped`；含本机 ClickHouse 的 `383/383` 全量通过记录保留于 F6）。
+- 真实大模型输出仍存在偶发格式或长度波动的可能，系统通过受控契约、预算与证据校验门禁失败关闭（降级为 `partial` 而不输出伪造或未验证的完整报告）。
+- 当前交付范围为本地单用户环境（同 UID 只读查询子进程，默认本地零外发；Docker 容器实际运行保持 `deferred`；仓库开源分发许可证待负责人后续指定）。
