@@ -26,6 +26,7 @@ from datapilot.studio.completion import (
     CompletionBudget,
     RequiredAnalysis,
     completion_check,
+    explicit_metrics,
     goal_checks,
     missing_analyses,
     validate_strategy,
@@ -57,6 +58,7 @@ class AnalysisInput(Definition):
     question: Text
     window: WindowSpec
     event: EventSpec | None = None
+    required_metrics: tuple[Identifier, ...] = Field(default=(), max_length=4)
 
 
 class TaskProposal(Definition):
@@ -250,6 +252,10 @@ def run_analysis(
         raise StudioError(
             "missing_metric", "This source has no authorized analysis metrics."
         )
+    if not set(request.required_metrics) <= permitted.keys():
+        raise StudioError(
+            "permission_denied", "Required metric is outside authorized catalog."
+        )
     goal = goal_checks(request.question)
     signature = request.model_dump_json()
     if completion_budget:
@@ -290,7 +296,7 @@ def run_analysis(
             sha256(
                 f"{request.model_dump_json()}:completion-{version}:{cap}".encode()
             ).hexdigest()
-            for cap in range(6, 11)
+            for cap in range(5, 11)
             for version in ("v1", "v2")
         }:
             return _report(state, request, state.get("mode", "offline"))
@@ -508,6 +514,9 @@ def run_analysis(
                 "Use when=decline only for a decline-conditioned follow-up of the same compared metric. "
                 "Use registered IDs and dimensions. Do not add a separate first-task object."
             )
+            prompt += " Required registered metric IDs: " + ", ".join(
+                request.required_metrics
+            )
             feedback = state_["report_feedback"]
         else:
             tool = _TASK
@@ -593,6 +602,16 @@ def run_analysis(
                 requirements = [item.executable() for item in plan.requirements]
                 for item in requirements:
                     validate_capability(item)
+                missing_metrics = (
+                    explicit_metrics(request.question, permitted)
+                    | set(request.required_metrics)
+                ) - {item.metric for item in requirements}
+                if missing_metrics:
+                    raise StudioError(
+                        "model_contract",
+                        "Include explicitly requested registered metrics: "
+                        + ", ".join(sorted(missing_metrics)),
+                    )
                 first = requirements[0]
                 if (
                     first.dimensions
@@ -688,6 +707,9 @@ def run_analysis(
                     "code": str(code),
                     "tool": tool.name,
                     "errors": details,
+                    "required_metric_ids": sorted(
+                        explicit_metrics(request.question, permitted)
+                    ),
                     "correction": (
                         "Cite observed fact IDs, omit raw figures or use a cited {{fact_id}} placeholder."
                         if reporting and fact_references

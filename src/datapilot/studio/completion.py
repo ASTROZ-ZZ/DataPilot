@@ -29,8 +29,8 @@ class CompletionBudget:
     model_requests: int = 6
 
     def __post_init__(self):
-        if not 6 <= self.model_requests <= 10:
-            raise ValueError("Completion requires a model budget of 6–10 requests.")
+        if not 5 <= self.model_requests <= 10:
+            raise ValueError("Completion requires a model budget of 5–10 requests.")
 
     @property
     def exploration(self):
@@ -88,6 +88,15 @@ def goal_checks(question):
         "comparison_kind": "yoy"
         if re.search(r"同比|year.over.year", question, re.I)
         else None,
+    }
+
+
+def explicit_metrics(question, catalog):
+    """Match registered names literally. Interpretation of synonyms stays model-owned."""
+    return {
+        key
+        for key, spec in catalog.items()
+        if key in question or spec["label"] in question
     }
 
 

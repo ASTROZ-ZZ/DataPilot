@@ -1,0 +1,198 @@
+[
+  {
+    "run_id": "96c4832f43064879a16f48564e13efad",
+    "source": "custom_storefront",
+    "elapsed": 0.0,
+    "snapshot": "ba1bdf59202c43d6acdcb31be603ac6a",
+    "question": "三月购买用户变动对运营意味着什么？先和上月比，若下滑请定位渠道并建议如何查证。"
+  },
+  {
+    "run_id": "96c4832f43064879a16f48564e13efad",
+    "source": "custom_storefront",
+    "elapsed": 0.366,
+    "turn": {
+      "turn": 1,
+      "phase": "plan",
+      "decision": "inflight",
+      "analysis_requests_left": 2,
+      "model_requests_left": 4,
+      "tools_left": 8,
+      "queries_left": 20
+    },
+    "sql": 0,
+    "facts": 0,
+    "tasks": 0,
+    "completion": {
+      "ready": false,
+      "missing": [
+        "declared_plan"
+      ],
+      "task_ids": []
+    },
+    "bytes": 3036,
+    "digest": "47f0fda144ee47554eec5436f7f273b65eb36c80de3552b4712afb70cc071eaa",
+    "receipts": [],
+    "tool": "plan"
+  },
+  {
+    "run_id": "96c4832f43064879a16f48564e13efad",
+    "source": "custom_storefront",
+    "elapsed": 1.218,
+    "usage": {
+      "input_tokens": 1021,
+      "output_tokens": 58,
+      "cache_hit_tokens": 0,
+      "fee_estimate_usd": "0.0003759",
+      "http_statuses": [
+        200
+      ],
+      "request_sizes": [
+        3036
+      ]
+    },
+    "finish": "tool_calls",
+    "calls": [
+      {
+        "id": "call_00_Ozmcn0REqc3FguiL7jlc0813",
+        "name": "plan",
+        "structure": {
+          "requirements": [
+            {
+              "kind": "compare",
+              "metric": "payers",
+              "comparison": "mom",
+              "grain": "month"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "run_id": "96c4832f43064879a16f48564e13efad",
+    "source": "custom_storefront",
+    "elapsed": 1.231,
+    "turn": {
+      "turn": 2,
+      "phase": "plan",
+      "decision": "inflight",
+      "analysis_requests_left": 1,
+      "model_requests_left": 3,
+      "tools_left": 8,
+      "queries_left": 20
+    },
+    "sql": 0,
+    "facts": 0,
+    "tasks": 0,
+    "completion": {
+      "ready": false,
+      "missing": [
+        "declared_plan"
+      ],
+      "task_ids": []
+    },
+    "bytes": 3254,
+    "digest": "ae99901c7ddeebbf5ceb69287ab4b767c5e406f8f261a8cbf8cc145aec6b4713",
+    "receipts": [],
+    "tool": "plan"
+  },
+  {
+    "run_id": "96c4832f43064879a16f48564e13efad",
+    "source": "custom_storefront",
+    "elapsed": 2.005,
+    "usage": {
+      "input_tokens": 1069,
+      "output_tokens": 220,
+      "cache_hit_tokens": 896,
+      "fee_estimate_usd": "0.000321276",
+      "http_statuses": [
+        200
+      ],
+      "request_sizes": [
+        3254
+      ]
+    },
+    "finish": "tool_calls",
+    "calls": [
+      {
+        "id": "call_00_hvzhuBhBobdIoCPhkg991725",
+        "name": "plan",
+        "structure": {
+          "requirements": [
+            {
+              "kind": "compare",
+              "metric": "payers",
+              "dimensions": [
+                "routes.channel",
+                "activity.kind"
+              ],
+              "comparison": "mom",
+              "grain": "month",
+              "when": "always"
+            },
+            {
+              "kind": "dimension_compare",
+              "metric": "payers",
+              "dimensions": [
+                "routes.channel"
+              ],
+              "comparison": "mom",
+              "grain": "month",
+              "when": "decline"
+            },
+            {
+              "kind": "dimension_compare",
+              "metric": "purchase_rate",
+              "dimensions": [
+                "routes.channel"
+              ],
+              "comparison": "mom",
+              "grain": "month",
+              "when": "decline"
+            },
+            {
+              "kind": "breakdown",
+              "metric": "purchase_rate",
+              "dimensions": [
+                "routes.channel",
+                "activity.kind"
+              ],
+              "comparison": "mom",
+              "grain": "month",
+              "when": "decline"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "run_id": "96c4832f43064879a16f48564e13efad",
+    "source": "custom_storefront",
+    "elapsed": 2.015,
+    "status": "failed",
+    "stop": "model_contract",
+    "sql": 0,
+    "facts": 0,
+    "turns": [
+      {
+        "turn": 1,
+        "phase": "plan",
+        "decision": "model_contract",
+        "analysis_requests_left": 2,
+        "model_requests_left": 4,
+        "tools_left": 8,
+        "queries_left": 20
+      },
+      {
+        "turn": 2,
+        "phase": "plan",
+        "decision": "model_contract",
+        "analysis_requests_left": 1,
+        "model_requests_left": 3,
+        "tools_left": 8,
+        "queries_left": 20
+      }
+    ]
+  }
+]

@@ -1,0 +1,50 @@
+{
+  "run_id": "96c4832f43064879a16f48564e13efad",
+  "status": "failed",
+  "stop_reason": "model_contract",
+  "source": "custom_storefront",
+  "snapshot": "ba1bdf59202c43d6acdcb31be603ac6a",
+  "window": {
+    "start": "2025-03-01",
+    "end": "2025-04-01"
+  },
+  "mode": "deepseek",
+  "model_calls": 2,
+  "query_calls": 0,
+  "tasks": [],
+  "facts": [],
+  "strategy": {},
+  "limitations": [
+    "行动为人工审批建议。描述性结果无法证明业务因果。"
+  ],
+  "report_status": "failed",
+  "strategy_origin": "autonomous_model",
+  "completion": {
+    "ready": false,
+    "missing": [
+      "declared_plan"
+    ],
+    "task_ids": []
+  },
+  "requirements": [],
+  "turns": [
+    {
+      "turn": 1,
+      "phase": "plan",
+      "decision": "model_contract",
+      "analysis_requests_left": 2,
+      "model_requests_left": 4,
+      "tools_left": 8,
+      "queries_left": 20
+    },
+    {
+      "turn": 2,
+      "phase": "plan",
+      "decision": "model_contract",
+      "analysis_requests_left": 1,
+      "model_requests_left": 3,
+      "tools_left": 8,
+      "queries_left": 20
+    }
+  ]
+}
