@@ -8,6 +8,30 @@ from datapilot.product import LIVE_EXAMPLES, NYC_END, NYC_QUESTIONS, ProductErro
 from datapilot.semantic.evidence import format_value, limitation_text, markdown_report
 from datapilot.semantic.registry import SemanticError, load_registry
 from datapilot.service import ApplicationService
+from datapilot.studio.model_config import inspect_model_status
+from datapilot.studio.ui import inject_workbench_style
+
+_PAGES = [
+    "AI Analyst",
+    "Quick Start",
+    "Model Settings",
+    "Data Studio",
+    "Metric Studio",
+    "Dashboard Studio",
+    "Strategy Advisor",
+    "Automation & Reports",
+]
+
+_PAGE_LABELS = {
+    "AI Analyst": "📊 AI 商业分析工作台",
+    "Quick Start": "🚀 快速开始 (新用户向导)",
+    "Model Settings": "⚙️ 模型设置",
+    "Data Studio": "🗄️ Data Studio (多表/快照)",
+    "Metric Studio": "📐 Metric Studio (指标中心)",
+    "Dashboard Studio": "📊 Dashboard Studio (看板)",
+    "Strategy Advisor": "💡 Strategy Advisor (策略)",
+    "Automation & Reports": "📑 Automation & Reports",
+}
 
 
 def chart(points, *, trend=False) -> go.Figure:
@@ -15,7 +39,12 @@ def chart(points, *, trend=False) -> go.Figure:
     y = [float(value) if value is not None else None for value in values]
     if trend:
         figure = go.Figure(
-            go.Scatter(x=labels, y=y, mode="lines+markers", line={"color": "#057a71"})
+            go.Scatter(
+                x=labels,
+                y=y,
+                mode="lines+markers",
+                line={"color": "#0f766e", "width": 2.5},
+            )
         )
     else:
         figure = go.Figure(
@@ -23,7 +52,7 @@ def chart(points, *, trend=False) -> go.Figure:
                 x=labels,
                 y=y,
                 marker_color=[
-                    "#be4b42" if value is not None and value < 0 else "#057a71"
+                    "#be4b42" if value is not None and value < 0 else "#0f766e"
                     for value in y
                 ],
             )
@@ -135,20 +164,43 @@ def show_product(result):
 
 
 def main() -> None:
-    st.set_page_config(page_title="DataPilot · 商业分析", layout="wide")
-    st.title("DataPilot 商业分析")
+    st.set_page_config(page_title="DataPilot · AI 商业分析平台", layout="wide")
+    inject_workbench_style()
+    st.title("DataPilot · AI 商业分析与经营决策平台")
+
     service = ApplicationService.from_env()
+    store = service.studio()
+    model_status = inspect_model_status(store)
+    custom_sources = store.sources()
+
+    requested_page = st.session_state.pop("nav_page", None)
+    if requested_page in _PAGES:
+        st.session_state["workspace_nav_radio"] = requested_page
+
     page = st.sidebar.radio(
-        "工作区",
-        [
-            "AI Analyst",
-            "Data Studio",
-            "Metric Studio",
-            "Dashboard Studio",
-            "Strategy Advisor",
-            "Automation & Reports",
-        ],
+        "功能导航",
+        _PAGES,
+        format_func=_PAGE_LABELS.__getitem__,
+        key="workspace_nav_radio",
     )
+
+    model_badge = (
+        f"模型：{model_status.provider} ({model_status.model})"
+        if model_status.configured
+        else "模式：本地确定性分析"
+    )
+    st.sidebar.caption(f"{model_badge} · 自有数据集：{len(custom_sources)} 个")
+
+    if page == "Quick Start":
+        from datapilot.studio.ui import quick_start_studio
+
+        quick_start_studio(service)
+        return
+    if page == "Model Settings":
+        from datapilot.studio.ui import model_settings_studio
+
+        model_settings_studio(service)
+        return
     if page == "Strategy Advisor":
         from datapilot.studio.ui import strategy_studio
 
@@ -167,17 +219,49 @@ def main() -> None:
     if page in {"Data Studio", "Metric Studio"}:
         from datapilot.studio.ui import data_studio, metric_studio
 
-        (data_studio if page == "Data Studio" else metric_studio)(service.studio())
+        (data_studio if page == "Data Studio" else metric_studio)(store)
         return
-    if st.sidebar.checkbox("分析自定义数据源"):
+    if st.sidebar.checkbox("高级：自定义算子 JSON 调试"):
         from datapilot.studio.ui import operator_studio
 
         operator_studio(service)
         return
-    sources = service.sources()
-    source = st.sidebar.selectbox(
-        "数据源", list(sources), format_func=sources.__getitem__
+
+    builtin_sources = service.sources()
+    all_sources = {
+        **builtin_sources,
+        **{k: f"📁 自有数据 · {v}" for k, v in custom_sources.items()},
+    }
+    source_keys = list(all_sources)
+    preferred_source = st.session_state.get("active_source")
+    default_source_idx = (
+        source_keys.index(preferred_source) if preferred_source in source_keys else 0
     )
+    source = st.sidebar.selectbox(
+        "数据源",
+        source_keys,
+        index=default_source_idx,
+        format_func=all_sources.__getitem__,
+    )
+    st.session_state["active_source"] = source
+
+    if source in custom_sources:
+        from datapilot.studio.ui import unified_custom_workbench
+
+        unified_custom_workbench(service, source)
+        return
+
+    st.markdown(
+        f"""
+        <div class="dp-hero">
+            <h4>👋 欢迎使用 DataPilot 商业分析工作台</h4>
+            <p>当前正在浏览内置演示数据源（<strong>{builtin_sources[source]}</strong>）。
+            若要分析您自己的 CSV / XLSX / Parquet 数据，请使用左侧或下方的 <strong>「🚀 快速开始」</strong> 一站式完成数据接入、指标推荐、可交互 BI 看板与经营策略报告。</p>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
     engine = st.sidebar.selectbox(
         "查询引擎", service.engines(source), key=f"engine-{source}"
     )
@@ -258,6 +342,27 @@ def main() -> None:
     current = st.session_state.get("previous_report")
     if current and current[0] == scope:
         show_product(current[2])
+
+    st.divider()
+    q_col1, q_col2, q_col3 = st.columns(3)
+    if q_col1.button("🚀 快速开始：上传自有数据集", type="primary", key="home-goto-qs"):
+        st.session_state["nav_page"] = "Quick Start"
+        st.rerun()
+    if q_col2.button("⚙️ 配置 AI 模型与连接测试", key="home-goto-ms"):
+        st.session_state["nav_page"] = "Model Settings"
+        st.rerun()
+    if custom_sources:
+        first_custom = next(iter(custom_sources))
+        if q_col3.button(
+            f"📁 切换到我的数据：{custom_sources[first_custom]}",
+            key="home-goto-custom",
+        ):
+            st.session_state["active_source"] = first_custom
+            st.rerun()
+    else:
+        q_col3.caption(
+            "提示：上传 CSV / XLSX / Parquet 后可自动推荐指标并生成 BI 看板。"
+        )
 
 
 main()

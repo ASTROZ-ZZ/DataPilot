@@ -508,8 +508,17 @@ def paid_model(store, source, question, purpose, key, limit, *, completed_calls=
         raise StudioError(
             "model_configuration", "The authorized expansion ledger is unavailable."
         )
+    from datapilot.studio.model_config import resolve_model_settings
+
     permit = permit_for(store, source, question)
-    settings = ModelSettings.from_env(provider="deepseek")
+    ws_settings, ws_status = resolve_model_settings(store)
+    settings = (
+        ws_settings
+        if ws_settings is not None
+        and ws_status.active_source == "workspace"
+        and ws_settings.provider == "deepseek"
+        else ModelSettings.from_env(provider="deepseek")
+    )
     with ExpansionLedger(LEDGER) as ledger:
         ledger.check_history()
         ledger.trace = (STAGE, f"{purpose}:{key}:estimate", 1)

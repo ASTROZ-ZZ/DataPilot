@@ -40,6 +40,7 @@ tmp/
 .env
 .env.*
 !.env.example
+model_config.json
 secrets/
 secrets.*
 credentials.*
