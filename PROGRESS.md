@@ -472,3 +472,13 @@ F2 最终断点。固定版本全量 381/381，295.35 秒。实际浏览器回�
   - 当模型初始 `plan` 仅规划部分必需指标或仅返回分组/条件跟进项时，不再通过反复打回要求模型重写整份计划，而是由宿主确定性补齐缺失必需指标的无条件总体基线任务、规范化带维度的 `compare -> dimension_compare`、剔除指标自身固定等值过滤列的冗余分组维度及被同维度比较覆盖的重复拆解，并在首轮队列中执行已识别必需指标的总体基线查询，允许模型在第二轮看到真实基线事实后自主决定渠道/分组跟进分析及最终策略报告。
   - 对存在重复业务标签歧义或问题明确要求数据源未定义指标概念（如利润、ROI、退款等不存在字段）的情形，在调用模型或执行 SQL 前直接返回 `clarification`（0 SQL）；对未授权指标继续 `permission_denied` 失败关闭；未完成跟进或报告时严格保持 `partial`，绝不标为 `complete`。
 - **历史失败形状离线回放与专项验证（`tests/test_v1_completion.py`）**：直接读取 `benchmarks/v1/f2-trace.json` 中记录的两次真实电商失败计划结构（Turn 1 单指标遗漏 `purchase_rate` 及跟进项、Turn 2 全维度无总体项），通过 `ExpansionLedger` + `GovernedModel` + `httpx.MockTransport` + 真实 DuckDB 快照完成线级离线验证：单轮请求体均 `<= 6144 B`，各仅用 3 次模型请求（5 次预算内保留 2 次报告预算），完整覆盖 `payers`（3 → 1）、`purchase_rate`（75% → 25%）及渠道拆解并产出完整证据策略报告。专项 `test_v1_completion.py`、`test_studio_batches.py`、`test_studio_completion.py`、`test_studio_fact_strategy.py`、`test_studio_product_contract.py`、`test_studio_workflow.py`、`test_f2_egress.py` 共 77 项全部通过；Ruff 检查通过。剩余事项：全新工作区浏览器端到端验收、独立对账及最终全量回归。
+
+## 最终产品验收（全新工作区 data/v1-final-e2e）
+
+2026-12-16，基线 `61f3450`。真实 API 调用 0 次（扩展 60/76 不变），仅用回环本地模拟接口测试连接。
+- **浏览器（./start.sh，真实页面操作）通过**：Quick Start 上传 10 万行 NYC 样本 CSV、字段识别（date/integer）与质量（0 缺失）、业务背景、快照发布、5 项指标推荐并批量发布、自然语言双指标分析（含 31 日趋势图）、看板改窗口至 1/1–1/8 重算并保存 `board_nyc_trips_100k` v1、诊断报告（What/Why/Next 与因果边界声明）、导出 .md/.json 落盘及 .md 下载（5,765 B）。
+- **独立 SQLite 对账一致**：全窗口 total 267,443,625 / fare 179,802,216（100,000 行）；1/1–1/8 为 49,971,178 / 34,060,529。
+- **模型设置**：浏览器内保存配置成功；首次「测试连接」失败系回环模拟接口被沙箱拦截，非产品缺陷（保留该失败记录）。沙箱外重启后，用同一已保存配置的后端复测成功（10 tokens），配置文件权限 0600，重启后配置、数据源、看板、导出文件均保留。
+- **未在浏览器内完成（子代理额度耗尽）**：重启后界面内测试连接、界面内加载并重算已保存看板，仅做后端层验证。浏览器内的数据分析走本地确定性模式；真实模型验收（含 required_metrics 复验）尚待授权，Checkpoint B 仅为离线回放验证。
+- **全量回归**：379 passed、11 skipped（未启动 ClickHouse 的集成用例，沿用此前 381/383 含 ClickHouse 的记录）；Ruff 与格式、git diff 检查通过。
+- 限制：自然语言须提及已发布指标名；OpenAI-Compatible 仅验证基础连通；单表快速导入，多表请用 Data Studio。正式验收仍 18/19，P5-02 review，等待负责人验收。

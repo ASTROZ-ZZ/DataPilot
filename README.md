@@ -18,7 +18,7 @@ UV_CACHE_DIR="$PWD/.uv-cache" UV_PROJECT_ENVIRONMENT="$PWD/.venv" \
 ./start.sh
 ```
 
-打开工作台显示的回环地址，选择合成零售、本地离线，运行默认的净营收及渠道问题。用证据折叠区查看 Query ID、快照与编译 SQL，并下载 Markdown。
+打开工作台后，新用户从侧栏「🚀 快速开始」进入：配置模型（可选）→ 上传数据 → 质量核验 → 指标推荐与发布 → 自然语言分析、BI 看板与经营诊断报告。详见[新用户上手](docs/PROJECT_GUIDE.md#新用户快速上手推荐)。内置零售演示：选择合成零售、本地离线，运行默认问题。用证据折叠区查看 Query ID、快照与编译 SQL，并下载 Markdown。
 
 | 入口 | 使用方式 |
 | --- | --- |
