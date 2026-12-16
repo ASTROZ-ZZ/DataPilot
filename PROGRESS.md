@@ -500,3 +500,15 @@ F2 最终断点。固定版本全量 381/381，295.35 秒。实际浏览器回�
   - 独立 DuckDB SQL 对账结果 `(128, 13232616, 1960579, 103379.81, 15317.02, 24, 125821.38, 0.0, 24)` 与界面展示数字 100% 一致。
   - 全量自动化回归：`data/p5-product-env/bin/python -I -m pytest -q` 为 `379 passed, 11 skipped`（258.06s，跳过项为未启动本地 ClickHouse 服务的 11 项集成测试）；`ruff check .`、`ruff format --check .`（178 个文件）与 `git diff --check` 全部通过。
   - 真实付费外部模型在线推理本轮按约束未调用（标记离线通过/真实付费模型未新增调用）。正式任务状态保持 18/19，`P5-02` 保持 `review`。
+
+## V1.0 最终真实模型验收（DeepSeek，合成电商，同一冻结快照）
+
+2026-12-16，基线 `629b18d`。使用 `.env` 中 deepseek / deepseek-flash（工作区无 model_config.json，生效来源为环境变量），沿用原合成电商问题与快照 `ba1bdf59…`，宿主许可仅延长有效日（副本 logs/v1/final-live-policy.json，0600，已被 Git 忽略）。本轮真实请求 8 次（授权上限 10，剩余 2），台账扩展 68/76，剩余 8。
+
+- **Run 1（浏览器，b84786ff…）**：2 请求、4 SQL，必需指标 payers、purchase_rate 总体任务均由确定性补全执行；第 2 轮模型响应无效，`model_invalid_response`，partial，无报告（保留 logs/v1 审计包）。
+- **Run 2（浏览器，cc4613a2…）**：3 请求、12 SQL、4 任务全部覆盖（总体 + 渠道，两个指标），事实与独立核算一致；报告请求输出触及 512 tokens 被截断，随后唯一预留的报告修复请求在本地被 6144 B 线上限拒绝（修复请求估算 >6144 B，该次未发出、无费用），状态 partial，未冒充完整。
+- **阻塞问题与修复**：截断后修复反馈过长（原 ≈356 B）。仅在 `report_truncated` 时压缩反馈（`workflow.py`），不改变 6144 B 上限、预算或证据校验。离线回放（`tests/test_v1_completion.py` 新增截断参数用例）：修复请求 6044 B→5833 B，完整报告。
+- **Run 3（367c18f7…，修复后，status completed / report complete）**：3 请求、12 SQL、4 事实、autonomous_model。独立 DuckDB 核算一致：购买用户 3→1（web 2→0，partner 1→1）；转化率 75%→25%（web 100%→0，partner 50%→50%）。模型在看到总体结果后自主追加渠道拆解，报告含发现/判断/待验证假设/行动（负责人、频率、优先级、监控指标）/数据限制，查询 ID 均可追溯。结果保存 benchmarks/v1/live-final-run3.json、.md。
+- **用量**：本轮 8 请求，11,268 输入、2,566 输出 tokens，估算 US$0.005443536；P5 累计 555 请求、638,844 输入、83,798 输出、估算 US$0.182701680。
+- **全量回归与静态检查**：修复后在隔离环境 `data/p5-product-env` 执行全量 `python -I -m pytest -q` 为 `380 passed, 11 skipped`（311.08s，跳过项为未启动本地 ClickHouse 的 11 项集成测试）；`ruff check .`、`ruff format --check .` 与 `git diff --check` 全部通过。
+- **限制与最终验收申请**：Run 3 因浏览器子代理额度耗尽，经与 Strategy Advisor 相同的 `ApplicationService.analyst` 入口执行，未在浏览器内展示（浏览器内真实模型运行为 Run 1/2，均为 partial）；单个合成场景、小样本，策略为描述性建议不证明因果；真实模型单次通过不外推任意场景 100% 稳定。三项核心功能（自然语言商业分析、多指标必需项完整覆盖、自主经营诊断与带证据策略报告）均已通过真实 DeepSeek 验证，正式提交 DataPilot V1.0（P5-02）最终验收申请（负责人审核确认前状态保持 `review`、18/19）。

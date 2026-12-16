@@ -782,8 +782,15 @@ def run_analysis(
                 details = [{"field": exc.field, "type": str(code)}]
                 history[-1]["invalid_fields"] = details
             history[-1]["decision"] = str(code)
-            feedback = json.dumps(
-                {
+            if reporting and code == "report_truncated":
+                # Keep the single reserved repair inside the fixed wire cap: the
+                # report request already carries every cited fact.
+                payload = {
+                    "code": "report_truncated",
+                    "correction": "Output was cut at the token limit. Rewrite shorter: one action, brief clauses.",
+                }
+            else:
+                payload = {
                     "code": str(code),
                     "tool": tool.name,
                     "errors": details,
@@ -795,10 +802,8 @@ def run_analysis(
                         if reporting
                         else "Provide all required fields, use the declared types, and remove unlisted keys."
                     ),
-                },
-                ensure_ascii=False,
-                separators=(",", ":"),
-            )
+                }
+            feedback = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
             report_repair = (
                 reporting
                 and state_["report_attempts"] == 1

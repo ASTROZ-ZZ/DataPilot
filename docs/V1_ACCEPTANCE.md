@@ -37,3 +37,10 @@ README、TECHNICAL_REPORT、PROJECT_GUIDE、TASKS 已同步。参考及许可证
 ## 交付判断
 
 当前具备本地单用户候选版的主要功能，尚不足以宣称完整产品验收通过。核心缺项为真实电商计划仍未覆盖全部明确指标，另外真实数据浏览器全程操作及下载确认不完整。当前失败已被覆盖门禁识别，未发布伪完整结果。负责人可按PROJECT_GUIDE使用自有数据体验，P5-02继续review。
+
+## 最终真实模型验收（2026-12-16）
+
+使用 `.env` 的 DeepSeek（`deepseek / deepseek-flash`，生效来源为环境变量，无工作区本地覆盖）对冻结合成电商问题复验，必需指标 `payers` 与 `purchase_rate` 由确定性计划补全保留。本轮共消耗 8 次真实 API 请求（授权上限 10 次，扩展台账累计 68/76、剩余 8 次），三次运行完整保留：
+- **Run 1（浏览器，`b84786ff83cb461f9b142d43e686d9fb`）**：2 请求、4 SQL，确定性补全成功执行 `payers` 与 `purchase_rate` 总体对比，第 2 轮跟进响应格式无效触发 `model_invalid_response`（`partial`）。
+- **Run 2（浏览器，`cc4613a2e37e434cac62534cf47c50a6`）**：3 请求、12 SQL，完整覆盖两项指标总体与渠道拆解共 4 个任务；报告请求触及 512 输出 tokens 截断，随后唯一预留修复请求因冗余反馈超出 6144 B 线上限在本地钩子被拒（`partial`，未发出第 4 次网络请求）。
+- **局部修复与 Run 3（`367c18f721c44428b1c4b861407cae26`）**：仅对 `report_truncated` 压缩修复提示（离线回放 6044 B → 5833 B，`test_v1_completion.py` 验证通过，全量回归 `380 passed, 11 skipped`）。修复后经同一 `ApplicationService.analyst` 入口执行 Run 3 一次完成（`completed / complete`）：3 请求、12 SQL、4 事实，`autonomous_model`，结果与独立 DuckDB 核算 100% 一致（购买用户 `3 → 1`，`web 2 → 0`、`partner 1 → 1`；购买转化率 `75% → 25%`，`web 100% → 0%`、`partner 50% → 50%`）。本轮费用估算 US\$0.005443536（P5 累计 555 请求、US\$0.182701680）。证据见 [Run 3 报告](../benchmarks/v1/live-final-run3.md) 与 [运行记录](../benchmarks/v1/live-final-run3.json)。三项核心功能均已通过真实模型验证，提交 V1.0（P5-02）最终验收申请（负责人确认前保持 `review`）。

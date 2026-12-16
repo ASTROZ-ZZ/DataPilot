@@ -125,9 +125,9 @@ def test_unreliable_or_ambiguous_metrics_request_clarification(request):
     assert dup_res["stop_reason"] == "clarification" and dup_res["query_calls"] == 0
 
 
-@pytest.mark.parametrize("trace_turn_idx", [2, 4])
+@pytest.mark.parametrize("trace_turn_idx,truncate", [(2, False), (4, False), (4, True)])
 def test_replay_f2_trace_omitted_metric_shapes_complete_without_replan_loop(
-    tmp_path, monkeypatch, trace_turn_idx
+    tmp_path, monkeypatch, trace_turn_idx, truncate
 ):
     """Replay both recorded F2 trace plan shapes (Turn 1 single-metric & Turn 2 dimensional-only) offline."""
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
@@ -157,6 +157,7 @@ def test_replay_f2_trace_omitted_metric_shapes_complete_without_replan_loop(
     monkeypatch.setattr("datapilot.studio.egress.permit_for", lambda *_: permit)
 
     wire_sizes: list[int] = []
+    report_calls: list[int] = []
 
     def wire(req: httpx.Request) -> httpx.Response:
         wire_sizes.append(len(req.content))
@@ -240,6 +241,14 @@ def test_replay_f2_trace_omitted_metric_shapes_complete_without_replan_loop(
             return response(declared)
 
         assert tool_name == "submit_strategy"
+        if truncate and not report_calls:
+            report_calls.append(len(req.content))
+            payload = response(
+                [function("submit_strategy", "call_cut", '{"issue":')]
+            ).json()
+            payload["choices"][0]["finish_reason"] = "length"
+            return httpx.Response(200, json=payload)
+        report_calls.append(len(req.content))
         schema = body["tools"][0]["function"]["parameters"]
         enum_ids = schema["$defs"]["Issue"]["properties"]["basis"]["items"]["enum"]
         draft = json.loads(fact_report(None, ids=tuple(enum_ids[:4])).arguments)
@@ -289,7 +298,7 @@ def test_replay_f2_trace_omitted_metric_shapes_complete_without_replan_loop(
             client.close()
 
     assert result["report_status"] == "complete", result
-    assert result["model_calls"] == 3
+    assert result["model_calls"] == (4 if truncate else 3)
     assert all(size <= 6144 for size in wire_sizes)
     fact_metrics = {f["metric"] for f in result["facts"]}
     assert {"payers", "purchase_rate"} <= fact_metrics
