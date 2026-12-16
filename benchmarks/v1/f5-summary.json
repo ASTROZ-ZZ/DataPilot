@@ -1,0 +1,84 @@
+{
+  "source": "custom_nyc_v1",
+  "snapshot": "4ce61dc250d34a1db354cdba2ec323c5",
+  "rows": 100000,
+  "independent": [
+    100000,
+    179802216,
+    267443625,
+    2674.43625
+  ],
+  "browser_source": "custom_nyc_browser",
+  "browser_snapshot": "f93309b0e12f4c029a1e5a69b7ea8a5c",
+  "metrics": [
+    "avg_charge",
+    "meter_fare",
+    "recorded_charge",
+    "trips"
+  ],
+  "observations": [
+    {
+      "kind": "kpi",
+      "metric": "trips",
+      "status": "ok",
+      "rows": 1,
+      "query_ids": [
+        "f1a3d68e25204360b30855905d395806"
+      ]
+    },
+    {
+      "kind": "kpi",
+      "metric": "meter_fare",
+      "status": "ok",
+      "rows": 1,
+      "query_ids": [
+        "7f8174b4befe4d8aa71d56979b6fff9e"
+      ]
+    },
+    {
+      "kind": "kpi",
+      "metric": "recorded_charge",
+      "status": "ok",
+      "rows": 1,
+      "query_ids": [
+        "3e7cef8b3f284e679aee78ebfa2dfacd"
+      ]
+    },
+    {
+      "kind": "kpi",
+      "metric": "avg_charge",
+      "status": "ok",
+      "rows": 1,
+      "query_ids": [
+        "006e6703200b471586b911fcad88b4e0"
+      ]
+    },
+    {
+      "kind": "trend",
+      "metric": "trips",
+      "status": "ok",
+      "rows": 31,
+      "query_ids": [
+        "2eb8f674ccf64d6b95c5d92a7ebd7a8f"
+      ]
+    },
+    {
+      "kind": "breakdown",
+      "metric": "trips",
+      "status": "ok",
+      "rows": 31,
+      "query_ids": [
+        "1f110296b0bc496c95b4ca294bf8daff"
+      ]
+    },
+    {
+      "kind": "top",
+      "metric": "trips",
+      "status": "ok",
+      "rows": 10,
+      "query_ids": [
+        "b20197556f5b45028f5e8344cf5ff5dc"
+      ]
+    }
+  ]
+}
