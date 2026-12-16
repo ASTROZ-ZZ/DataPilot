@@ -13,6 +13,7 @@
   <img src="https://img.shields.io/badge/双引擎-DuckDB%20%7C%20ClickHouse-8B7CFF" alt="DuckDB and ClickHouse" />
   <img src="https://img.shields.io/badge/编排-LangGraph-FFB84D" alt="LangGraph" />
   <img src="https://img.shields.io/badge/自动化测试-383%20项-37C99A" alt="383 Tests" />
+  <img src="https://img.shields.io/badge/许可证-Apache--2.0-4DA3FF" alt="Apache-2.0 License" />
   <img src="https://img.shields.io/badge/数据隐私-离线优先·零未授权外发-0F8A61" alt="Offline-First" />
 </p>
 
@@ -93,7 +94,7 @@ DataPilot 将**首次环境初始化**（`./setup.sh`）与**日常启动**（`.
 ### 2. 克隆仓库与首次安装（macOS / Linux）
 
 ```bash
-git clone <YOUR_GITHUB_REPO_URL> DataPilot
+git clone https://github.com/ASTROZ-ZZ/DataPilot.git
 cd DataPilot
 
 # 根据 uv.lock 初始化独立的 Python 3.12.14 .venv（含 ui + api + xlsx 全部产品依赖）
@@ -214,6 +215,8 @@ DataPilot/
 │   └── service.py                # 统一 ApplicationService 应用门面
 ├── tests/                        # 383 项单元、安全策略、AppTest 界面与双引擎集成测试
 ├── .env.example                  # 安全的环境变量占位模板（不含真实密钥）
+├── LICENSE                       # Apache License 2.0 开源许可证
+├── NOTICE                        # 第三方依赖与架构参考项目归属声明
 ├── pyproject.toml                # Python 项目与可选依赖声明
 ├── uv.lock                       # 精确锁定的可复现依赖清单
 ├── setup.sh                      # 首次克隆独立 .venv 初始化脚本
@@ -244,6 +247,6 @@ DataPilot/
   2. **外部大模型非确定性波动**：真实外部模型偶发多工具 JSON 格式或长度截断异常时，受控契约与证据门禁会安全失败关闭并降级为 `partial`，绝不输出未经核验的伪完整报告。
   3. **Quick Start 单表快速导入**：`Quick Start` 聚焦单文件快速接入；多表主外键关联建模请通过高级 `Data Studio` 与 `Metric Studio` 配置。
   4. **跨平台实测范围**：已在 **macOS ARM64 (Apple Silicon, Python 3.12.14)** 完成完整实机验证；Linux 与 Windows 启动指令仅作参考，在 V1.0 中标记为**未实机验证**。
-- **开源参考项目与许可证状态**：
-  - 架构设计参考：[JetBrains/databao-agent](https://github.com/JetBrains/databao-agent)（固定调研 commit `6a5c676a4e93e52b814459dcb8e48911105cbe33`，`Apache-2.0 AND LicenseRef-Additional-Terms`）与 [Canner/WrenAI](https://github.com/Canner/WrenAI)（固定调研 commit `f889292184dcff4f5d106e7d0fad0f5dcc449e0d`，代码 `Apache-2.0` / 文档 `CC BY 4.0`），零上游代码复制。详见 [`references/research.md`](references/research.md)。
-  - `uv.lock` 中全部第三方依赖均为宽松或文件级弱传染开源许可（`MIT`、`Apache-2.0`、`BSD`、`PSF-2.0`、`MPL-2.0`）。DataPilot 仓库自身的开源分发许可证待项目负责人在公开推送前最终确认。
+- **开源许可证与参考项目**：
+  - **项目许可证**：DataPilot 采用 **[Apache License 2.0](LICENSE)** 开源发布（第三方依赖与架构参考项目版权及归属声明详见 [`NOTICE`](NOTICE)）。`uv.lock` 中全部第三方依赖均为兼容的宽松或文件级弱传染开源许可（`MIT`、`Apache-2.0`、`BSD`、`PSF-2.0`、`MPL-2.0`）。
+  - **架构设计参考**：[JetBrains/databao-agent](https://github.com/JetBrains/databao-agent)（固定调研 commit `6a5c676a4e93e52b814459dcb8e48911105cbe33`，`Apache-2.0 AND LicenseRef-Additional-Terms`）与 [Canner/WrenAI](https://github.com/Canner/WrenAI)（固定调研 commit `f889292184dcff4f5d106e7d0fad0f5dcc449e0d`，代码 `Apache-2.0` / 文档 `CC BY 4.0`），零上游代码复制。详见 [`references/research.md`](references/research.md)。

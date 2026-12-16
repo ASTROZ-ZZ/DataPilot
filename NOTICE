@@ -1,0 +1,46 @@
+DataPilot — Verifiable AI Agent for Business Analytics
+Copyright 2026 DataPilot Project Authors
+
+Licensed under the Apache License, Version 2.0 (the "License").
+
+========================================================================
+Architectural References & Attribution
+========================================================================
+DataPilot is an independent clean-room implementation. No source code or
+documentation text was copied from the following projects, which served
+solely as architectural design references:
+
+1. JetBrains Databao Agent (https://github.com/JetBrains/databao-agent)
+   - Copyright JetBrains s.r.o.
+   - Upstream License: Apache-2.0 AND LicenseRef-Additional-Terms
+   - Reviewed at commit: 6a5c676a4e93e52b814459dcb8e48911105cbe33
+
+2. Canner WrenAI (https://github.com/Canner/WrenAI)
+   - Copyright Canner, Inc. / Wren AI contributors
+   - Upstream License: Apache-2.0 (code) / CC BY 4.0 (docs)
+   - Reviewed at commit: f889292184dcff4f5d106e7d0fad0f5dcc449e0d
+
+All third-party trademarks (including JetBrains, Databao, Canner, Wren,
+and WrenAI) are the property of their respective owners and are cited
+strictly for factual architectural attribution without implying
+endorsement or affiliation.
+
+========================================================================
+Third-Party Runtime & Development Dependencies
+========================================================================
+DataPilot depends on open-source Python packages resolved via uv.lock
+under their respective licenses (without modification), including:
+- DuckDB (MIT License)
+- SQLGlot (MIT License)
+- LangGraph, LangChain Core, LangSmith (MIT License)
+- Pydantic, Pydantic Core (MIT License)
+- FastAPI (MIT License), Starlette & Uvicorn (BSD-3-Clause)
+- Streamlit (Apache License 2.0)
+- Plotly (MIT License), Altair (BSD-3-Clause)
+- PyArrow (Apache License 2.0)
+- OpenAI Python SDK (Apache License 2.0)
+- HTTPX & HTTPCore (BSD-3-Clause)
+- NumPy & Pandas (BSD-3-Clause)
+- OpenPyXL (MIT License), DefusedXML (PSF License)
+- Pillow (MIT-CMU License)
+- Pytest & Ruff (MIT License)

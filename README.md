@@ -13,6 +13,7 @@
   <img src="https://img.shields.io/badge/Engine-DuckDB%20%7C%20ClickHouse-8B7CFF" alt="DuckDB and ClickHouse" />
   <img src="https://img.shields.io/badge/Agent-LangGraph-FFB84D" alt="LangGraph" />
   <img src="https://img.shields.io/badge/Tests-383%20Automated-37C99A" alt="383 Automated Tests" />
+  <img src="https://img.shields.io/badge/License-Apache--2.0-4DA3FF" alt="Apache-2.0 License" />
   <img src="https://img.shields.io/badge/Privacy-Offline--First%20Zero--Egress-0F8A61" alt="Offline-First" />
 </p>
 
@@ -93,7 +94,7 @@ DataPilot separates **one-time environment initialization** (`./setup.sh`) from 
 ### 2. Clone & First-Time Setup (macOS / Linux)
 
 ```bash
-git clone <YOUR_GITHUB_REPO_URL> DataPilot
+git clone https://github.com/ASTROZ-ZZ/DataPilot.git
 cd DataPilot
 
 # Initialize isolated Python 3.12.14 .venv with all locked product dependencies (ui + api + xlsx)
@@ -214,6 +215,8 @@ DataPilot/
 │   └── service.py                # Unified ApplicationService facade
 ├── tests/                        # 383 unit, security, AppTest UI & integration tests
 ├── .env.example                  # Safe environment variable template (no real keys)
+├── LICENSE                       # Apache License 2.0
+├── NOTICE                        # Third-party & architectural reference attributions
 ├── pyproject.toml                # Package metadata & dependencies
 ├── uv.lock                       # Exact reproducible dependency lockfile
 ├── setup.sh                      # First-time isolated .venv installer
@@ -246,10 +249,10 @@ DataPilot/
 
 ---
 
-## Open-Source References & License Status
+## Open-Source References & License
 
+- **License**: DataPilot is licensed under the **[Apache License 2.0](LICENSE)** (see [`NOTICE`](NOTICE) for third-party and architectural attribution notices). All third-party Python dependencies in `uv.lock` use compatible permissive or file-level weak-copyleft licenses (`MIT`, `Apache-2.0`, `BSD`, `PSF-2.0`, `MPL-2.0`).
 - **Architectural References** (independent implementation, zero upstream code copied):
   - [JetBrains/databao-agent](https://github.com/JetBrains/databao-agent) (reviewed at commit `6a5c676a4e93e52b814459dcb8e48911105cbe33`, `Apache-2.0 AND LicenseRef-Additional-Terms`)
   - [Canner/WrenAI](https://github.com/Canner/WrenAI) (reviewed at commit `f889292184dcff4f5d106e7d0fad0f5dcc449e0d`, `Apache-2.0` for code / `CC BY 4.0` for docs)
   - Full pinned-commit audit: [`references/research.md`](references/research.md) · [`docs/REFERENCES.md`](docs/REFERENCES.md)
-- **DataPilot License**: All third-party Python dependencies in `uv.lock` use permissive or file-level weak-copyleft licenses (`MIT`, `Apache-2.0`, `BSD`, `PSF-2.0`, `MPL-2.0`). DataPilot's own distribution `LICENSE` is pending final selection by the project owner before public push.
