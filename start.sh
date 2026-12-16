@@ -7,9 +7,9 @@ cd "$PROJECT_ROOT"
 
 repair_message() {
     cat >&2 <<'HELP'
-请在 DataPilot 项目根目录初始化或修复产品环境：
-UV_CACHE_DIR="$PWD/.uv-cache" UV_PROJECT_ENVIRONMENT="$PWD/.venv" uv sync --locked --offline --extra ui --extra api --extra xlsx
-如离线缓存不足，请先检查缺失软件包，再经授权联网补齐。
+请先在 DataPilot 项目根目录运行首次初始化脚本：
+  ./setup.sh
+（如在离线环境且已有本地缓存：UV_CACHE_DIR="$PWD/.uv-cache" ./setup.sh --offline）
 HELP
 }
 

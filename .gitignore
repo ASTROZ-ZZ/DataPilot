@@ -41,6 +41,8 @@ tmp/
 .env.*
 !.env.example
 model_config.json
+policy.json
+*-policy.json
 secrets/
 secrets.*
 credentials.*

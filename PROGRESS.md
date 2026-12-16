@@ -520,3 +520,12 @@ F2 最终断点。固定版本全量 381/381，295.35 秒。实际浏览器回�
 - **验收依据**：新用户 SaaS 工作台 14 项浏览器全链路检查通过（`629b18d`），以及使用 `.env` 真实 DeepSeek API 的自然语言商业分析、多指标必需项确定性覆盖、Agent 自主追加渠道诊断与有真实 Query ID 证据的策略报告验证通过（`6bbc1da`，Run 3 `367c18f721c44428b1c4b861407cae26`，独立 DuckDB 核算一致）。
 - **已确认并记录的已知限制**：最终成功运行（Run 3）通过与前端一致的 `ApplicationService.analyst` 后端入口完成；未启动本机 ClickHouse 时 11 项集成测试跳过（`380 passed, 11 skipped`）；真实外部模型仍存在偶发格式或长度波动的可能，由受控契约与证据门禁失败关闭为 `partial`；交付定位为本地单用户 V1.0 产品（Docker 保持 `deferred`）。
 - **收尾归档**：保留全部历史实验、失败记录、真实执行轨迹、截图、预算台账（扩展 `68/76`，P5 累计 `555` 请求）、产品 `.venv`、缓存与数据工作区。不启动 P6，DataPilot V1.0 开发正式结束。
+
+## DataPilot V1.0 GitHub 发布准备与干净环境安装验证
+
+2026-12-17，基于提交 `ebe415b`。未新增业务功能、未修改 UI/架构、未触发付费 API 请求，完整保留本地 `.venv`、`.uv-cache`、`data/`、`logs/` 与全部历史实验记录。
+
+- **GitHub 主页与双语文档**：完善英文主页 `README.md` 并新增完整中文版 `README_CN.md`，涵盖项目定位、Databao Agent 与 WrenAI 设计参考及 100% 独立实现声明、产品演示动图（`docs/assets/datapilot-demo.gif`）与 6 张脱敏高清截图（`docs/assets/screenshots/01-hub.png`～`06-strategy-advisor.png`）、Mermaid 系统架构图、安装启动、网页端 API 配置、内置示例 CSV 流程、实测评测数据、目录树、FAQ 与已知限制；同步更新 `docs/PROJECT_GUIDE.md`。
+- **首次安装脚本、配置模板与公开示例数据**：新增 `setup.sh`（自动隔离外部 Python/Conda 变量、检查 `uv` 与锁定 Python `3.12.14`、按 `uv.lock` 创建项目 `.venv` 并自检 15 个核心模块，支持 `--offline` 与 `--dev`），保留 `./start.sh` 为日常启动入口并更新未初始化提示；完善 `.env.example`（仅含占位符与三级配置说明）与 `.gitignore`（补充 `policy.json` / `*-policy.json`）；新增 180 行公开合成电商示例 `examples/ecommerce_orders_sample.csv`（10.8 KB）与 `examples/README.md`。
+- **安全、Git 历史、体积与许可证核查**：扫描全部跟踪文件与全量可达 Git 历史对象，确认 0 真实 API Key、0 `.env` / `model_config.json` / `budget.sqlite` / `.duckdb`、0 个人绝对路径（仅最近本地提交作者元数据含本机主机名 `astroz@AstroZdeMacBook-Air.local`，未擅自改写 Git 历史）；发布跟踪文件总计约 5.0 MiB（最大单文件为演示 GIF 约 753 KB）；核查锁定环境中 78 个第三方依赖均为 `MIT` / `Apache-2.0` / `BSD` / `PSF-2.0` / `MPL-2.0` 兼容许可，无 GPL/AGPL 依赖，未擅自添加仓库根 `LICENSE`。
+- **干净临时目录新用户实装验证**：将纯仓库文件导出至 `/tmp/datapilot-github-clean-test`（无 `.env`、`.venv`、`data/`、`logs/`），以缓存辅助模式（`UV_CACHE_DIR=... ./setup.sh --offline`）完成首次初始化（安装 74 个锁定包并通过模块自检），启动该目录 `./start.sh` 并经真实浏览器实测通过：免密钥开箱、`Model Settings` 保存/掩码回显/删除、上传 `ecommerce_orders_sample.csv`（180 行、0 缺失）、7 项指标批量发布、三指标自然语言分析（`180` / `2,690,094 分` / `265,134 分`，与独立 Python 对账 100% 一致）、保存看板 `ecommerce_exec_board` v1、生成并下载策略报告 `custom_ecommerce_sample-strategy-report.md`（4,733 B）。测试后已关闭临时服务并清理 `/tmp` 临时目录。
