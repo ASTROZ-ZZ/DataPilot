@@ -462,3 +462,13 @@ F2 最终断点。固定版本全量 381/381，295.35 秒。实际浏览器回�
 - **A2 Quick Start 快速开始 & A3 指标推荐（`src/datapilot/studio/onboarding.py`、`src/datapilot/studio/ui.py`）**：首页与侧栏新增快速开始向导，串联模型状态确认、CSV/XLSX/Parquet 上传、字段类型自动识别、隐私敏感列默认隔离、全表行数与缺失值质量核验、受控引擎实测时间覆盖查询、可选业务背景持久化、基于已授权字段的业务指标推荐与批量编辑发布，并一键跳转至分析工作台。推荐器严格从已授权表结构推导，不伪造不存在的收入、利润或转化指标，不向外部模型发送业务数据。
 - **A4 统一商业分析入口（`src/datapilot/studio/nl_workbench.py`、`app/streamlit_app.py`）**：打通内置数据源与用户自定义数据源的自然语言商业分析工作台，一次分析同时输出业务口径理解、受控 SQL 查询结果与经营图表、可交互调节并持久化保存的 BI 看板、以及区分事实/相关性/待验证假设/行动建议的经营诊断报告（如实标记 `local_deterministic` 与 `autonomous_model` 来源），支持浏览器下载及本地工作区 `exports/` 落盘导出。保留全部原有专业 Studio 页面。
 - **专项测试与静态检查**：新增 `tests/test_quickstart_product.py`，联合既有 `tests/test_streamlit.py`、`tests/test_studio.py`、`tests/test_product.py` 共 18 项通过；`ruff check .` 与 `ruff format --check .`（177 个文件）通过。剩余事项：执行检查点 B（Agent 多指标覆盖与计划补全可靠性修复）及检查点 C（全新工作区浏览器端到端验收与全量回归）。
+
+## 最终产品交付接管 · 检查点 B（Agent 必需指标覆盖与计划补全可靠性修复）
+
+2026-12-16，基于检查点 A 提交 `6a5af2c`。未触发真实 API 请求（扩展台账保持 60/76、剩余 16 次不变），不降低任何 SQL 权限、预算或证据校验门禁。
+
+- **确定性必需指标保留与通用计划补全（`src/datapilot/studio/completion.py`、`src/datapilot/studio/workflow.py`）**：
+  - 将必需指标解析升级为按长度优先的非重叠字面匹配（避免如“平均记录收费”误触发子串“记录收费”），合并宿主 `required_metrics` 与问题中的明确指标。
+  - 当模型初始 `plan` 仅规划部分必需指标或仅返回分组/条件跟进项时，不再通过反复打回要求模型重写整份计划，而是由宿主确定性补齐缺失必需指标的无条件总体基线任务、规范化带维度的 `compare -> dimension_compare`、剔除指标自身固定等值过滤列的冗余分组维度及被同维度比较覆盖的重复拆解，并在首轮队列中执行已识别必需指标的总体基线查询，允许模型在第二轮看到真实基线事实后自主决定渠道/分组跟进分析及最终策略报告。
+  - 对存在重复业务标签歧义或问题明确要求数据源未定义指标概念（如利润、ROI、退款等不存在字段）的情形，在调用模型或执行 SQL 前直接返回 `clarification`（0 SQL）；对未授权指标继续 `permission_denied` 失败关闭；未完成跟进或报告时严格保持 `partial`，绝不标为 `complete`。
+- **历史失败形状离线回放与专项验证（`tests/test_v1_completion.py`）**：直接读取 `benchmarks/v1/f2-trace.json` 中记录的两次真实电商失败计划结构（Turn 1 单指标遗漏 `purchase_rate` 及跟进项、Turn 2 全维度无总体项），通过 `ExpansionLedger` + `GovernedModel` + `httpx.MockTransport` + 真实 DuckDB 快照完成线级离线验证：单轮请求体均 `<= 6144 B`，各仅用 3 次模型请求（5 次预算内保留 2 次报告预算），完整覆盖 `payers`（3 → 1）、`purchase_rate`（75% → 25%）及渠道拆解并产出完整证据策略报告。专项 `test_v1_completion.py`、`test_studio_batches.py`、`test_studio_completion.py`、`test_studio_fact_strategy.py`、`test_studio_product_contract.py`、`test_studio_workflow.py`、`test_f2_egress.py` 共 77 项全部通过；Ruff 检查通过。剩余事项：全新工作区浏览器端到端验收、独立对账及最终全量回归。

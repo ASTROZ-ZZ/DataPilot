@@ -6,8 +6,9 @@ from typing import Literal
 
 from pydantic import Field
 
+from datapilot.semantic.analytics import shift_month
 from datapilot.semantic.registry import Definition, Identifier
-from datapilot.studio.specs import FieldRef, StudioError, Text
+from datapilot.studio.specs import FieldRef, StudioError, Text, WindowSpec
 
 AnalysisKind = Literal[
     "kpi",
@@ -22,6 +23,21 @@ AnalysisKind = Literal[
     "retention",
 ]
 COMPARISONS = {"compare", "dimension_compare", "contribution", "anomaly"}
+_OVERALL_KINDS = {"kpi", "compare", "trend", "anomaly", "funnel", "retention"}
+_DIMENSIONAL_KINDS = {"breakdown", "dimension_compare", "contribution", "rank"}
+_NO_DIM_KINDS = {"kpi", "compare", "anomaly", "retention"}
+_ABSENT_METRIC_CONCEPTS: tuple[tuple[str, tuple[str, ...]], ...] = (
+    ("净利润", ("净利", "net_profit", "profit")),
+    ("毛利润", ("毛利", "gross_profit", "margin")),
+    ("利润率", ("利润率", "margin", "profit_rate")),
+    ("利润", ("利润", "profit", "margin")),
+    ("投资回报率", ("roi", "回报率", "return_on_investment")),
+    ("ROI", ("roi", "回报率")),
+    ("退款率", ("退款率", "refund_rate", "refund")),
+    ("退款金额", ("退款", "refund")),
+    ("平台净收入", ("平台净收入", "net_income", "platform_net")),
+    ("复购率", ("复购", "repurchase", "repeat")),
+)
 
 
 @dataclass(frozen=True)
@@ -85,19 +101,259 @@ def goal_checks(question):
                 re.I,
             )
         ),
+        "decline_only_followup": bool(
+            re.search(
+                r"若.{0,8}(?:下滑|下降|降低|减少)|如果.{0,8}(?:下滑|下降|降低|减少)|if.{0,12}decline",
+                question,
+                re.I,
+            )
+        ),
         "comparison_kind": "yoy"
         if re.search(r"同比|year.over.year", question, re.I)
         else None,
     }
 
 
+def _ordered_literal_matches(question: str, catalog: dict) -> list[str]:
+    tokens: list[tuple[str, str]] = []
+    for key, spec in catalog.items():
+        label = spec["label"] if isinstance(spec, dict) else spec.label
+        tokens.append((label, key))
+        tokens.append((key, key))
+    tokens.sort(key=lambda pair: (-len(pair[0]), pair[1]))
+    occupied: list[tuple[int, int]] = []
+    hits: list[tuple[int, str]] = []
+    for phrase, key in tokens:
+        if not phrase:
+            continue
+        pos = 0
+        while True:
+            idx = question.find(phrase, pos)
+            if idx == -1:
+                break
+            end = idx + len(phrase)
+            if not any(not (end <= s or idx >= e) for s, e in occupied):
+                occupied.append((idx, end))
+                hits.append((idx, key))
+                break
+            pos = idx + 1
+    hits.sort(key=lambda item: item[0])
+    return list(dict.fromkeys(key for _, key in hits))
+
+
 def explicit_metrics(question, catalog):
-    """Match registered names literally. Interpretation of synonyms stays model-owned."""
-    return {
-        key
-        for key, spec in catalog.items()
-        if key in question or spec["label"] in question
-    }
+    """Match registered names literally (longest-first). Synonyms stay model-owned."""
+    return set(_ordered_literal_matches(question, catalog))
+
+
+def resolve_required_metrics(
+    question: str,
+    permitted: dict,
+    host_required: tuple[str, ...] = (),
+    all_registered: dict | None = None,
+) -> tuple[str, ...]:
+    """Identify authorized required metrics deterministically or raise clarification/permission_denied."""
+    if not set(host_required) <= permitted.keys():
+        raise StudioError(
+            "permission_denied", "Required metric is outside authorized catalog."
+        )
+    if all_registered:
+        reg_catalog = {
+            k: {"label": (v[1].label if isinstance(v, tuple) else v["label"])}
+            for k, v in all_registered.items()
+        }
+        reg_hits = set(_ordered_literal_matches(question, reg_catalog))
+        unpermitted_hits = reg_hits - permitted.keys()
+        if unpermitted_hits:
+            permitted_labels = {v["label"] for v in permitted.values()}
+            for bad_id in unpermitted_hits:
+                bad_label = reg_catalog[bad_id]["label"]
+                if bad_id in question or bad_label not in permitted_labels:
+                    raise StudioError(
+                        "permission_denied",
+                        "Explicitly requested metric is outside authorized catalog.",
+                    )
+
+    by_label: dict[str, list[str]] = {}
+    for key, spec in permitted.items():
+        by_label.setdefault(spec["label"], []).append(key)
+    for label, keys in by_label.items():
+        if len(keys) > 1 and label in question and not (set(keys) & set(host_required)):
+            stripped = question.replace(label, " ")
+            if not any(
+                re.search(rf"(?<![a-z0-9_]){re.escape(k)}(?![a-z0-9_])", stripped)
+                for k in keys
+            ):
+                raise StudioError(
+                    "clarification",
+                    "Duplicate metric label requires explicit disambiguation.",
+                )
+
+    corpus_parts = [f"{k} {v['label']}" for k, v in permitted.items()]
+    if all_registered:
+        for k, v in all_registered.items():
+            if k in permitted:
+                spec_obj = v[1] if isinstance(v, tuple) else v
+                desc = getattr(spec_obj, "description", "")
+                corpus_parts.append(str(desc))
+    corpus = " ".join(corpus_parts).casefold()
+    lower_q = question.casefold()
+    for concept, synonyms in _ABSENT_METRIC_CONCEPTS:
+        if concept.casefold() in lower_q and not any(tok in corpus for tok in synonyms):
+            raise StudioError(
+                "clarification",
+                f"Requested metric concept ({concept}) is not registered for this source.",
+            )
+
+    explicit_ordered = _ordered_literal_matches(question, permitted)
+    return tuple(dict.fromkeys((*host_required, *explicit_ordered)))
+
+
+def complete_plan_requirements(
+    proposed: list[RequiredAnalysis],
+    required_metric_ids: tuple[str, ...],
+    goal: dict,
+    window: WindowSpec,
+    pinned_dimensions: dict[str, set[str]] | None = None,
+) -> list[RequiredAnalysis]:
+    """Deterministically normalize operator structure and retain all explicitly required metrics."""
+    normalized: list[RequiredAnalysis] = []
+    for item in proposed:
+        if item.dimensions and pinned_dimensions and item.metric in pinned_dimensions:
+            blocked = pinned_dimensions[item.metric]
+            kept = tuple(d for d in item.dimensions if d not in blocked)
+            if kept and kept != item.dimensions:
+                item = item.model_copy(update={"dimensions": kept})
+        if item.kind == "compare" and item.dimensions:
+            item = item.model_copy(update={"kind": "dimension_compare"})
+        elif item.kind in _NO_DIM_KINDS and item.dimensions:
+            raise StudioError(
+                "model_contract", "This overall operator does not accept dimensions."
+            )
+        elif item.kind in _DIMENSIONAL_KINDS and not item.dimensions:
+            raise StudioError(
+                "model_contract", "This dimensional operator requires dimensions."
+            )
+        normalized.append(item)
+
+    is_complete_month = window.start.day == 1 and window.end == shift_month(
+        window.start, 1
+    )
+    comp_choice = goal.get("comparison_kind") or next(
+        (r.comparison for r in normalized if r.kind in COMPARISONS),
+        "mom",
+    )
+    grain_choice = next(
+        (r.grain for r in normalized if not r.dimensions),
+        "month",
+    )
+    has_compare_plan = any(r.kind in COMPARISONS for r in normalized)
+    if (goal.get("comparison") or has_compare_plan) and (
+        is_complete_month
+        or any(r.kind in COMPARISONS and not r.dimensions for r in normalized)
+    ):
+        overall_kind: AnalysisKind = "compare"
+    else:
+        overall_kind = next(
+            (
+                r.kind
+                for r in normalized
+                if not r.dimensions and r.kind in {"kpi", "trend", "anomaly"}
+            ),
+            "kpi",
+        )
+
+    def has_unconditional_overall(
+        metric_id: str, items: list[RequiredAnalysis]
+    ) -> bool:
+        return any(
+            r.metric == metric_id
+            and not r.dimensions
+            and r.when == "always"
+            and r.kind in _OVERALL_KINDS
+            for r in items
+        )
+
+    # Ensure every decline-conditioned item and every required metric has its unconditional overall task
+    metrics_needing_overall = list(required_metric_ids)
+    for item in normalized:
+        if (
+            item.when == "decline"
+            and item.metric
+            and item.metric not in metrics_needing_overall
+        ):
+            metrics_needing_overall.append(item.metric)
+
+    synthesized_overalls: list[RequiredAnalysis] = []
+    for metric_id in metrics_needing_overall:
+        if not has_unconditional_overall(metric_id, normalized + synthesized_overalls):
+            needed_kind: AnalysisKind = (
+                "compare"
+                if any(
+                    r.metric == metric_id and r.when == "decline" for r in normalized
+                )
+                else overall_kind
+            )
+            synthesized_overalls.append(
+                RequiredAnalysis(
+                    kind=needed_kind,
+                    metric=metric_id,
+                    dimensions=(),
+                    comparison=comp_choice,
+                    grain=grain_choice,
+                    when="always",
+                )
+            )
+
+    existing_overalls = [
+        r
+        for r in normalized
+        if not r.dimensions and r.when == "always" and r.kind in _OVERALL_KINDS
+    ]
+    followups = [
+        r
+        for r in normalized
+        if not (not r.dimensions and r.when == "always" and r.kind in _OVERALL_KINDS)
+    ]
+
+    # Order: first existing overall (or synthesized required overall), then remaining required overalls, then followups
+    ordered_overalls: list[RequiredAnalysis] = []
+    if existing_overalls:
+        ordered_overalls.append(existing_overalls[0])
+    for syn in synthesized_overalls:
+        if syn not in ordered_overalls:
+            ordered_overalls.append(syn)
+    for ext in existing_overalls[1:]:
+        if ext not in ordered_overalls:
+            ordered_overalls.append(ext)
+
+    combined: list[RequiredAnalysis] = []
+    seen_keys: set[tuple] = set()
+    for item in (*ordered_overalls, *followups):
+        key = (item.kind, item.metric, item.dimensions, item.grain, item.comparison)
+        if key not in seen_keys:
+            seen_keys.add(key)
+            combined.append(item)
+
+    if synthesized_overalls and len(combined) > 4:
+        comp_Dims = {
+            (r.metric, r.dimensions)
+            for r in combined
+            if r.kind in {"dimension_compare", "contribution"}
+        }
+        comp_Metrics = {
+            r.metric for r in combined if r.kind == "compare" and not r.dimensions
+        }
+        combined = [
+            r
+            for r in combined
+            if not (r.kind == "breakdown" and (r.metric, r.dimensions) in comp_Dims)
+            and not (r.kind == "kpi" and not r.dimensions and r.metric in comp_Metrics)
+        ]
+
+    if len(combined) > 8:
+        raise StudioError("tool_budget", "Required plan exceeds the 8-task budget.")
+    return combined
 
 
 def task_matches(requirement, task):
@@ -147,6 +403,13 @@ def decline_basis(requirement, tasks):
 def missing_analyses(requirements, tasks, missing):
     pending = []
     for name in missing:
+        if name == "followup_analysis":
+            marker = {"followup": "inspect_observed_facts_and_choose_segment_analysis"}
+            if marker not in pending:
+                pending.append(marker)
+            continue
+        if not name.startswith("requirement_"):
+            continue
         item = requirements[int(name.rsplit("_", 1)[1]) - 1]
         if item["when"] == "decline" and decline_basis(item, tasks) is None:
             item = item | {"kind": "compare", "dimensions": [], "when": "always"}
@@ -155,9 +418,10 @@ def missing_analyses(requirements, tasks, missing):
     return pending
 
 
-def completion_check(requirements, tasks, goal):
+def completion_check(requirements, tasks, goal, *, followup_pending=False):
     missing = []
     satisfied = []
+    baselined_metrics: set[str | None] = set()
     for index, requirement in enumerate(requirements):
         name = f"requirement_{index + 1}"
         if requirement["when"] == "decline":
@@ -168,13 +432,24 @@ def completion_check(requirements, tasks, goal):
             satisfied.append(overall["id"])
             if not overall["result"]["rows"][0]["change"].startswith("-"):
                 continue
+        is_initial_overall = (
+            not requirement["dimensions"]
+            and requirement["when"] == "always"
+            and requirement["kind"] in _OVERALL_KINDS
+            and requirement["metric"] not in baselined_metrics
+        )
+        if is_initial_overall:
+            baselined_metrics.add(requirement["metric"])
         match = next((task for task in tasks if task_matches(requirement, task)), None)
-        if match is None or (index > 0 and goal["follow_up"] and not match["basis"]):
+        needs_basis = index > 0 and goal["follow_up"] and not is_initial_overall
+        if match is None or (needs_basis and not match["basis"]):
             missing.append(name)
         else:
             satisfied.append(match["id"])
     if not requirements:
         missing.append("declared_plan")
+    elif followup_pending:
+        missing.append("followup_analysis")
     return {
         "ready": not missing,
         "missing": missing,

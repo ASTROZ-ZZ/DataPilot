@@ -25,10 +25,11 @@ from datapilot.studio.completion import (
     CompletedStrategy,
     CompletionBudget,
     RequiredAnalysis,
+    complete_plan_requirements,
     completion_check,
-    explicit_metrics,
     goal_checks,
     missing_analyses,
+    resolve_required_metrics,
     validate_strategy,
 )
 from datapilot.studio.contract_feedback import validation_feedback
@@ -86,7 +87,8 @@ class ProposedRequirement(RequiredAnalysis):
 
 
 class InitialPlan(Definition):
-    requirements: tuple[ProposedRequirement, ...] = Field(min_length=1, max_length=4)
+    requirements: tuple[ProposedRequirement, ...] = Field(min_length=1, max_length=6)
+    clarify: bool = False
 
 
 class ActionProposal(Definition):
@@ -130,6 +132,7 @@ class AnalystState(TypedDict):
     inflight_sql: bool
     source_revision: int
     analysis_repair_used: bool
+    followup_pending: bool
 
 
 _TASK = ToolDefinition(
@@ -286,6 +289,7 @@ def run_analysis(
                 "report_attempts": 0,
                 "report_feedback": None,
                 "analysis_repair_used": False,
+                "followup_pending": False,
             }
             if completion_budget
             else {}
@@ -413,8 +417,25 @@ def run_analysis(
             batch.append((item, call, refs))
         return batch
 
-    def completion_decision(state_, completed):
-        current = completion_check(state_["requirements"], completed, goal)
+    def completion_decision(state_, completed, required_metric_ids):
+        if (
+            state_.get("followup_pending")
+            and completed
+            and goal.get("decline_only_followup")
+        ):
+            any_declined = any(
+                str(row.get("change", "")).startswith("-")
+                for task in completed
+                for row in task["result"].get("rows", [])
+            )
+            if not any_declined:
+                state_["followup_pending"] = False
+        current = completion_check(
+            state_["requirements"],
+            completed,
+            goal,
+            followup_pending=bool(state_.get("followup_pending")),
+        )
         state_["completion"] = current
         reporting = current["ready"]
         initial = not state_["requirements"]
@@ -515,7 +536,7 @@ def run_analysis(
                 "Use registered IDs and dimensions. Do not add a separate first-task object."
             )
             prompt += " Required registered metric IDs: " + ", ".join(
-                request.required_metrics
+                required_metric_ids
             )
             feedback = state_["report_feedback"]
         else:
@@ -599,19 +620,32 @@ def run_analysis(
                 return None, finish(state_, None)
             if initial:
                 plan = InitialPlan.model_validate_json(reply.arguments)
-                requirements = [item.executable() for item in plan.requirements]
+                if plan.clarify and not required_metric_ids:
+                    history[-1]["decision"] = "clarification"
+                    return None, finish(state_, "clarification")
+                proposed = [item.executable() for item in plan.requirements]
+                for item in proposed:
+                    validate_capability(item)
+                pinned_dims = {
+                    mid: {
+                        f.field
+                        for agg in (mspec.value, mspec.other)
+                        if agg is not None
+                        for f in (*mspec.filters, *agg.filters)
+                        if f.op == "eq"
+                    }
+                    for mid, (_, mspec) in registered.items()
+                    if mid in permitted
+                }
+                requirements = complete_plan_requirements(
+                    proposed,
+                    required_metric_ids,
+                    goal,
+                    request.window,
+                    pinned_dimensions=pinned_dims,
+                )
                 for item in requirements:
                     validate_capability(item)
-                missing_metrics = (
-                    explicit_metrics(request.question, permitted)
-                    | set(request.required_metrics)
-                ) - {item.metric for item in requirements}
-                if missing_metrics:
-                    raise StudioError(
-                        "model_contract",
-                        "Include explicitly requested registered metrics: "
-                        + ", ".join(sorted(missing_metrics)),
-                    )
                 first = requirements[0]
                 if (
                     first.dimensions
@@ -621,20 +655,6 @@ def run_analysis(
                 ):
                     raise StudioError(
                         "model_contract", "Put the unconditional overall task first."
-                    )
-                task_keys = {
-                    (
-                        item.kind,
-                        item.metric,
-                        item.dimensions,
-                        item.grain,
-                        item.comparison,
-                    )
-                    for item in requirements
-                }
-                if len(task_keys) != len(requirements):
-                    raise StudioError(
-                        "model_contract", "Required analyses must be distinct."
                     )
                 if goal["comparison"] and not any(
                     item.kind in COMPARISONS
@@ -649,25 +669,85 @@ def run_analysis(
                         "missing_baseline_plan",
                         "The stated comparison requires a base-period task.",
                     )
-                if goal["follow_up"] and len(requirements) < 2:
-                    raise StudioError(
-                        "missing_followup_plan",
-                        "Declare the requested subsequent analysis.",
-                    )
+                has_followup_req = any(
+                    item.dimensions or item.when != "always" for item in requirements
+                ) or len({item.metric for item in requirements}) < len(requirements)
+                can_drill_down = request.event is not None or any(
+                    spec["dimensions"] for spec in permitted.values()
+                )
+                state_["followup_pending"] = bool(
+                    goal["follow_up"] and not has_followup_req and can_drill_down
+                )
                 state_["requirements"] = [
                     item.model_dump(mode="json") for item in requirements
                 ]
-                proposal = TaskProposal(
-                    kind=first.kind,
-                    metric=first.metric,
-                    dimensions=first.dimensions,
-                    grain=first.grain,
-                    comparison=first.comparison,
-                    reason="执行模型排序的首项必要总体分析",
-                )
-                batch = [(proposal, reply, ())]
+                # Execute the primary overall task plus any retained required-metric overall baselines
+                initial_overalls = [first]
+                seen_initial = {first.metric}
+                for item in requirements[1:]:
+                    if (
+                        item.metric in required_metric_ids
+                        and item.metric not in seen_initial
+                        and not item.dimensions
+                        and item.when == "always"
+                        and item.kind
+                        in {"kpi", "compare", "trend", "anomaly", "funnel", "retention"}
+                    ):
+                        initial_overalls.append(item)
+                        seen_initial.add(item.metric)
+                batch = [
+                    (
+                        TaskProposal(
+                            kind=item.kind,
+                            metric=item.metric,
+                            dimensions=item.dimensions,
+                            grain=item.grain,
+                            comparison=item.comparison,
+                            reason=(
+                                "执行模型排序的首项必要总体分析"
+                                if idx == 0
+                                else "执行确定性保留的必需指标总体分析"
+                            ),
+                        ),
+                        reply if idx == 0 else None,
+                        (),
+                    )
+                    for idx, item in enumerate(initial_overalls)
+                ]
             else:
                 batch = parse_batch(response, available)
+                if state_.get("followup_pending"):
+                    existing_keys = {
+                        (
+                            r["kind"],
+                            r["metric"],
+                            tuple(r["dimensions"]),
+                            r["grain"],
+                            r["comparison"],
+                        )
+                        for r in state_["requirements"]
+                    }
+                    for item, _, _ in batch:
+                        req_key = (
+                            item.kind,
+                            item.metric,
+                            item.dimensions,
+                            item.grain,
+                            item.comparison,
+                        )
+                        if req_key not in existing_keys:
+                            existing_keys.add(req_key)
+                            state_["requirements"].append(
+                                RequiredAnalysis(
+                                    kind=item.kind,
+                                    metric=item.metric,
+                                    dimensions=item.dimensions,
+                                    grain=item.grain,
+                                    comparison=item.comparison,
+                                    when="always",
+                                ).model_dump(mode="json")
+                            )
+                    state_["followup_pending"] = False
             state_["report_feedback"] = None
             history[-1]["decision"] = reply.name
             tools = [
@@ -707,9 +787,7 @@ def run_analysis(
                     "code": str(code),
                     "tool": tool.name,
                     "errors": details,
-                    "required_metric_ids": sorted(
-                        explicit_metrics(request.question, permitted)
-                    ),
+                    "required_metric_ids": list(required_metric_ids),
                     "correction": (
                         "Cite observed fact IDs, omit raw figures or use a cited {{fact_id}} placeholder."
                         if reporting and fact_references
@@ -866,28 +944,40 @@ def run_analysis(
         completed = state_["tasks"]
         try:
             check(state_)
+            required_metric_ids = resolve_required_metrics(
+                request.question,
+                permitted,
+                request.required_metrics,
+                registered,
+            )
             if completion_budget:
-                batch, terminal = completion_decision(state_, completed)
+                batch, terminal = completion_decision(
+                    state_, completed, required_metric_ids
+                )
                 if terminal is not None:
                     return terminal
             elif model is None:
                 if completed:
                     return finish(state_, None)
-                names = [
-                    name
-                    for name, item in permitted.items()
-                    if item["label"] in request.question or name in request.question
-                ]
-                if len(names) != 1:
+                if not required_metric_ids:
                     return finish(state_, "clarification")
-                proposal = TaskProposal(
-                    kind="trend"
+                op_kind = (
+                    "trend"
                     if any(word in request.question for word in ("趋势", "走势"))
-                    else "kpi",
-                    metric=names[0],
-                    reason="按登记指标执行本地规则",
+                    else "kpi"
                 )
-                batch = [(proposal, None, ())]
+                batch = [
+                    (
+                        TaskProposal(
+                            kind=op_kind,
+                            metric=mid,
+                            reason="按登记指标执行本地规则",
+                        ),
+                        None,
+                        (),
+                    )
+                    for mid in required_metric_ids[:4]
+                ]
             else:
                 if state_["model_calls"] >= 6:
                     return finish(state_, "model_budget")
@@ -1046,7 +1136,10 @@ def run_analysis(
         }
         if completion_budget:
             changes["completion"] = completion_check(
-                state_["requirements"], changes["tasks"], goal
+                state_["requirements"],
+                changes["tasks"],
+                goal,
+                followup_pending=bool(state_.get("followup_pending")),
             )
         _checkpoint(store, state_ | changes)
         return changes
