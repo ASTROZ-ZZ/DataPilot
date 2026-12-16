@@ -482,3 +482,21 @@ F2 最终断点。固定版本全量 381/381，295.35 秒。实际浏览器回�
 - **未在浏览器内完成（子代理额度耗尽）**：重启后界面内测试连接、界面内加载并重算已保存看板，仅做后端层验证。浏览器内的数据分析走本地确定性模式；真实模型验收（含 required_metrics 复验）尚待授权，Checkpoint B 仅为离线回放验证。
 - **全量回归**：379 passed、11 skipped（未启动 ClickHouse 的集成用例，沿用此前 381/383 含 ClickHouse 的记录）；Ruff 与格式、git diff 检查通过。
 - 限制：自然语言须提及已发布指标名；OpenAI-Compatible 仅验证基础连通；单表快速导入，多表请用 Data Studio。正式验收仍 18/19，P5-02 review，等待负责人验收。
+
+## 产品化 SaaS UI/UX 全面整改与浏览器 14 项全链路复验
+
+2026-12-16，基于 `b126716`。未改动底层查询/语义/Agent 架构，未修改 `.venv`、`uv.lock` 或历史缓存，未消耗真实付费 API 配额（真实调用新增 0 次，扩展台账保持 60/76、剩余 16 次）。
+
+- **SaaS 视觉设计与交互统一（`.streamlit/config.toml`、`src/datapilot/studio/theme.py`、`src/datapilot/studio/ui.py`、`app/streamlit_app.py`）**：
+  - 建立现代浅色 SaaS 设计体系（画布 `#F7F9FC`、纯白悬浮卡片 `#FFFFFF`、轻边框 `#E8EDF3`、主色绿 `#37C99A` / 蓝 `#4DA3FF` / 紫 `#8B7CFF` / 橙 `#FFB84D`，Inter + 系统中文无衬线字体栈，无外部大型字体下载）。
+  - 新增 **Hub（首页总览）** Bento 仪表盘（语义资产分段容量条、新用户主线 SVG 环形进度、活跃数据源状态流、受控引擎半环仪表 + 内置快速体验沙盒），升级左侧胶囊式导航栏、5 阶段动画进度条、圆角柱状图/平滑面积曲线 Plotly 主题，并支持 `@media (prefers-reduced-motion: reduce)` 无障碍低动态偏好。
+  - 统一整改 `Hub`、`Quick Start`、`Model Settings`、`AI Analyst`、`Dashboard Studio`、`Strategy Advisor`、`Data Studio`、`Metric Studio`、`Automation & Reports` 页面布局与交互；为 `Strategy Advisor` 离线模式补齐基于真实查询证据的 `local_deterministic` What/Why/Next 策略报告与 `.md` 导出能力；为 `Dashboard Studio` 增加独立看板标识输入框。
+- **浏览器发现并修复的局部阻塞**：
+  1. 首页 Bento HTML 模板中空行后的 4 空格缩进被 CommonMark 解析为 `<pre><code>` 代码块：在 `theme.py` 增加 `_clean_html()` 统一剥离行首缩进与空行，复验 4 张 Bento 卡片正常渲染（`preCount=0`）。
+  2. 首次加载侧栏默认折叠：在 `st.set_page_config` 显式声明 `initial_sidebar_state="expanded"`，复验桌面端默认展开。
+  3. `Dashboard Studio` 保存命名看板需展开高级 JSON：新增内联「看板标识」输入框，支持直接命名保存与加载。
+- **独立工作区（`data/v1-ui-acceptance`）14 项真实浏览器全链路验收与独立 SQL 对账**：
+  - 通过 `./start.sh` 启动并全程在桌面浏览器（`1440x960`）实测通过：API 配置保存与 `0600` 权限掩码回显（`sk-••••••••••••••••`）、回环模拟接口「🔌 测试连接」通过（254.0 ms，10 tokens）、上传 128 行 `retail_orders.csv`、字段与 0 缺失质量摘要、7 项业务指标推荐与批量发布、AI Analyst 三指标自然语言并行分析、Dashboard Studio 生成看板并命名保存 `retail_exec_board` v1、加载已存看板并按 `retail_orders.status=paid` 触发受控 SQL 筛选重算（平均实付由 `103,379.81` 变为 `125,821.38` 分，平均退款由 `15,317.02` 变为 `0` 分）、Strategy Advisor 三指标离线策略报告生成及 `custom_retail_orders-strategy-report.md`（5,723 B）浏览器下载、以及 `./start.sh` 服务重启后配置/掩码密钥/数据源/7 项指标/已保存看板跨会话完整恢复。
+  - 独立 DuckDB SQL 对账结果 `(128, 13232616, 1960579, 103379.81, 15317.02, 24, 125821.38, 0.0, 24)` 与界面展示数字 100% 一致。
+  - 全量自动化回归：`data/p5-product-env/bin/python -I -m pytest -q` 为 `379 passed, 11 skipped`（258.06s，跳过项为未启动本地 ClickHouse 服务的 11 项集成测试）；`ruff check .`、`ruff format --check .`（178 个文件）与 `git diff --check` 全部通过。
+  - 真实付费外部模型在线推理本轮按约束未调用（标记离线通过/真实付费模型未新增调用）。正式任务状态保持 18/19，`P5-02` 保持 `review`。

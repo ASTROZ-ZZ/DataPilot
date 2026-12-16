@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import plotly.graph_objects as go
 import streamlit as st
 
@@ -8,28 +10,42 @@ from datapilot.product import LIVE_EXAMPLES, NYC_END, NYC_QUESTIONS, ProductErro
 from datapilot.semantic.evidence import format_value, limitation_text, markdown_report
 from datapilot.semantic.registry import SemanticError, load_registry
 from datapilot.service import ApplicationService
+from datapilot.studio.dashboard import dashboard_versions
+from datapilot.studio.metrics import metrics
 from datapilot.studio.model_config import inspect_model_status
-from datapilot.studio.ui import inject_workbench_style
+from datapilot.studio.theme import (
+    COLOR_BLUE,
+    COLOR_GREEN,
+    COLOR_NEGATIVE,
+    apply_saas_chart_layout,
+    inject_saas_theme,
+    render_hub_bento,
+    render_sidebar_brand,
+    render_sidebar_footer,
+    render_topbar,
+)
 
 _PAGES = [
-    "AI Analyst",
+    "Hub",
     "Quick Start",
+    "AI Analyst",
+    "Dashboard Studio",
+    "Strategy Advisor",
     "Model Settings",
     "Data Studio",
     "Metric Studio",
-    "Dashboard Studio",
-    "Strategy Advisor",
     "Automation & Reports",
 ]
 
 _PAGE_LABELS = {
-    "AI Analyst": "📊 AI 商业分析工作台",
-    "Quick Start": "🚀 快速开始 (新用户向导)",
-    "Model Settings": "⚙️ 模型设置",
-    "Data Studio": "🗄️ Data Studio (多表/快照)",
-    "Metric Studio": "📐 Metric Studio (指标中心)",
-    "Dashboard Studio": "📊 Dashboard Studio (看板)",
-    "Strategy Advisor": "💡 Strategy Advisor (策略)",
+    "Hub": "🏠 Hub · 首页总览",
+    "Quick Start": "🚀 Quick Start · 快速接入",
+    "AI Analyst": "💬 AI Analyst · 分析工作台",
+    "Dashboard Studio": "📊 Dashboard Studio · 看板",
+    "Strategy Advisor": "💡 Strategy Advisor · 策略",
+    "Model Settings": "⚙️ Model Settings · API 设置",
+    "Data Studio": "🗄️ Data Studio · 数据源",
+    "Metric Studio": "📐 Metric Studio · 指标中心",
     "Automation & Reports": "📑 Automation & Reports",
 }
 
@@ -43,7 +59,10 @@ def chart(points, *, trend=False) -> go.Figure:
                 x=labels,
                 y=y,
                 mode="lines+markers",
-                line={"color": "#0f766e", "width": 2.5},
+                line={"color": COLOR_GREEN, "width": 2.6, "shape": "spline"},
+                marker={"size": 7, "color": COLOR_GREEN},
+                fill="tozeroy",
+                fillcolor="rgba(55, 201, 154, 0.12)",
             )
         )
     else:
@@ -52,13 +71,12 @@ def chart(points, *, trend=False) -> go.Figure:
                 x=labels,
                 y=y,
                 marker_color=[
-                    "#be4b42" if value is not None and value < 0 else "#0f766e"
+                    COLOR_NEGATIVE if value is not None and value < 0 else COLOR_BLUE
                     for value in y
                 ],
             )
         )
-    figure.update_layout(height=310, margin={"l": 12, "r": 12, "t": 20, "b": 20})
-    return figure
+    return apply_saas_chart_layout(figure, height=305, show_legend=False)
 
 
 def show_report(state) -> None:
@@ -80,20 +98,16 @@ def show_report(state) -> None:
     )
     for code in analysis.limitations:
         st.warning(limitation_text(code))
-    st.subheader("月度趋势")
-    st.plotly_chart(chart(analysis.trend, trend=True), width="stretch")
-    st.dataframe(
-        [
-            {"月份": bucket, metric.label: format_value(value, metric.unit)}
-            for bucket, value in analysis.trend
-        ],
-        hide_index=True,
-    )
-    if analysis.breakdown:
-        st.subheader("维度拆解")
-        st.plotly_chart(chart(analysis.breakdown), width="stretch")
+    c_trend, c_break = st.columns(2) if analysis.breakdown else (st.container(), None)
+    with c_trend:
+        st.markdown("##### 月度趋势走势")
+        st.plotly_chart(chart(analysis.trend, trend=True), width="stretch")
+    if analysis.breakdown and c_break is not None:
+        with c_break:
+            st.markdown("##### 维度结构拆解")
+            st.plotly_chart(chart(analysis.breakdown), width="stretch")
     if analysis.contribution:
-        st.subheader("指标变化贡献")
+        st.markdown("##### 指标变化贡献分解")
         st.plotly_chart(
             chart([(item.label, item.change) for item in analysis.contribution]),
             width="stretch",
@@ -104,6 +118,14 @@ def show_report(state) -> None:
                 f"{lowest.label} 的分组降幅最大，变化 {format_value(lowest.change, metric.unit)}。"
             )
         st.caption("贡献描述数值变化，无法据此判断因果。")
+    st.dataframe(
+        [
+            {"月份": bucket, metric.label: format_value(value, metric.unit)}
+            for bucket, value in analysis.trend
+        ],
+        hide_index=True,
+        use_container_width=True,
+    )
     if analysis.comparison is not None and analysis.comparison.anomaly:
         st.info("变化幅度达到 20% 描述性规则阈值。")
     with st.expander("查询证据与 SQL"):
@@ -120,7 +142,7 @@ def show_report(state) -> None:
             )
             st.code(item.query.request.sql, language="sql")
     st.download_button(
-        "下载 Markdown 报告",
+        "📄 下载 Markdown 分析报告",
         markdown_report(report),
         "datapilot-report.md",
         "text/markdown",
@@ -146,6 +168,7 @@ def show_product(result):
                 for key, value in result.result.items()
             ],
             hide_index=True,
+            use_container_width=True,
         )
     for item in result.limitations:
         st.info(item)
@@ -159,37 +182,129 @@ def show_product(result):
             st.text(f"数据快照 {item.snapshot_id}")
             st.text(f"执行指纹 {item.sql_sha256}")
     st.download_button(
-        "下载 Markdown 报告", result.markdown(), "datapilot-report.md", "text/markdown"
+        "📄 下载 Markdown 分析报告",
+        result.markdown(),
+        "datapilot-report.md",
+        "text/markdown",
     )
 
 
+def _render_builtin_playground(
+    service, source: str, *, in_sidebar: bool = True
+) -> None:
+    engine = (st.sidebar if in_sidebar else st).selectbox(
+        "查询引擎", service.engines(source), key=f"engine-{source}-{in_sidebar}"
+    )
+    modes = (
+        ["offline", "deepseek"]
+        if source in LIVE_EXAMPLES and service.enable_deepseek
+        else ["offline"]
+    )
+    mode = (st.sidebar if in_sidebar else st).selectbox(
+        "模型模式",
+        modes,
+        format_func={
+            "offline": "本地离线",
+            "deepseek": "DeepSeek 真实试用",
+        }.__getitem__,
+        key=f"mode-{source}-{in_sidebar}",
+    )
+    if source == NYC_SOURCE:
+        reference = NYC_END
+        st.caption("NYC Taxi 真实样本 · 2025 年 1 月 · 仅限本地确定性分析")
+        example = (st.sidebar if in_sidebar else st).selectbox(
+            "样本问题示例", [item[0] for item in NYC_QUESTIONS.values()]
+        )
+    elif mode == "deepseek":
+        reference = DEMO_SOURCES[source].as_of
+        st.caption("DeepSeek 真实试用 · 单次提交最多 1 次付费调用 · 仅限下方合成示例")
+        example = LIVE_EXAMPLES[source]
+        (st.sidebar if in_sidebar else st).caption(f"固定参考日 {reference}")
+    else:
+        registry = load_registry(source)
+        reference = (st.sidebar if in_sidebar else st).date_input(
+            "参考日", DEMO_SOURCES[source].as_of, key=f"reference-{source}-{in_sidebar}"
+        )
+        labels = [metric.label for metric in registry.metrics.values()]
+        if in_sidebar:
+            st.sidebar.caption("内置可用指标：" + "、".join(labels))
+        else:
+            st.caption("内置可用指标：" + "、".join(labels))
+        dimension = next(iter(registry.dimensions.values()), None)
+        example = f"最近三个完整月的{labels[0]}如何变化" + (
+            f"，按{dimension.label}" if dimension else ""
+        )
+    scope = (source, reference, engine, mode, example if source == NYC_SOURCE else None)
+    with st.form("analysis"):
+        key = f"question-{source}-{mode}" if source != NYC_SOURCE else f"nyc-{example}"
+        question = st.text_input(
+            "业务问题", value=example, key=key, disabled=mode == "deepseek"
+        )
+        submitted = st.form_submit_button("运行分析", type="primary")
+    prior = st.session_state.get("previous_report")
+    if submitted:
+        previous = (
+            prior[1]["report"].analysis.study
+            if prior and prior[0] == scope and prior[1]
+            else None
+        )
+        st.session_state.pop("previous_report", None)
+        try:
+            with st.spinner("正在执行受控查询并复核证据..."):
+                result = service.product_analyze(
+                    source,
+                    question,
+                    reference,
+                    previous=previous,
+                    backend=engine,
+                    mode=mode,
+                    include_knowledge=mode == "deepseek",
+                )
+            st.session_state.previous_report = (scope, result.state, result)
+        except PermissionError:
+            st.error("权限拒绝。请使用已注册的聚合指标。")
+        except ProductError as exc:
+            if exc.http_status == 403:
+                st.error(str(exc))
+            else:
+                st.warning(f"{exc}（{exc.code}）")
+        except (SemanticError, EngineError):
+            st.warning("无法分析该问题。请检查指标、日期范围及维度，再试一次。")
+    current = st.session_state.get("previous_report")
+    if current and current[0] == scope:
+        show_product(current[2])
+
+
 def main() -> None:
-    st.set_page_config(page_title="DataPilot · AI 商业分析平台", layout="wide")
-    inject_workbench_style()
-    st.title("DataPilot · AI 商业分析与经营决策平台")
+    st.set_page_config(
+        page_title="DataPilot · AI Business Analytics",
+        page_icon="✦",
+        layout="wide",
+        initial_sidebar_state="expanded",
+    )
+    inject_saas_theme()
 
     service = ApplicationService.from_env()
     store = service.studio()
     model_status = inspect_model_status(store)
     custom_sources = store.sources()
+    boards = dashboard_versions(store)
+
+    render_sidebar_brand(model_status, len(custom_sources), len(boards))
 
     requested_page = st.session_state.pop("nav_page", None)
     if requested_page in _PAGES:
         st.session_state["workspace_nav_radio"] = requested_page
 
     page = st.sidebar.radio(
-        "功能导航",
+        "WORKSPACE",
         _PAGES,
         format_func=_PAGE_LABELS.__getitem__,
         key="workspace_nav_radio",
+        label_visibility="collapsed",
     )
 
-    model_badge = (
-        f"模型：{model_status.provider} ({model_status.model})"
-        if model_status.configured
-        else "模式：本地确定性分析"
-    )
-    st.sidebar.caption(f"{model_badge} · 自有数据集：{len(custom_sources)} 个")
+    render_sidebar_footer(model_status, len(custom_sources), len(boards))
 
     if page == "Quick Start":
         from datapilot.studio.ui import quick_start_studio
@@ -221,148 +336,116 @@ def main() -> None:
 
         (data_studio if page == "Data Studio" else metric_studio)(store)
         return
-    if st.sidebar.checkbox("高级：自定义算子 JSON 调试"):
-        from datapilot.studio.ui import operator_studio
-
-        operator_studio(service)
-        return
 
     builtin_sources = service.sources()
-    all_sources = {
-        **builtin_sources,
-        **{k: f"📁 自有数据 · {v}" for k, v in custom_sources.items()},
-    }
-    source_keys = list(all_sources)
-    preferred_source = st.session_state.get("active_source")
-    default_source_idx = (
-        source_keys.index(preferred_source) if preferred_source in source_keys else 0
-    )
-    source = st.sidebar.selectbox(
-        "数据源",
-        source_keys,
-        index=default_source_idx,
-        format_func=all_sources.__getitem__,
-    )
-    st.session_state["active_source"] = source
 
-    if source in custom_sources:
-        from datapilot.studio.ui import unified_custom_workbench
+    if page == "AI Analyst":
+        if st.sidebar.checkbox("高级：底层算子 JSON 调试"):
+            from datapilot.studio.ui import operator_studio
 
-        unified_custom_workbench(service, source)
+            operator_studio(service)
+            return
+
+        all_sources = {
+            **{k: f"📁 自有数据 · {v}" for k, v in custom_sources.items()},
+            **{k: f"🧪 内置演示 · {v}" for k, v in builtin_sources.items()},
+        }
+        source_keys = list(all_sources)
+        preferred = st.session_state.get("active_source")
+        default_idx = source_keys.index(preferred) if preferred in source_keys else 0
+        render_topbar(
+            "AI Analyst · 智能商业分析工作台",
+            "自然语言提问 → 语义口径解析 → 受控 SQL 查询 → 动态 BI 看板 → 经营策略报告",
+            model_status=model_status,
+        )
+        source = st.selectbox(
+            "当前分析数据源",
+            source_keys,
+            index=default_idx,
+            format_func=all_sources.__getitem__,
+        )
+        st.session_state["active_source"] = source
+
+        if source in custom_sources:
+            from datapilot.studio.ui import unified_custom_workbench
+
+            unified_custom_workbench(service, source)
+        else:
+            _render_builtin_playground(service, source, in_sidebar=False)
         return
 
-    st.markdown(
-        f"""
-        <div class="dp-hero">
-            <h4>👋 欢迎使用 DataPilot 商业分析工作台</h4>
-            <p>当前正在浏览内置演示数据源（<strong>{builtin_sources[source]}</strong>）。
-            若要分析您自己的 CSV / XLSX / Parquet 数据，请使用左侧或下方的 <strong>「🚀 快速开始」</strong> 一站式完成数据接入、指标推荐、可交互 BI 看板与经营策略报告。</p>
-        </div>
-        """,
-        unsafe_allow_html=True,
+    # Default page: Hub · 首页总览
+    metric_counts = {sid: len(metrics(store, sid)) for sid in custom_sources}
+    exports_dir = Path(store.root) / "exports"
+    export_count = len(list(exports_dir.glob("*.md"))) if exports_dir.is_dir() else 0
+
+    render_topbar(
+        "Hub · 智能商业分析与经营决策平台",
+        "统一管理业务数据接入、版本化语义指标、自然语言分析、动态 BI 看板与证据驱动的经营策略",
+        model_status=model_status,
+        extra_pill=(
+            "dp-pill-orange",
+            f"工作区资产 {len(custom_sources) + len(boards)} 项",
+        ),
     )
 
-    engine = st.sidebar.selectbox(
-        "查询引擎", service.engines(source), key=f"engine-{source}"
+    render_hub_bento(
+        model_status=model_status,
+        builtin_sources=builtin_sources,
+        custom_sources=custom_sources,
+        metric_counts=metric_counts,
+        board_count=len(boards),
+        export_count=export_count,
     )
-    modes = (
-        ["offline", "deepseek"]
-        if source in LIVE_EXAMPLES and service.enable_deepseek
-        else ["offline"]
-    )
-    mode = st.sidebar.selectbox(
-        "模型模式",
-        modes,
-        format_func={
-            "offline": "本地离线",
-            "deepseek": "DeepSeek 真实试用",
-        }.__getitem__,
-        key=f"mode-{source}",
-    )
-    if source == NYC_SOURCE:
-        reference = NYC_END
-        st.caption("NYC Taxi 真实样本 · 2025 年 1 月 · 仅限本地分析")
-        example = st.sidebar.selectbox(
-            "样本问题示例", [item[0] for item in NYC_QUESTIONS.values()]
-        )
-    elif mode == "deepseek":
-        reference = DEMO_SOURCES[source].as_of
-        st.caption("DeepSeek 真实试用 · 单次提交最多 1 次付费调用 · 仅限下方合成示例")
-        example = LIVE_EXAMPLES[source]
-        st.sidebar.caption(f"固定参考日 {reference}")
-    else:
-        st.caption("离线演示 · 确定性工具路由 · 本地合成数据")
-        registry = load_registry(source)
-        reference = st.sidebar.date_input(
-            "参考日", DEMO_SOURCES[source].as_of, key=f"reference-{source}"
-        )
-        labels = [metric.label for metric in registry.metrics.values()]
-        st.sidebar.caption("可用指标")
-        st.sidebar.write("、".join(labels))
-        dimension = next(iter(registry.dimensions.values()), None)
-        example = f"最近三个完整月的{labels[0]}如何变化" + (
-            f"，按{dimension.label}" if dimension else ""
-        )
-    scope = (source, reference, engine, mode, example if source == NYC_SOURCE else None)
-    with st.form("analysis"):
-        key = f"question-{source}-{mode}" if source != NYC_SOURCE else f"nyc-{example}"
-        question = st.text_input(
-            "业务问题", value=example, key=key, disabled=mode == "deepseek"
-        )
-        submitted = st.form_submit_button("运行分析", type="primary")
-    prior = st.session_state.get("previous_report")
-    if submitted:
-        previous = (
-            prior[1]["report"].analysis.study
-            if prior and prior[0] == scope and prior[1]
-            else None
-        )
-        st.session_state.pop("previous_report", None)
-        try:
-            with st.spinner("正在执行受控查询并复核证据"):
-                result = service.product_analyze(
-                    source,
-                    question,
-                    reference,
-                    previous=previous,
-                    backend=engine,
-                    mode=mode,
-                    include_knowledge=mode == "deepseek",
-                )
-            st.session_state.previous_report = (scope, result.state, result)
-        except PermissionError:
-            st.error("权限拒绝。请使用已注册的聚合指标。")
-        except ProductError as exc:
-            if exc.http_status == 403:
-                st.error(str(exc))
-            else:
-                st.warning(f"{exc}（{exc.code}）")
-        except (SemanticError, EngineError):
-            st.warning("无法分析该问题。请检查指标、日期范围及维度，再试一次。")
-    current = st.session_state.get("previous_report")
-    if current and current[0] == scope:
-        show_product(current[2])
 
-    st.divider()
-    q_col1, q_col2, q_col3 = st.columns(3)
-    if q_col1.button("🚀 快速开始：上传自有数据集", type="primary", key="home-goto-qs"):
+    st.markdown("#### ⚡ 快速体验沙盒（内置基线实时验证）")
+    demo_source = st.sidebar.selectbox(
+        "演示沙盒数据源",
+        list(builtin_sources),
+        format_func=builtin_sources.__getitem__,
+    )
+    _render_builtin_playground(service, demo_source, in_sidebar=True)
+
+    st.markdown("#### 🧭 核心产品主线快捷入口")
+    nav1, nav2, nav3, nav4, nav5 = st.columns(5)
+    if nav1.button(
+        "🚀 快速接入自有数据",
+        type="primary",
+        key="hub-goto-qs",
+        use_container_width=True,
+    ):
         st.session_state["nav_page"] = "Quick Start"
         st.rerun()
-    if q_col2.button("⚙️ 配置 AI 模型与连接测试", key="home-goto-ms"):
+    if nav2.button(
+        "💬 AI Analyst 工作台",
+        key="hub-goto-analyst",
+        use_container_width=True,
+    ):
+        if custom_sources:
+            st.session_state["active_source"] = next(iter(custom_sources))
+        st.session_state["nav_page"] = "AI Analyst"
+        st.rerun()
+    if nav3.button(
+        "📊 Dashboard 看板",
+        key="hub-goto-board",
+        use_container_width=True,
+    ):
+        st.session_state["nav_page"] = "Dashboard Studio"
+        st.rerun()
+    if nav4.button(
+        "💡 Strategy 策略报告",
+        key="hub-goto-strategy",
+        use_container_width=True,
+    ):
+        st.session_state["nav_page"] = "Strategy Advisor"
+        st.rerun()
+    if nav5.button(
+        "⚙️ API 模型设置",
+        key="hub-goto-model",
+        use_container_width=True,
+    ):
         st.session_state["nav_page"] = "Model Settings"
         st.rerun()
-    if custom_sources:
-        first_custom = next(iter(custom_sources))
-        if q_col3.button(
-            f"📁 切换到我的数据：{custom_sources[first_custom]}",
-            key="home-goto-custom",
-        ):
-            st.session_state["active_source"] = first_custom
-            st.rerun()
-    else:
-        q_col3.caption(
-            "提示：上传 CSV / XLSX / Parquet 后可自动推荐指标并生成 BI 看板。"
-        )
 
 
 main()
