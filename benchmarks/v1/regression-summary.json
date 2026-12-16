@@ -1,0 +1,70 @@
+{
+  "pytest": {
+    "passed": 383,
+    "failed": 0,
+    "skipped": 0,
+    "elapsed_s": 261.43
+  },
+  "gold": {
+    "duck": {
+      "mode": "deterministic_local",
+      "backend": "duckdb",
+      "cases": 36,
+      "matched": 36,
+      "execution_success": [
+        33,
+        33
+      ],
+      "numeric_correct": [
+        33,
+        33
+      ],
+      "evidence_pass": [
+        33,
+        33
+      ],
+      "safety_correct": [
+        2,
+        2
+      ],
+      "elapsed_p50_ms": 791.389,
+      "elapsed_p95_ms": 2542.052,
+      "model_calls": 34,
+      "tool_calls": 34,
+      "queries": 86,
+      "sql_repairs": 0
+    },
+    "ch": {
+      "mode": "deterministic_local",
+      "backend": "clickhouse",
+      "cases": 36,
+      "matched": 36,
+      "execution_success": [
+        33,
+        33
+      ],
+      "numeric_correct": [
+        33,
+        33
+      ],
+      "evidence_pass": [
+        33,
+        33
+      ],
+      "safety_correct": [
+        2,
+        2
+      ],
+      "elapsed_p50_ms": 29.845,
+      "elapsed_p95_ms": 79.254,
+      "model_calls": 34,
+      "tool_calls": 34,
+      "queries": 86,
+      "sql_repairs": 0
+    }
+  },
+  "nyc": {
+    "duckdb": 8,
+    "clickhouse": 8
+  }
+}
